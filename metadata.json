@@ -1,0 +1,8 @@
+{
+  "name": "Lingervox — The Living Codex",
+  "description": "Lingervox — The Living Codex. Read world lore, write Lives and Scripts, and preserve your own stories.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

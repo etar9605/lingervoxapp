@@ -1,0 +1,1508 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'kus-SingleGhost';
+  src:
+    local('kus-SingleGhost'),
+    local('kus-SingleGhost Regular'),
+    local('kus-SingleGhost-regular'),
+    local('SingleGhost'),
+    url('/fonts/kus-SingleGhost-regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 92%;
+}
+
+@font-face {
+  font-family: '1FTV-VIP-Perfect-Signature';
+  src:
+    local('1FTV VIP Perfect Signature'),
+    local('1FTV-VIP-Perfect-Signature'),
+    url('/fonts/1FTV-VIP-Perfect-Signature.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 200%;
+}
+
+@font-face {
+  font-family: '1FTV-VIP-Perfect-Signature-Letter';
+  src:
+    local('1FTV VIP Perfect Signature'),
+    local('1FTV-VIP-Perfect-Signature'),
+    url('/fonts/1FTV-VIP-Perfect-Signature.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 150%;
+}
+
+@font-face {
+  font-family: 'MTD-Hijrnotes';
+  src:
+    local('MTD Hijrnotes'),
+    local('MTD-Hijrnotes'),
+    url('/fonts/MTD-Hijrnotes.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MTD-William-Letter';
+  src:
+    local('MTD William Letter'),
+    local('MTD-William-Letter'),
+    url('/fonts/MTD-William-Letter.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SVN-Magellin';
+  src: url('/fonts/SVN-Magellin.otf?v=5') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 190%;
+  descent-override: 120%;
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'SVN-Magellin-V5';
+  src: url('/fonts/SVN-Magellin.otf?v=5') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 190%;
+  descent-override: 120%;
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'UTM-Novido';
+  src:
+    local('UTM Novido'),
+    local('UTM-Novido'),
+    url('/fonts/UTM-Novido.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 118%;
+}
+
+@font-face {
+  font-family: 'UVF-Centeria';
+  src:
+    local('UVF Centeria'),
+    local('UVF_Centeria'),
+    local('UVF-Centeria'),
+    url('/fonts/UVF_Centeria.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 100%;
+}
+
+@font-face {
+  font-family: 'LF Sacred Letter';
+  src:
+    local('LF Sacred Letter'),
+    local('LF Sacred Letter Regular'),
+    url('/fonts/LF%20Sacred%20Letter.ttf') format('truetype'),
+    url('/fonts/LF Sacred Letter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'LF Shantay';
+  src:
+    local('LF Shantay'),
+    local('LF Shantay Regular'),
+    url('/fonts/LF%20Shantay.ttf') format('truetype'),
+    url('/fonts/LF Shantay.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 110%;
+}
+
+@font-face {
+  font-family: 'LF Fagibestin';
+  src:
+    local('LF Fagibestin'),
+    local('LF Fagibestin Regular'),
+    url('/fonts/LF%20Fagibestin.ttf') format('truetype'),
+    url('/fonts/LF Fagibestin.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 120%;
+}
+
+@font-face {
+  font-family: 'LF Tisk';
+  src:
+    local('LF Tisk'),
+    local('LF tisk'),
+    local('LF tisk Regular'),
+    url('/fonts/LF%20Tisk.ttf') format('truetype'),
+    url('/fonts/LF Tisk.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 132%;
+}
+
+@font-face {
+  font-family: 'LF Rose Gard';
+  src:
+    local('LF Rose Gard'),
+    local('LF Rose Gard Regular'),
+    url('/fonts/LF%20Rose%20Gard.ttf') format('truetype'),
+    url('/fonts/LF Rose Gard.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 86%;
+}
+
+@font-face {
+  font-family: 'LF Study Notes';
+  src:
+    local('LF Study Notes'),
+    local('LF Study Notes StudyNotesJyllyco'),
+    local('LF Study Notes StudyNotesJyllyc'),
+    url('/fonts/LF%20Study%20Notes.ttf') format('truetype'),
+    url('/fonts/LF Study Notes.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 102%;
+}
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 100%;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :root {
+    color-scheme: light;
+    --color-paper: #F4EFE6;
+    --color-paper-raised: #EFE8DA; /* Warm antique beige parchment, eliminating blinding contrast */
+    --color-paper-sunken: #E8DFCF;
+    --color-ink: #26221E;
+    --color-ink-secondary: #5C5449;
+    --color-ink-muted: #8C8070;
+    --color-ink-faint: #C4B9A7;
+
+    /* Warm antique brass, gold, and astral parchment tones */
+    --color-astral: #8A7255;
+    --color-astral-soft: #A68D6E;
+    --color-astral-pale: #D4C4AC;
+    --color-aurora: #9E8569;
+    --color-moon: #9A899E;
+    --color-star: #C2A97A;
+
+    --color-border: rgba(175, 153, 125, 0.35);
+    --color-border-strong: rgba(150, 130, 105, 0.48);
+
+    /* Softer vintage parchment hover states */
+    --color-hover-bg: #EAE2D2;
+    --color-hover-tint: rgba(214, 185, 135, 0.14);
+    --color-hover-border: #C4A575;
+    --color-hover-glow: rgba(196, 165, 117, 0.18);
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* Khói trà cổ trung tính - Neutral Antique Smoked Tea Ash */
+    --color-paper: #181817; /* Khói trà mun trung tính, dịu mắt và có chiều sâu */
+    --color-paper-raised: #222220; /* Thẻ bề mặt khói trà trầm mộc, phẳng mịn và êm ái */
+    --color-paper-sunken: #121211; /* Đáy lõm sâu mực mun */
+    --color-ink: #D6D2CA; /* Ngà trà mộc mềm mại, triệt tiêu hoàn toàn chói mắt */
+    --color-ink-secondary: #9E9A91; /* Khói sương trung tính */
+    --color-ink-muted: #736F67; /* Trầm khói */
+    --color-ink-faint: #484540;
+
+    /* Màu điển tịch trầm dịu */
+    --color-astral: #A08C75; /* Hoàng trà cổ trầm */
+    --color-astral-soft: #B29F88;
+    --color-astral-pale: #C5B5A2;
+    --color-aurora: #9A8772;
+    --color-moon: #9A8FA0;
+    --color-star: #BFA782;
+    --color-white: #D6D2CA;
+
+    /* Viền khung khói trà thanh nhã, không rực vàng cam */
+    --color-border: rgba(160, 153, 142, 0.18);
+    --color-border-strong: rgba(180, 172, 160, 0.28);
+
+    /* Dark mode hover states - chuyển tiếp khói trà dịu mắt */
+    --color-hover-bg: #292926;
+    --color-hover-tint: rgba(190, 180, 165, 0.08);
+    --color-hover-border: #6E685E;
+    --color-hover-glow: rgba(0, 0, 0, 0.35);
+  }
+
+  .dark .text-white {
+    color: #D6D2CA;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .font-reading,
+  .font-mono,
+  .font-sans {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .font-serif {
+    font-family: 'Cormorant Garamond', 'EB Garamond', 'Be Vietnam Pro', serif;
+  }
+
+  .font-codex {
+    font-family: 'Cormorant Garamond', 'EB Garamond', 'Be Vietnam Pro', serif;
+    letter-spacing: 0.04em;
+  }
+
+  .font-handwriting {
+    font-family: 'Dancing Script', 'Charmonman', 'Playwrite VN', 'Be Vietnam Pro', cursive, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6, button, input, textarea, select {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+/* Vintage aged moldy parchment texture overlay that scrolls naturally with the page */
+.vintage-parchment-texture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  background-image:
+    /* Deep antique corners */
+    radial-gradient(circle at 0% 0%, rgba(95, 60, 25, 0.42) 0%, rgba(110, 72, 32, 0.2) 28%, transparent 55%),
+    radial-gradient(circle at 100% 0%, rgba(95, 60, 25, 0.38) 0%, rgba(110, 72, 32, 0.18) 28%, transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(90, 55, 22, 0.45) 0%, rgba(105, 68, 30, 0.22) 32%, transparent 60%),
+    radial-gradient(circle at 100% 100%, rgba(90, 55, 22, 0.42) 0%, rgba(105, 68, 30, 0.2) 32%, transparent 60%),
+    /* Edge antique aging / vignette */
+    radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(110, 72, 32, 0.18) 78%, rgba(85, 50, 20, 0.38) 100%),
+    linear-gradient(to right, rgba(92, 58, 26, 0.22) 0%, transparent 12%, transparent 88%, rgba(92, 58, 26, 0.22) 100%),
+    linear-gradient(to bottom, rgba(92, 58, 26, 0.24) 0%, transparent 10%, transparent 90%, rgba(92, 58, 26, 0.28) 100%),
+    /* Foxing and antique mold / damp spots */
+    radial-gradient(circle at 14% 18%, rgba(112, 82, 42, 0.3) 0%, rgba(125, 95, 52, 0.1) 45px, transparent 110px),
+    radial-gradient(circle at 86% 14%, rgba(100, 70, 32, 0.28) 0%, rgba(115, 80, 40, 0.08) 50px, transparent 120px),
+    radial-gradient(circle at 74% 78%, rgba(118, 85, 45, 0.26) 0%, rgba(130, 95, 55, 0.08) 45px, transparent 100px),
+    radial-gradient(circle at 20% 84%, rgba(105, 75, 38, 0.28) 0%, rgba(120, 85, 45, 0.08) 38px, transparent 90px),
+    radial-gradient(circle at 48% 36%, rgba(125, 90, 48, 0.18) 0%, transparent 75px),
+    radial-gradient(ellipse at 92% 54%, rgba(105, 72, 34, 0.24) 0%, transparent 85px),
+    radial-gradient(circle at 5% 60%, rgba(115, 80, 40, 0.25) 0%, transparent 90px),
+    /* Organic paper fibers & fine grain noise */
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 360 360' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperFiberGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' result='noise1' stitchTiles='stitch'/%3E%3CfeTurbulence type='turbulence' baseFrequency='0.65' numOctaves='3' result='noise2' stitchTiles='stitch'/%3E%3CfeComposite in='noise1' in2='noise2' operator='arithmetic' k1='0' k2='0.5' k3='0.5' k4='0'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.65 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperFiberGrain)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 800px 800px, 950px 950px, 750px 750px, 900px 900px, 1100px 1100px, 850px 850px, 920px 920px, 320px 320px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+.dark .vintage-parchment-texture {
+  mix-blend-mode: soft-light;
+  opacity: 0.25;
+}
+
+/* Book Page Flip Transition */
+.book-page-container {
+  perspective: 2400px;
+  transform-style: preserve-3d;
+  width: 100%;
+  position: relative;
+}
+
+@keyframes bookPageFlipForward {
+  0% {
+    opacity: 0.2;
+    transform: perspective(2400px) rotateY(18deg) scale(0.98);
+    transform-origin: left center;
+    filter: brightness(0.93) contrast(1.02);
+    box-shadow: 24px 0 35px -8px rgba(45, 25, 10, 0.35);
+  }
+  35% {
+    opacity: 0.88;
+    transform: perspective(2400px) rotateY(5deg) scale(0.995);
+    filter: brightness(0.98);
+    box-shadow: 12px 0 20px -6px rgba(45, 25, 10, 0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(2400px) rotateY(0deg) scale(1);
+    transform-origin: left center;
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+@keyframes bookPageFlipBackward {
+  0% {
+    opacity: 0.2;
+    transform: perspective(2400px) rotateY(-18deg) scale(0.98);
+    transform-origin: right center;
+    filter: brightness(0.93) contrast(1.02);
+    box-shadow: -24px 0 35px -8px rgba(45, 25, 10, 0.35);
+  }
+  35% {
+    opacity: 0.88;
+    transform: perspective(2400px) rotateY(-5deg) scale(0.995);
+    filter: brightness(0.98);
+    box-shadow: -12px 0 20px -6px rgba(45, 25, 10, 0.2);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(2400px) rotateY(0deg) scale(1);
+    transform-origin: right center;
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+@keyframes bookCurlSheenForward {
+  0% {
+    opacity: 0.75;
+    transform: translateX(25%);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translateX(-35%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes bookCurlSheenBackward {
+  0% {
+    opacity: 0.75;
+    transform: translateX(-25%);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translateX(35%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.animate-book-flip-forward {
+  animation: bookPageFlipForward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-book-flip-backward {
+  animation: bookPageFlipBackward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.book-curl-sheen-forward {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  background: linear-gradient(
+    265deg,
+    rgba(35, 20, 5, 0.35) 0%,
+    rgba(35, 20, 5, 0.12) 12%,
+    rgba(255, 255, 255, 0.22) 22%,
+    rgba(255, 250, 240, 0.35) 28%,
+    rgba(70, 45, 15, 0.25) 36%,
+    transparent 55%
+  );
+  animation: bookCurlSheenForward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.book-curl-sheen-backward {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  background: linear-gradient(
+    95deg,
+    rgba(35, 20, 5, 0.35) 0%,
+    rgba(35, 20, 5, 0.12) 12%,
+    rgba(255, 255, 255, 0.22) 22%,
+    rgba(255, 250, 240, 0.35) 28%,
+    rgba(70, 45, 15, 0.25) 36%,
+    transparent 55%
+  );
+  animation: bookCurlSheenBackward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+/* Navigation Menu Dropdown Animations (Clean single transition) */
+@keyframes menuDropdownOpen {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menuDropdownClose {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+.animate-menu-dropdown-open {
+  animation: menuDropdownOpen 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-menu-dropdown-close {
+  animation: menuDropdownClose 0.14s ease-in forwards;
+  will-change: transform, opacity;
+}
+
+/* Header Slide-Down Drawer Animations */
+@keyframes readerDrawerSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes readerDrawerSlideUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+.animate-reader-drawer-down {
+  animation: readerDrawerSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-reader-drawer-up {
+  animation: readerDrawerSlideUp 0.18s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes readerDrawerSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes readerDrawerSlideOutRight {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.animate-reader-slide-in-right {
+  animation: readerDrawerSlideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-reader-slide-out-right {
+  animation: readerDrawerSlideOutRight 0.2s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes sidebarBookFlipExpandLeft {
+  0% {
+    opacity: 0.45;
+    transform: perspective(1800px) rotateY(-64deg) scaleX(0.28);
+    transform-origin: left center;
+  }
+  55% {
+    opacity: 0.95;
+    transform: perspective(1800px) rotateY(4deg) scaleX(1.01);
+    transform-origin: left center;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes sidebarBookFlipCollapseLeft {
+  0% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) scaleX(1);
+    transform-origin: left center;
+  }
+  40% {
+    opacity: 0.94;
+    transform: perspective(1800px) rotateY(-26deg) scaleX(0.76);
+    transform-origin: left center;
+  }
+  100% {
+    opacity: 0.55;
+    transform: perspective(1800px) rotateY(-68deg) scaleX(0.26);
+    transform-origin: left center;
+  }
+}
+
+.animate-sidebar-book-expand {
+  animation: sidebarBookFlipExpandLeft 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-sidebar-book-collapse {
+  animation: sidebarBookFlipCollapseLeft 0.34s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* Alpha / Transparent Image Drop-Shadow:
+   - Light Mode: Warm cream/ivory tone slightly brighter than the parchment background (#FBF8F1 / #FAF4E8)
+   - Dark Mode: Keep existing warm antique gold glow (rgba(212, 168, 83, 0.35)) */
+.alpha-image-shadow {
+  filter:
+    drop-shadow(0 2px 8px rgba(253, 250, 243, 0.95))
+    drop-shadow(0 4px 16px rgba(250, 244, 232, 0.9));
+}
+
+.dark .alpha-image-shadow {
+  filter: drop-shadow(0 4px 16px rgba(212, 168, 83, 0.35));
+}
+
+.alpha-image-shadow-sm {
+  filter:
+    drop-shadow(0 1px 5px rgba(253, 250, 243, 0.95))
+    drop-shadow(0 2px 10px rgba(250, 244, 232, 0.88));
+}
+
+.dark .alpha-image-shadow-sm {
+  filter: drop-shadow(0 2px 6px rgba(212, 168, 83, 0.3));
+}
+
+/* Custom ultra-slender scrollbars blended into parchment & dark smoked-ash backgrounds
+   IMPORTANT: Never set scrollbar-width or scrollbar-color here, because in Chromium
+   setting scrollbar-color or scrollbar-width disables ::-webkit-scrollbar and forces thick OS tracks! */
+::-webkit-scrollbar,
+*::-webkit-scrollbar,
+div::-webkit-scrollbar,
+section::-webkit-scrollbar,
+aside::-webkit-scrollbar,
+.codex-scroll::-webkit-scrollbar {
+  width: 3.5px;
+  height: 3.5px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece,
+div::-webkit-scrollbar-track,
+div::-webkit-scrollbar-track-piece,
+.codex-scroll::-webkit-scrollbar-track,
+.codex-scroll::-webkit-scrollbar-track-piece {
+  background-color: #E8DFCF;
+}
+
+::-webkit-scrollbar-thumb,
+div::-webkit-scrollbar-thumb,
+.codex-scroll::-webkit-scrollbar-thumb {
+  background-color: #C4B299;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+div::-webkit-scrollbar-thumb:hover,
+.codex-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #A69073;
+}
+
+::-webkit-scrollbar-corner,
+div::-webkit-scrollbar-corner,
+.codex-scroll::-webkit-scrollbar-corner {
+  background-color: #E8DFCF;
+}
+
+html.dark::-webkit-scrollbar-track,
+html.dark::-webkit-scrollbar-track-piece,
+.dark ::-webkit-scrollbar-track,
+.dark ::-webkit-scrollbar-track-piece,
+.dark div::-webkit-scrollbar-track,
+.dark div::-webkit-scrollbar-track-piece,
+.dark .codex-scroll::-webkit-scrollbar-track,
+.dark .codex-scroll::-webkit-scrollbar-track-piece {
+  background-color: #181817;
+}
+
+html.dark::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb,
+.dark div::-webkit-scrollbar-thumb,
+.dark .codex-scroll::-webkit-scrollbar-thumb {
+  background-color: #3A3732;
+  border-radius: 9999px;
+}
+
+html.dark::-webkit-scrollbar-thumb:hover,
+.dark ::-webkit-scrollbar-thumb:hover,
+.dark div::-webkit-scrollbar-thumb:hover,
+.dark .codex-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #524D45;
+}
+
+html.dark::-webkit-scrollbar-corner,
+.dark ::-webkit-scrollbar-corner,
+.dark div::-webkit-scrollbar-corner,
+.dark .codex-scroll::-webkit-scrollbar-corner {
+  background-color: #181817;
+}
+
+/* Toast Notification Slide Down from Top */
+@keyframes toastSlideDownFromTop {
+  0% {
+    transform: translate(-50%, -130%) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-toast-slide-down {
+  animation: toastSlideDownFromTop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Harmonious Antique Dark Mode Buttons (Eliminates glaring bright yellow blocks in dark mode) */
+.dark button.bg-\[var\(--color-astral\)\],
+.dark a.bg-\[var\(--color-astral\)\],
+.dark [role="button"].bg-\[var\(--color-astral\)\],
+.dark button.bg-\[var\(--color-star\)\],
+.dark a.bg-\[var\(--color-star\)\],
+.dark [role="button"].bg-\[var\(--color-star\)\] {
+  background-color: #332D24 !important;
+  color: #E6D8C3 !important;
+  border-color: rgba(168, 145, 118, 0.45) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.dark button.bg-\[var\(--color-astral\)\]:hover,
+.dark a.bg-\[var\(--color-astral\)\]:hover,
+.dark button.bg-\[var\(--color-star\)\]:hover,
+.dark a.bg-\[var\(--color-star\)\]:hover {
+  background-color: #3C362B !important;
+  color: #F2E7D7 !important;
+  border-color: rgba(190, 165, 135, 0.6) !important;
+}
+
+.dark button.bg-\[var\(--color-astral\)\] span,
+.dark a.bg-\[var\(--color-astral\)\] span,
+.dark button.bg-\[var\(--color-astral\)\] svg,
+.dark a.bg-\[var\(--color-astral\)\] svg,
+.dark button.bg-\[var\(--color-star\)\] span,
+.dark a.bg-\[var\(--color-star\)\] span,
+.dark button.bg-\[var\(--color-star\)\] svg,
+.dark a.bg-\[var\(--color-star\)\] svg {
+  color: inherit !important;
+}
+
+/* Warm, non-glaring amber/accent buttons in Dark Mode */
+.dark button.bg-amber-600,
+.dark a.bg-amber-600 {
+  background-color: #382F24 !important;
+  color: #E8D5B8 !important;
+  border: 1px solid rgba(217, 158, 66, 0.45) !important;
+}
+.dark button.bg-amber-600:hover,
+.dark a.bg-amber-600:hover {
+  background-color: #44382B !important;
+  color: #F5E5CE !important;
+}
+
+/* =========================================================================
+   ARCANE GRIMOIRE ("SÁCH CỔ MA PHÁP") DESIGN SYSTEM (LIGHT & DARK MODE)
+   ========================================================================= */
+
+/* 1. Ambient Grimoire Lighting:
+   - Light Mode: Subtle book-spine inner shadow & warm scriptorium daylight
+   - Dark Mode: Soft radial candlelight glow over neutral smoked tea ash (#181817) */
+.grimoire-ambient-lighting {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background:
+    linear-gradient(to right, rgba(95, 65, 32, 0.08) 0%, transparent 6%, transparent 94%, rgba(95, 65, 32, 0.08) 100%),
+    radial-gradient(ellipse at 50% 42%, rgba(255, 250, 238, 0.22) 0%, transparent 68%);
+}
+
+.dark .grimoire-ambient-lighting {
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.28) 0%, transparent 7%, transparent 93%, rgba(0, 0, 0, 0.28) 100%),
+    radial-gradient(ellipse at 50% 38%, rgba(212, 182, 134, 0.045) 0%, rgba(160, 140, 117, 0.018) 48%, rgba(0, 0, 0, 0.22) 100%);
+}
+
+/* 2. Classical Grimoire Typography for Titles & Headings */
+.font-grimoire-title,
+.codex-reader-prose .font-grimoire-title {
+  font-family: var(--font-grimoire-title, 'EB Garamond'), 'Cormorant Garamond', 'EB Garamond', 'Be Vietnam Pro', serif !important;
+  letter-spacing: 0.015em;
+  line-height: 1.72;
+  padding-top: 0.08em;
+  padding-bottom: 0.08em;
+  font-synthesis: style;
+}
+
+/* 3. Illuminated Drop Cap (Chữ cái lớn đầu chương - không viền kép, không nền) */
+.grimoire-dropcap::first-letter,
+.codex-reader-prose .grimoire-dropcap::first-letter {
+  font-family: var(--font-grimoire-dropcap, 'kus-SingleGhost'), 'Cormorant Garamond', 'EB Garamond', 'Be Vietnam Pro', serif !important;
+  font-synthesis: style;
+  float: left;
+  font-size: 2.65em;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--color-astral);
+  padding: 0.04em 0.08em 0.04em 0;
+  margin-right: 0.16em;
+  margin-top: 0.04em;
+  margin-bottom: 0;
+}
+
+.dark .grimoire-dropcap::first-letter,
+.dark .codex-reader-prose .grimoire-dropcap::first-letter {
+  color: #CBB799;
+}
+
+/* 3b. Customizable Reader Body Font */
+.codex-reader-prose,
+.codex-reader-prose p,
+.codex-reader-prose .font-reading,
+.codex-reader-prose .font-serif,
+.codex-reader-prose blockquote,
+.codex-reader-prose li,
+.codex-reader-prose td,
+.codex-reader-prose th,
+.codex-reader-prose figcaption,
+.codex-reader-prose p button,
+.codex-reader-prose blockquote button,
+.codex-reader-prose td button,
+.codex-reader-prose .grimoire-callout button,
+.codex-reader-prose .grimoire-infocard button {
+  font-family: var(--font-grimoire-body, 'EB Garamond'), 'EB Garamond', 'Be Vietnam Pro', 'Nunito', serif, sans-serif !important;
+}
+
+/* 3c. Universal Font Scaling for Reader Elements (except images) */
+.codex-reader-prose {
+  --reader-scale: 1;
+}
+
+.codex-reader-prose h1 {
+  font-size: calc(2.25rem * var(--reader-scale, 1)) !important;
+  line-height: 1.35 !important;
+}
+
+.codex-reader-prose h2 {
+  font-size: calc(1.5rem * var(--reader-scale, 1)) !important;
+  line-height: 1.4 !important;
+}
+
+.codex-reader-prose h3 {
+  font-size: calc(1.25rem * var(--reader-scale, 1)) !important;
+  line-height: 1.45 !important;
+}
+
+.codex-reader-prose h4 {
+  font-size: calc(1.125rem * var(--reader-scale, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+.codex-reader-prose p,
+.codex-reader-prose .font-reading {
+  font-size: calc(1.0625rem * var(--reader-scale, 1)) !important;
+  line-height: 1.8 !important;
+}
+
+.codex-reader-prose blockquote,
+.codex-reader-prose blockquote p {
+  font-size: calc(1.0625rem * var(--reader-scale, 1)) !important;
+  line-height: 1.75 !important;
+}
+
+.codex-reader-prose cite {
+  font-size: calc(0.8125rem * var(--reader-scale, 1)) !important;
+}
+
+.codex-reader-prose .grimoire-callout p,
+.codex-reader-prose .grimoire-callout div:not(.font-grimoire-title) {
+  font-size: calc(1rem * var(--reader-scale, 1)) !important;
+  line-height: 1.75 !important;
+}
+
+.codex-reader-prose .grimoire-callout .font-grimoire-title {
+  font-size: calc(1.35rem * var(--reader-scale, 1)) !important;
+}
+
+.codex-reader-prose .grimoire-infocard div:not(.font-grimoire-title) {
+  font-size: calc(0.95rem * var(--reader-scale, 1)) !important;
+}
+
+.codex-reader-prose .grimoire-infocard .font-grimoire-title {
+  font-size: calc(1.15rem * var(--reader-scale, 1)) !important;
+}
+
+.codex-reader-prose table th,
+.codex-reader-prose table td,
+.codex-reader-prose table * {
+  font-size: calc(0.875rem * var(--reader-scale, 1)) !important;
+  line-height: 1.5 !important;
+}
+
+.codex-reader-prose ul,
+.codex-reader-prose ol,
+.codex-reader-prose li {
+  font-size: calc(1.0625rem * var(--reader-scale, 1)) !important;
+  line-height: 1.75 !important;
+}
+
+.codex-reader-prose figcaption {
+  font-size: calc(0.8125rem * var(--reader-scale, 1)) !important;
+}
+
+/* Comprehensive text scale for every text utility inside reader */
+.codex-reader-prose [class*="text-[10px]"] {
+  font-size: calc(10px * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-[11px]"] {
+  font-size: calc(11px * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-xs"] {
+  font-size: calc(0.75rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-sm"] {
+  font-size: calc(0.875rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-base"] {
+  font-size: calc(1rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-lg"] {
+  font-size: calc(1.125rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-xl"] {
+  font-size: calc(1.25rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-2xl"] {
+  font-size: calc(1.5rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-3xl"] {
+  font-size: calc(1.875rem * var(--reader-scale, 1)) !important;
+}
+.codex-reader-prose [class*="text-4xl"] {
+  font-size: calc(2.25rem * var(--reader-scale, 1)) !important;
+}
+
+/* Ensure images never scale or distort with reader font scale */
+.codex-reader-prose img {
+  font-size: initial;
+}
+
+/* 4. Double-Rule Grimoire Frame & Card */
+.grimoire-double-frame {
+  position: relative;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-strong);
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper-raised),
+    inset 0 0 0 4px var(--color-border),
+    0 2px 10px -2px rgba(55, 38, 18, 0.07);
+}
+
+.dark .grimoire-double-frame {
+  border-color: rgba(180, 170, 155, 0.26);
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper-raised),
+    inset 0 0 0 4px rgba(160, 150, 135, 0.13),
+    0 4px 14px -2px rgba(0, 0, 0, 0.35);
+}
+
+/* Antique 2D Flat Active Toggle Button */
+.grimoire-toggle-active {
+  background-color: #D2C4B0 !important; /* Màu trà sữa nâu nhàn nhạt, không vàng */
+  background-image: none !important;
+  color: #241E17 !important;
+  font-weight: 700 !important;
+  border-color: rgba(125, 96, 64, 0.55) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.dark .grimoire-toggle-active {
+  background-color: #2B2520 !important; /* Khói trà sữa mun trầm mộc */
+  background-image: none !important;
+  color: #F0EAE1 !important;
+  font-weight: 700 !important;
+  border-color: rgba(180, 146, 102, 0.45) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.grimoire-toggle-active:hover {
+  filter: brightness(1.02);
+}
+
+.grimoire-toggle-active:active {
+  filter: brightness(0.98);
+}
+
+/* 5. Distinct Grimoire Block Styles: InfoCard, Callout, Quote, Flavor */
+.grimoire-infocard {
+  position: relative;
+  border-radius: 6px !important;
+  border: 1px solid var(--color-border-strong);
+  background: linear-gradient(180deg, rgba(239, 232, 218, 0.85) 0%, rgba(232, 223, 207, 0.55) 100%);
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper),
+    inset 0 0 0 4px var(--color-border),
+    0 2px 8px rgba(60, 42, 20, 0.06);
+}
+
+.dark .grimoire-infocard {
+  border-color: rgba(178, 159, 136, 0.28);
+  background: linear-gradient(180deg, rgba(38, 37, 34, 0.92) 0%, rgba(28, 28, 26, 0.85) 100%);
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper),
+    inset 0 0 0 4px rgba(160, 148, 132, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.32);
+}
+
+.grimoire-callout {
+  position: relative;
+  border-radius: 0;
+  border-left: 4px double var(--color-astral);
+  border-top: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(90deg, rgba(138, 114, 85, 0.09) 0%, rgba(138, 114, 85, 0.03) 100%);
+}
+
+.dark .grimoire-callout {
+  border-left: 4px double #B29F88;
+  border-top-color: rgba(160, 153, 142, 0.18);
+  border-right-color: rgba(160, 153, 142, 0.18);
+  border-bottom-color: rgba(160, 153, 142, 0.18);
+  background: linear-gradient(90deg, rgba(160, 140, 117, 0.11) 0%, rgba(34, 34, 32, 0.45) 100%);
+}
+
+/* ==========================================================================
+   6. Opening Ritual: Desktop Transparent Mode, Starry Cosmos & 3D Book Open
+   ========================================================================== */
+html.ritual-desktop-transparent,
+body.ritual-desktop-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+@keyframes ritualSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ritualSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes ritualLogoFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes ritualCorePulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ritualStarTwinkle {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.98;
+    transform: scale(1.22);
+  }
+}
+
+/* Smooth, unhurried organic dissolve of the 68 stars and 3 concentric rings during the 'converging' phase (1.2s - 1.35s ease-in-out) */
+@keyframes ritualStarfieldDissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06) translateZ(0);
+  }
+}
+
+@keyframes ritualRingOuterDissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) rotate(12deg) translateZ(0);
+  }
+}
+
+@keyframes ritualRingMiddleDissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-14deg) translateZ(0);
+  }
+}
+
+@keyframes ritualRingInnerDissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateZ(0);
+  }
+}
+
+/* The Logo gently settles from floating in space into an embossed emblem pressed into the antique leather cover */
+@keyframes ritualLogoEmbossIntoLeather {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  55% {
+    transform: translateY(1px) scale(0.93);
+  }
+  100% {
+    transform: translateY(0px) scale(0.95);
+  }
+}
+
+/* Deeply Curved Right-to-Left 3D Book Cover & Page Flip Keyframes
+   Uses oversized vertical sheets (-top-14vh, h-128vh) + sweeping elliptical border-radius (up to 65% 75% / 38% 48%)
+   + skewY + rotateZ + scaleX so the top, bottom, and right edges bend in a dramatic, soft paper arch as they peel open! */
+@keyframes grimoireCoverOpenRTL {
+  0% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) skewY(0deg) scaleX(1);
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  32% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-46deg) skewY(2.2deg) scaleX(0.97);
+    border-top-right-radius: 12% 8%;
+    border-bottom-right-radius: 16% 10%;
+    box-shadow: 40px 0 70px rgba(0, 0, 0, 0.6);
+  }
+  75% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-136deg) skewY(1deg) scaleX(0.99);
+    border-top-right-radius: 6% 4%;
+    border-bottom-right-radius: 8% 5%;
+    box-shadow: 18px 0 38px rgba(0, 0, 0, 0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(-170deg) skewY(0deg) scaleX(1);
+  }
+}
+
+@keyframes grimoireLeafFlip1 {
+  0%, 10% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  26% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-28deg) skewY(5.8deg) rotateZ(-1.8deg) scaleX(0.93);
+    border-radius: 0% 52% 68% 0% / 0% 32% 45% 0%;
+    box-shadow: 55px 18px 70px rgba(28, 18, 8, 0.42);
+  }
+  52% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-82deg) skewY(7.5deg) rotateZ(-2.4deg) scaleX(0.9);
+    border-radius: 0% 64% 78% 0% / 0% 38% 52% 0%;
+    box-shadow: 45px 14px 60px rgba(28, 18, 8, 0.36);
+  }
+  76% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-138deg) skewY(3.2deg) rotateZ(-0.8deg) scaleX(0.96);
+    border-radius: 0% 35% 45% 0% / 0% 20% 28% 0%;
+    box-shadow: 20px 6px 34px rgba(28, 18, 8, 0.2);
+  }
+  90%, 100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(-170deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+  }
+}
+
+@keyframes grimoireLeafFlip2 {
+  0%, 24% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  42% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-30deg) skewY(6.4deg) rotateZ(-2deg) scaleX(0.92);
+    border-radius: 0% 56% 72% 0% / 0% 34% 48% 0%;
+    box-shadow: 60px 20px 75px rgba(28, 18, 8, 0.4);
+  }
+  66% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-86deg) skewY(8.2deg) rotateZ(-2.6deg) scaleX(0.89);
+    border-radius: 0% 68% 82% 0% / 0% 42% 55% 0%;
+    box-shadow: 48px 16px 64px rgba(28, 18, 8, 0.34);
+  }
+  86% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-142deg) skewY(3.4deg) rotateZ(-0.9deg) scaleX(0.96);
+    border-radius: 0% 36% 48% 0% / 0% 22% 30% 0%;
+    box-shadow: 20px 6px 32px rgba(28, 18, 8, 0.18);
+  }
+  96%, 100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(-170deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+  }
+}
+
+/* Leaf 3: Lies flat covering 100% of the real Living Page (Page 4) until 38%,
+   then lifts and bends into a deep, soft paper arch from right to left, revealing Page 4 underneath! */
+@keyframes grimoireLeafFlip3 {
+  0%, 38% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+  56% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-32deg) skewY(6.8deg) rotateZ(-2.2deg) scaleX(0.91);
+    border-radius: 0% 60% 76% 0% / 0% 36% 50% 0%;
+    box-shadow: 65px 22px 85px rgba(22, 14, 5, 0.46);
+  }
+  78% {
+    opacity: 1;
+    transform: perspective(2200px) rotateY(-88deg) skewY(8.6deg) rotateZ(-2.8deg) scaleX(0.885);
+    border-radius: 0% 72% 85% 0% / 0% 44% 58% 0%;
+    box-shadow: 52px 16px 68px rgba(22, 14, 5, 0.38);
+  }
+  92% {
+    opacity: 0.95;
+    transform: perspective(2200px) rotateY(-142deg) skewY(3.5deg) rotateZ(-1deg) scaleX(0.96);
+    border-radius: 0% 38% 50% 0% / 0% 24% 32% 0%;
+    box-shadow: 24px 8px 38px rgba(22, 14, 5, 0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(2200px) rotateY(-170deg) skewY(0deg) rotateZ(0deg) scaleX(1);
+  }
+}
+
+/* Page 4 (The actual Living Page of the app) settles flat as Leaf 3 lifts off of it */
+@keyframes grimoireHomeRevealRTL {
+  0%, 38% {
+    filter: brightness(0.82);
+    transform: scale(0.992);
+  }
+  72% {
+    filter: brightness(0.96);
+    transform: scale(0.998);
+  }
+  100% {
+    filter: brightness(1);
+    transform: scale(1);
+  }
+}
+
+.animate-ritual-spin-slow {
+  will-change: transform;
+  animation: ritualSpinSlow 38s linear infinite;
+}
+
+.animate-ritual-spin-reverse {
+  will-change: transform;
+  animation: ritualSpinReverse 28s linear infinite;
+}
+
+.animate-ritual-spin-inner {
+  will-change: transform;
+  animation: ritualSpinSlow 16s linear infinite;
+}
+
+.animate-ritual-logo-float {
+  will-change: transform;
+  animation: ritualLogoFloat 3.6s ease-in-out infinite;
+}
+
+.animate-ritual-core-pulse {
+  will-change: transform, opacity;
+  animation: ritualCorePulse 3.2s ease-in-out infinite;
+}
+
+.animate-ritual-star-twinkle {
+  will-change: transform, opacity;
+  animation: ritualStarTwinkle 3s ease-in-out infinite;
+}
+
+.animate-ritual-starfield-dissolve {
+  will-change: transform, opacity;
+  animation: ritualStarfieldDissolve 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ritual-ring-outer-dissolve {
+  will-change: transform, opacity;
+  animation: ritualRingOuterDissolve 1.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ritual-ring-middle-dissolve {
+  will-change: transform, opacity;
+  animation: ritualRingMiddleDissolve 1.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ritual-ring-inner-dissolve {
+  will-change: transform, opacity;
+  animation: ritualRingInnerDissolve 1.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Pure GPU-composited (opacity + transform only, zero filter blur/drop-shadow) sequential magic circle emergence */
+@keyframes magicRingAppearInner {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+@keyframes magicRingAppearMiddle {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+@keyframes magicRingAppearOuter {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateZ(0);
+  }
+}
+
+@keyframes magicRingGentleBreathe {
+  0%, 100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ritualTitleGlowAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985) translateZ(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1) translateZ(0);
+  }
+}
+
+@keyframes ritualTitleSoftGlowBreathe {
+  0%, 100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-ritual-orbit-tracks-appear {
+  will-change: transform, opacity;
+  animation:
+    magicRingAppearInner 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both,
+    magicRingGentleBreathe 3.2s ease-in-out 1.15s infinite;
+}
+
+.animate-magic-ring-middle-appear {
+  will-change: transform, opacity;
+  animation:
+    magicRingAppearMiddle 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both,
+    magicRingGentleBreathe 3.4s ease-in-out 1.67s infinite;
+}
+
+.animate-magic-ring-outer-appear {
+  will-change: transform, opacity;
+  animation:
+    magicRingAppearOuter 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.02s both,
+    magicRingGentleBreathe 3.6s ease-in-out 2.22s infinite;
+}
+
+.animate-ritual-title-soft-glow {
+  will-change: transform, opacity;
+  animation:
+    ritualTitleGlowAppear 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both,
+    ritualTitleSoftGlowBreathe 3.2s ease-in-out 1.4s infinite;
+}
+
+.animate-ritual-logo-emboss-into-leather {
+  animation: ritualLogoEmbossIntoLeather 1.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-grimoire-cover-open-rtl {
+  animation: grimoireCoverOpenRTL 0.88s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+  will-change: transform, opacity, border-radius;
+}
+
+.animate-grimoire-leaf-flip-1 {
+  animation: grimoireLeafFlip1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards;
+  will-change: transform, opacity, border-radius;
+}
+
+.animate-grimoire-leaf-flip-2 {
+  animation: grimoireLeafFlip2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
+  will-change: transform, opacity, border-radius;
+}
+
+.animate-grimoire-leaf-flip-3 {
+  animation: grimoireLeafFlip3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards;
+  will-change: transform, opacity, border-radius;
+}
+
+.animate-grimoire-home-reveal {
+  animation: grimoireHomeRevealRTL 1.72s ease-out forwards;
+  will-change: transform, filter;
+}
+
+.grimoire-page-spine-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(25, 15, 6, 0.38) 0%,
+    rgba(45, 28, 12, 0.15) 5%,
+    rgba(255, 250, 240, 0.24) 12%,
+    transparent 28%
+  );
+}
+
+/* Soft cylindrical paper-roll highlight & shadow across the curling leaf */
+.grimoire-page-curl-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    102deg,
+    transparent 15%,
+    rgba(255, 252, 245, 0.46) 44%,
+    rgba(255, 253, 248, 0.72) 56%,
+    rgba(110, 78, 40, 0.18) 76%,
+    rgba(45, 28, 12, 0.32) 94%,
+    rgba(25, 14, 4, 0.42) 100%
+  );
+}
+

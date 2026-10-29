@@ -1,0 +1,155 @@
+import React, { useEffect } from 'react';
+import { AppProvider, useApp } from './context/AppContext';
+import { getFrameUrl } from './data/frames';
+import { CODEX_RECORDS } from './data/codex';
+import { LingervoxShell } from './components/layout/LingervoxShell';
+import { LivingPageView } from './components/home/LivingPageView';
+import { RecordsIndexView } from './components/records/RecordsIndexView';
+import { RecordReaderView } from './components/records/RecordReaderView';
+import { RelationshipView } from './components/records/RelationshipView';
+import { ScriptsIndexView } from './components/scripts/ScriptsIndexView';
+import { ScriptEditorView } from './components/scripts/ScriptEditorView';
+import { LifeProfileView } from './components/lives/LifeProfileView';
+import { LifeTimelineView } from './components/lives/LifeTimelineView';
+import { BookshelfIndexView } from './components/bookshelf/BookshelfIndexView';
+import { BookshelfItemView } from './components/bookshelf/BookshelfItemView';
+import { BookmarksListView } from './components/bookshelf/BookmarksListView';
+import { CollectionListView } from './components/bookshelf/CollectionListView';
+import { IdentityView } from './components/identity/IdentityView';
+import { RecognitionView } from './components/identity/RecognitionView';
+import { SettingsIndexView } from './components/settings/SettingsIndexView';
+import { BackupRestoreView } from './components/settings/BackupRestoreView';
+import { WorldUpdateView } from './components/settings/WorldUpdateView';
+import { StorageMediaView } from './components/settings/StorageMediaView';
+import { AboutView } from './components/settings/AboutView';
+import { OnlineUpdatePromptModal } from './components/settings/OnlineUpdatePromptModal';
+import { GlobalSearchView } from './components/search/GlobalSearchView';
+import { MediaViewerModal } from './components/media/MediaViewerModal';
+import { ToastNotification } from './components/common/ToastNotification';
+import { OpeningRitualOverlay } from './components/common/OpeningRitualOverlay';
+
+const AppContent: React.FC = () => {
+  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast } = useApp();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const titleFont = settings.readerTitleFont || 'EB Garamond';
+    const dropcapFont = settings.readerDropcapFont || 'kus-SingleGhost';
+    const bodyFont = settings.readerBodyFont || 'EB Garamond';
+    root.style.setProperty('--font-grimoire-title', `'${titleFont}'`);
+    root.style.setProperty('--font-grimoire-dropcap', `'${dropcapFont}'`);
+    root.style.setProperty('--font-grimoire-body', `'${bodyFont}'`);
+  }, [settings.readerTitleFont, settings.readerDropcapFont, settings.readerBodyFont]);
+
+  useEffect(() => {
+    const logoDataUrl = getFrameUrl('logoapp');
+    if (!logoDataUrl) return;
+    document
+      .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .forEach((link) => {
+        link.href = logoDataUrl;
+      });
+  }, []);
+
+  const renderCurrentView = () => {
+    // 1. Subpage Routing
+    if (route.subpage) {
+      switch (route.subpage) {
+        case 'search':
+          return <GlobalSearchView />;
+        case 'settings':
+          return <SettingsIndexView />;
+        case 'settings/backup':
+          return <BackupRestoreView />;
+        case 'settings/about':
+          return <AboutView />;
+        case 'settings/world-updates':
+          return <WorldUpdateView />;
+        case 'settings/storage-media':
+          return <StorageMediaView />;
+        case 'identity':
+          return <IdentityView />;
+        case 'identity/recognition':
+          return <RecognitionView />;
+        case 'records/reader':
+          return (
+            <RecordReaderView
+              recordId={route.params?.recordId || Object.keys(CODEX_RECORDS)[0] || 'record_ayinviel'}
+              initialAnchor={route.params?.sectionId}
+              searchQuery={route.params?.query}
+            />
+          );
+        case 'records/relationships':
+          return <RelationshipView recordId={route.params?.recordId} />;
+        case 'bookshelf/bookmarks':
+        case 'bookshelf/reading-bookmarks':
+          return <BookmarksListView />;
+        case 'bookshelf/collection':
+          return <CollectionListView />;
+        case 'bookshelf/item':
+          return <BookshelfItemView />;
+        case 'scripts/editor':
+          return <ScriptEditorView initialSearchQuery={route.params?.query} />;
+        case 'scripts/life-profile':
+          return (
+            <LifeProfileView
+              lifeId={route.params?.lifeId || ''}
+              initialEdit={route.params?.edit === 'true'}
+            />
+          );
+        case 'scripts/life-timeline':
+          return (
+            <LifeTimelineView
+              lifeId={route.params?.lifeId || ''}
+            />
+          );
+      }
+    }
+
+    // 2. Main Tab Root Routing
+    switch (route.tab) {
+      case 'home':
+        return <LivingPageView />;
+      case 'records':
+        return <RecordsIndexView />;
+      case 'scripts':
+        return <ScriptsIndexView />;
+      case 'bookshelf':
+        return <BookshelfIndexView />;
+      default:
+        return <LivingPageView />;
+    }
+  };
+
+  return (
+    <>
+      {!settings.reduceMotion && <OpeningRitualOverlay />}
+      <LingervoxShell>{renderCurrentView()}</LingervoxShell>
+      <OnlineUpdatePromptModal />
+      <MediaViewerModal
+        isOpen={Boolean(activeMediaList && activeMediaList.length > 0)}
+        media={activeMediaList ? activeMediaList[activeMediaIndex || 0] || null : null}
+        onClose={closeMediaViewer}
+      />
+      {toast && (
+        <ToastNotification
+          key={toast.id}
+          id={toast.id}
+          message={toast.message}
+          onDismiss={dismissToast}
+          duration={10000}
+        />
+      )}
+    </>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+};
+
+export default App;

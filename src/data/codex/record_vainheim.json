@@ -1,0 +1,173 @@
+{
+  "recordId": "record_vainheim",
+  "title": "Vainheim",
+  "title_en": "Vainheim",
+  "subtitle": "Tri thức thế giới",
+  "subtitle_en": "World Knowledge & Lore",
+  "category": "lore",
+  "categoryName": "Tri Thức",
+  "categoryName_en": "Knowledge",
+  "typeLabel": "OFFICIAL RECORD · LORE",
+  "aliases": [
+    "Văn Hải"
+  ],
+  "lead": "",
+  "lead_en": "",
+  "summary": "",
+  "summary_en": "",
+  "revision": 1,
+  "relationships": [],
+  "sections": [
+    {
+      "id": "sec_1791816565675_mlsmj3",
+      "title": "",
+      "title_en": "",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Một thế giới được kiến thiết bởi Đấng Sáng Tạo Toru. Lấy học viện Vainheim làm trung tâm, ở đây không có quốc gia, không có quận huyện, không có quân chủ. Dưới sự quản lý trực tiếp của Toru Lord, thế giới Vainheim từ một hạt giống sao nhỏ bé chậm rãi trở thành miền đất hứa mà mọi thần linh đều muốn ghé thăm một lần.",
+          "text_en": "A world crafted by Creator Toru. Centered around the Vainheim Academy, here there are no nations, no provinces, and no monarchs. Under the direct stewardship of Toru Lord, the realm of Vainheim slowly grew from a modest star-seed into a promised land that every deity longed to visit at least once."
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816569133_3bpa7j",
+      "title": "Thời Đại Thần Thánh",
+      "title_en": "The Divine Era",
+      "blocks": [
+        {
+          "kind": "callout",
+          "title": "Cấp độ: Thế giới",
+          "title_en": "Scope: World Level",
+          "body": "",
+          "body_en": ""
+        },
+        {
+          "kind": "paragraph",
+          "text": "Mặc dù gọi là Học Viện nhưng bản thân Vainheim là một thế giới rộng lớn, chưa từng có bất cứ tài liệu nào nói đến tận cùng của Vainheim là ở đâu. Toàn bộ thế giới đều là nơi học tập.\n\nTrong tất cả những tài liệu được ghi chép, bản đồ thế giới không quá rộng lớn, dường như mỗi khi đến thời điểm nào đó đất liền sẽ được mở rộng. Mặc dù vậy Học viện Vainheim, đại công trình được xây dựng dưới sự ủy thác của Đấng Sáng Tạo vẫn chiếm một nửa diện tích đại lục.\n\nMột năm có ba mùa lớn: Mùa mưa, mùa hoa và mùa lạnh. Phong thủy thổ nhưỡng đều tốt, trong suốt hàng ngàn năm chưa từng có thiên tai.\n\nNhững sinh linh trong thời đại này có số lượng khoảng bảy ngàn, cũng là những sinh linh cuối cùng có cơ hội ít nhất một lần từng được tiếp xúc với Đấng Sáng Tạo.",
+          "text_en": "Though referred to as an Academy, Vainheim is in truth a vast realm, and no surviving records have ever described where its ultimate borders lie. The entirety of the world serves as a seat of learning.\n\nThroughout all documented chronicles, the known world map was never excessively vast; yet at certain ordained epochs, the continent seemed to expand outward. Even so, the Vainheim Academy—the monumental edifice commissioned by the Creator Himself—still encompasses half of the continental landmass.\n\nA single year comprises three great seasons: the Rain Season, the Bloom Season, and the Frost Season. The climate and earth are blessed, having witnessed zero natural catastrophes over thousands of years.\n\nThe living beings of this era numbered approximately seven thousand, who were also the final souls blessed with the privilege of having directly met the Creator."
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816614703_v0zf4f",
+      "title": "Thời Đại Nhân Loại",
+      "title_en": "The Mortal Era",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Trong bảy ngàn sinh linh từng được tiếp xúc với Toru Lord, mười hai (?) học viên đầu tiên được tự tay Người dìu dắt sau khi tốt nghiệp liền trở thành những vị thần trông coi và quản lý Vainheim.\n\nNền văn minh nhân loại ổn định và chậm rãi phát triển, 9 chủng tộc của nhân loại và thần linh chung sống vô cùng hòa thuận.",
+          "text_en": "Among the seven thousand beings who once encountered Toru Lord, the first twelve (?) disciples—personally tutored by His hand—graduated to become the guardian deities presiding over Vainheim.\n\nMortal civilization flourished steadily and peacefully, with the nine human races and divine guardians coexisting in profound harmony."
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816644179_2xbs8e",
+      "title": "Cuộc Chiến Giữa Những Vị Thần",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Đấng Sáng Tạo đột nhiên biến mất dẫn tới hỗn loạn trong nội bộ các vị thần. Sự ổn định của thế giới cũng bị lung lay. Đội ngũ hàng trăm vị thần bị ảnh hưởng không nhỏ cho tới khi họ tìm được phương pháp duy trì cân bằng thế giới mà không có Toru Lord. Mặc dù các thần linh không hòa thuận nhưng họ vẫn cùng nhau tìm kiếm Đấng Sáng Tạo. Sau cùng tìm được Kẻ Ngoại Đạo và khiêu chiến yêu cầu hắn trả tự do cho Người. Cuộc chiến kéo dài hàng vài trăm năm và bọn họ thất bại.\n\nDưới sự vị tha mỉa mai của Kẻ Ngoại Đạo, chỉ có số ít thần thánh còn sống sót."
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816658245_6m5tee",
+      "title": "Thời Kì Sụp Đổ",
+      "blocks": [
+        {
+          "kind": "callout",
+          "title": "Cấp độ: Tiểu thế giới",
+          "body": ""
+        },
+        {
+          "kind": "paragraph",
+          "text": "Mười năm một lần, Kẻ Ngoại Đạo sẽ phá hủy một thứ gì đó như thể hành hạ sinh linh của Vainheim khiến y vui vẻ. Tới khi thần thánh chỉ còn lại vài người yếu ớt ngay cả năng lực bảo hộ cho thần dân của mình cũng không còn, phạm vi thế giới thu nhỏ chỉ còn tòa Học Viện và vùng không gian trống bên ngoài Bức Tường.\n\nVị Thần Vô Danh, hay còn gọi là Cá Biệt Thứ Mười Ba bằng năng lực nào đó đã tách Học Viện khỏi dòng thời gian và không gian của Biển Sao mà không bị Tinh Linh Hộ Thần ngăn cản.\n\nNhân loại không già đi, cây cối không lớn lên, tất cả mọi thứ đều dừng lại sự phát triển của nó. Cái chết len lỏi một cách chậm rãi vào từng tế bào của những sinh linh ít ỏi còn lại."
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816678200_i1jq2w",
+      "title": "Thời Kì Vĩnh Hằng",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "[Chương này bỏ trống, chỉ toàn là giấy trắng]"
+        }
+      ]
+    },
+    {
+      "id": "sec_1791816703042_yeeqxz",
+      "title": "Học viên",
+      "blocks": [
+        {
+          "kind": "table",
+          "title": "",
+          "caption": "",
+          "headers": [
+            "Tên cổ",
+            "Thần Chức"
+          ],
+          "rows": [
+            [
+              "Lunira",
+              "Mặt trăng, Khu rừng"
+            ],
+            [
+              "",
+              "Chiến tranh, Xung đột"
+            ],
+            [
+              "",
+              "Gió, Rượu"
+            ],
+            [
+              "",
+              "Cung tiễn, Tình Yêu"
+            ],
+            [
+              "",
+              "Sa mạc, Băng tuyết"
+            ],
+            [
+              "",
+              "Lò rèn, Kim loại"
+            ],
+            [
+              "",
+              "Nghệ thuật, Văn học"
+            ],
+            [
+              "Gimridu",
+              "Trí tuệ, Tri thức"
+            ],
+            [
+              "",
+              "Dối trá, Sự thật"
+            ],
+            [
+              "",
+              "Luật lệ, Cái chết"
+            ],
+            [
+              "",
+              "Trò chơi, Trẻ em"
+            ],
+            [
+              "",
+              "Nước"
+            ],
+            [
+              "",
+              "Đất, Nông nghiệp"
+            ],
+            [
+              "Cá biệt thứ mười ba",
+              ""
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

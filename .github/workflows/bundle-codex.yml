@@ -1,0 +1,38 @@
+name: Auto-Bundle World Codex Snapshot
+
+on:
+  push:
+    paths:
+      - 'src/data/codex/**'
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bundle Codex into Full Snapshot
+        run: node scripts/bundle-world-canonical.js
+
+      - name: Commit and push bundled snapshot
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add public/world-updates/ src/data/worldCanonicalState.json
+          git diff --staged --quiet || git commit -m "chore(codex): auto-bundle canonical world updates [skip ci]"
+          git push
