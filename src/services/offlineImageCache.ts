@@ -14,6 +14,19 @@ const IDB_NAME = 'lingervox_offline_media_db';
 const IDB_VERSION = 1;
 const STORE_NAME = 'codex_images';
 
+// Giữ tham chiếu ObjectURL theo slug để tránh tạo trùng trong phiên chạy
+const activeBlobUrls = new Map<string, string>();
+
+function getOrCreateBlobUrl(slug: string, blob: Blob): string {
+  const existing = activeBlobUrls.get(slug);
+  if (existing) {
+    URL.revokeObjectURL(existing);
+  }
+  const objectUrl = URL.createObjectURL(blob);
+  activeBlobUrls.set(slug, objectUrl);
+  return objectUrl;
+}
+
 function openImageCacheDb(): Promise<IDBDatabase | null> {
   if (typeof window === 'undefined' || !('indexedDB' in window)) {
     return Promise.resolve(null);
@@ -35,22 +48,28 @@ function openImageCacheDb(): Promise<IDBDatabase | null> {
   });
 }
 
-export async function saveOfflineCodexImage(slugOrKey: string, dataUrl: string): Promise<void> {
+/**
+ * Lưu trực tiếp file ảnh nhị phân (Blob .webp/.png) vào IndexedDB mà không chuyển sang Base64,
+ * giúp tiết kiệm ~33% dung lượng bộ nhớ và giữ nguyên kích thước gốc của file .webp.
+ */
+export async function saveOfflineCodexBlob(slugOrKey: string, blob: Blob): Promise<string> {
   const slug = normalizeCodexAssetSlug(slugOrKey) || slugOrKey.trim();
-  if (!slug || !dataUrl || !dataUrl.startsWith('data:image/')) return;
-  registerDynamicFrames({ [slug]: dataUrl });
+  if (!slug || !blob || blob.size === 0) return '';
+
+  const blobUrl = getOrCreateBlobUrl(slug, blob);
+  registerDynamicFrames({ [slug]: blobUrl });
 
   const db = await openImageCacheDb();
-  if (!db) return;
+  if (!db) return blobUrl;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      store.put(dataUrl, slug);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      store.put(blob, slug);
+      tx.oncomplete = () => resolve(blobUrl);
+      tx.onerror = () => resolve(blobUrl);
     } catch {
-      resolve();
+      resolve(blobUrl);
     }
   });
 }
@@ -58,29 +77,6 @@ export async function saveOfflineCodexImage(slugOrKey: string, dataUrl: string):
 export async function saveOfflineCodexImageMap(images?: Record<string, string>): Promise<void> {
   if (!images || typeof images !== 'object') return;
   registerDynamicFrames(images);
-  const entries = Object.entries(images).filter(
-    ([k, v]) => Boolean(k) && typeof v === 'string' && v.trim().startsWith('data:image/')
-  );
-  if (entries.length === 0) return;
-
-  const db = await openImageCacheDb();
-  if (!db) return;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      for (const [rawKey, dataUrl] of entries) {
-        const slug = normalizeCodexAssetSlug(rawKey) || rawKey.trim();
-        if (slug) {
-          store.put(dataUrl.trim(), slug);
-        }
-      }
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
 }
 
 export async function loadOfflineCodexImagesIntoMemory(): Promise<Record<string, string>> {
@@ -97,8 +93,12 @@ export async function loadOfflineCodexImagesIntoMemory(): Promise<Record<string,
         if (cursor) {
           const key = String(cursor.key || '');
           const val = cursor.value;
-          if (key && typeof val === 'string' && val.startsWith('data:image/')) {
-            result[key] = val;
+          if (key) {
+            if (val instanceof Blob && val.size > 0) {
+              result[key] = getOrCreateBlobUrl(key, val);
+            } else if (typeof val === 'string' && (val.startsWith('blob:') || val.startsWith('data:image/'))) {
+              result[key] = val;
+            }
           }
           cursor.continue();
         } else {
@@ -115,22 +115,7 @@ export async function loadOfflineCodexImagesIntoMemory(): Promise<Record<string,
   });
 }
 
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
-        resolve(reader.result);
-      } else {
-        reject(new Error('Invalid data URL'));
-      }
-    };
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function fetchImageSlugAsDataUrl(slug: string, rawUrlHint?: string): Promise<string | null> {
+async function fetchImageSlugAsBlob(slug: string, rawUrlHint?: string): Promise<Blob | null> {
   const hyphenSlug = slug.replace(/_/g, '-');
   const underscoreSlug = slug.replace(/-/g, '_');
   const exts = ['webp', 'png', 'jpg', 'jpeg'];
@@ -142,7 +127,6 @@ async function fetchImageSlugAsDataUrl(slug: string, rawUrlHint?: string): Promi
     /^https?:\/\//i.test(rawUrlHint) &&
     /\.(webp|png|jpg|jpeg|gif|svg)(\?.*)?$/i.test(rawUrlHint)
   ) {
-    // Ưu tiên phiên bản jsDelivr tương ứng trước
     if (rawUrlHint.includes('/image/')) {
       const filePart = rawUrlHint.split('/image/').pop()?.split('?')[0];
       if (filePart) {
@@ -173,14 +157,9 @@ async function fetchImageSlugAsDataUrl(slug: string, rawUrlHint?: string): Promi
       }
       const blob = await res.blob();
       if (!blob || blob.size < 64) continue;
-      const normalizedBlob =
-        blob.type && blob.type.startsWith('image/')
-          ? blob
-          : new Blob([blob], { type: 'image/webp' });
-      const dataUrl = await blobToDataUrl(normalizedBlob);
-      if (dataUrl && dataUrl.startsWith('data:image/')) {
-        return dataUrl;
-      }
+      return blob.type && blob.type.startsWith('image/')
+        ? blob
+        : new Blob([blob], { type: 'image/webp' });
     } catch {
       // Thử URL tiếp theo
     }
@@ -193,8 +172,8 @@ const inFlightSlugs = new Set<string>();
 
 /**
  * Quét tất cả các hình ảnh trong các bản ghi Điển tịch (overlays) và tự động tải ngầm
- * các hình ảnh mới từ Cloud về lưu trữ Offline (IndexedDB + Base64 trong bộ nhớ)
- * để những lần mở sau không cần kết nối mạng hay gọi lại GitHub.
+ * các file ảnh (.webp) mới từ Cloud về lưu trữ nhị phân nguyên bản (Blob) trong IndexedDB
+ * để những lần mở sau đọc trực tiếp từ bộ nhớ máy mà không bị phình dung lượng do Base64.
  */
 export async function cacheRemoteCodexImagesInBackground(
   overlays?: Record<string, WorldRecordPayload>,
@@ -211,25 +190,24 @@ export async function cacheRemoteCodexImagesInBackground(
       for (const blk of sec.blocks) {
         if (!blk || blk.kind !== 'image' || typeof blk.url !== 'string') continue;
         const rawUrl = blk.url.trim();
-        if (!rawUrl) continue;
+        if (!rawUrl || rawUrl.startsWith('data:image/') || rawUrl.startsWith('blob:')) continue;
 
         const slug = normalizeCodexAssetSlug(rawUrl);
         if (!slug) continue;
-
-        // Nếu bản thân blk.url đã là data:image/, lưu luôn vào IndexedDB
-        if (rawUrl.startsWith('data:image/')) {
-          await saveOfflineCodexImage(slug, rawUrl);
-          continue;
-        }
 
         // Bỏ qua 14 ảnh tĩnh có sẵn trong gói cài đặt của ứng dụng
         if (isBuiltinCodexImageSlug(slug)) {
           continue;
         }
 
-        // Bỏ qua nếu đã được lưu Offline dưới dạng data:image/
+        // Bỏ qua nếu đã được lưu Offline (blob: hoặc /assets/)
         const existing = FRAME_BASE64_MAP[slug];
-        if (existing && (existing.startsWith('data:image/') || existing.startsWith('/assets/'))) {
+        if (
+          existing &&
+          (existing.startsWith('blob:') ||
+            existing.startsWith('/assets/') ||
+            existing.startsWith('data:image/'))
+        ) {
           continue;
         }
 
@@ -246,10 +224,12 @@ export async function cacheRemoteCodexImagesInBackground(
   for (const [slug, rawUrl] of toFetch.entries()) {
     inFlightSlugs.add(slug);
     try {
-      const dataUrl = await fetchImageSlugAsDataUrl(slug, rawUrl);
-      if (dataUrl) {
-        await saveOfflineCodexImage(slug, dataUrl);
-        newlyCached[slug] = dataUrl;
+      const blob = await fetchImageSlugAsBlob(slug, rawUrl);
+      if (blob) {
+        const blobUrl = await saveOfflineCodexBlob(slug, blob);
+        if (blobUrl) {
+          newlyCached[slug] = blobUrl;
+        }
       }
     } finally {
       inFlightSlugs.delete(slug);

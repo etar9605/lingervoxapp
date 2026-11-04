@@ -189,8 +189,12 @@ export function handleCodexImageError(
     return;
   }
 
-  // Nếu trong lúc đó ảnh đã được tải ngầm vào bộ nhớ Offline thì dùng luôn
-  if (FRAME_BASE64_MAP[slug] && FRAME_BASE64_MAP[slug].startsWith('data:image/')) {
+  // Nếu trong lúc đó ảnh đã được tải ngầm vào bộ nhớ Offline (Blob URL) thì dùng luôn
+  if (
+    FRAME_BASE64_MAP[slug] &&
+    (FRAME_BASE64_MAP[slug].startsWith('blob:') ||
+      FRAME_BASE64_MAP[slug].startsWith('data:image/'))
+  ) {
     if (currentSrc !== FRAME_BASE64_MAP[slug]) {
       imgEl.src = FRAME_BASE64_MAP[slug];
       return;
