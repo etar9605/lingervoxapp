@@ -18,7 +18,8 @@ import {
 import { BookshelfCollection, BookshelfItem } from '../../types';
 import { recordCatalog } from '../../data/recordCatalog';
 import { richRecordCatalog } from '../../data/richRecordCatalog';
-import { getFrameUrl } from '../../data/frames';
+import { getFrameUrl, handleCodexImageError } from '../../data/frames';
+import { getCodexImageUrl } from '../../data/codex-images';
 import {
   extractTextFromSections,
   extractSectionsWithText,
@@ -67,7 +68,7 @@ export function resolveRecordWallpaper(
     }
   }
 
-  const fallbackById = getFrameUrl(recordId);
+  const fallbackById = getCodexImageUrl(recordId);
   if (fallbackById) return fallbackById;
 
   return undefined;
@@ -457,9 +458,6 @@ export const BookshelfIndexView: React.FC = () => {
       {/* When NO collection exists AND NO loose bookmarks */}
       {!hasAnyCollection && !hasLooseBookmarks && (
         <CodexFrame className="p-12 text-center bg-[var(--color-paper-raised)]/50 space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-full bg-[var(--color-paper-sunken)] flex items-center justify-center text-[var(--color-ink-muted)] mb-2">
-            <Layers className="w-6 h-6 opacity-60" />
-          </div>
           <div>
             <h3 className="text-base sm:text-lg font-reading font-semibold text-[var(--color-ink)]">
               {strings.t('Không có bộ sưu tập nào', 'No collections yet')}
@@ -835,7 +833,7 @@ const BookshelfCard: React.FC<BookshelfCardProps> = ({
           <img
             src={featuredImg!.trim()}
             alt={item.title}
-            onError={() => setImgError(true)}
+            onError={(e) => handleCodexImageError(e.currentTarget, () => setImgError(true))}
             style={{ objectPosition: '50% 6%' }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
           />

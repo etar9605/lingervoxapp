@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { recordCatalog } from '../../data/recordCatalog';
 import { richRecordCatalog } from '../../data/richRecordCatalog';
-import { getFrameUrl } from '../../data/frames';
+import { getFrameUrl, handleCodexImageError } from '../../data/frames';
 import { LingervoxMedia, RichRecordSection, RecordRelationshipEntry } from '../../types';
 import { extractTextFromSection } from '../../utils/searchIndex';
 import {
@@ -3025,11 +3025,14 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
             <div
               onClick={(e) => {
                 e.stopPropagation();
+                const imgNode = e.currentTarget.querySelector('img');
+                const resolvedAssetPath =
+                  (imgNode && (imgNode.currentSrc || imgNode.src)) || item.url.trim();
                 openMediaViewer(
                   [
                     {
                       id: item.id,
-                      assetPath: item.url.trim(),
+                      assetPath: resolvedAssetPath,
                       caption: item.caption || record.title,
                       provenance: record.title,
                       kind: 'inline',
@@ -3048,6 +3051,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                 src={item.url.trim()}
                 alt={item.caption || record.title}
                 onLoad={computePagination}
+                onError={(e) => handleCodexImageError(e.currentTarget)}
                 className="max-h-64 w-auto object-contain group-hover:scale-102 transition-transform duration-300 alpha-image-shadow"
               />
             </div>

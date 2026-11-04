@@ -10,6 +10,7 @@ import { ACHIEVEMENTS, Achievement, AchievementUnlockType } from '../data/achiev
 import { recordCatalog } from '../data/recordCatalog';
 import { fnv1a32 } from './backupService';
 import { findRecordIdByName } from '../utils/relationshipResolver';
+import { registerDynamicFrames } from '../data/frames';
 
 export const VALID_WORLD_SIGNATURES = [
   'prototype-ayin-signature-v1',
@@ -312,6 +313,12 @@ export function parseWorldUpdatePackage(
 
   if (decoded.format && decoded.format !== 'lingervox-world-update' && decoded.format !== 'world-update') {
     throw new WorldUpdateParseException('Đây không phải gói cập nhật Điển tịch Lingervox hợp lệ.');
+  }
+
+  // Register any bundled image/frame maps included in the update package
+  const dynamicImgMap = decoded.images || decoded.codexImages || decoded.frameMap;
+  if (dynamicImgMap && typeof dynamicImgMap === 'object' && !Array.isArray(dynamicImgMap)) {
+    registerDynamicFrames(dynamicImgMap);
   }
 
   const toVersion = parseVersionValue(decoded.toVersion ?? decoded.version ?? 2.1);
