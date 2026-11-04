@@ -4,7 +4,7 @@ import { CodexFrame } from '../layout/CodexFrame';
 import { AstralDivider } from '../layout/AstralDivider';
 import { getFrameUrl } from '../../data/frames';
 import {
-  ShieldCheck,
+  Orbit,
   Award,
   Key,
   CheckCircle2,
@@ -218,7 +218,7 @@ export const IdentityView: React.FC = () => {
       {!hasIdentity ? (
         <CodexFrame className="p-8 md:p-12 text-center bg-[var(--color-paper-raised)] max-w-xl mx-auto space-y-6">
           <div className="w-16 h-16 mx-auto rounded-full bg-[var(--color-paper-sunken)] flex items-center justify-center text-[var(--color-astral)] border border-[var(--color-border)]">
-            <ShieldCheck className="w-8 h-8" />
+            <Orbit className="w-8 h-8" />
           </div>
 
           <div className="space-y-2">

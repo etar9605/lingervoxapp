@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Download,
   Sparkles,
+  Orbit,
   CheckCircle2,
   AlertTriangle,
   FileCode,
@@ -13,7 +14,6 @@ import {
   Lock,
   Globe,
   RefreshCw,
-  ShieldCheck,
   Upload,
   RotateCcw,
   Key,
@@ -209,7 +209,7 @@ export const WorldUpdateView: React.FC = () => {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6 animate-fade-in">
         <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
-          <ShieldCheck className="w-8 h-8" />
+          <Orbit className="w-8 h-8" />
         </div>
         <div className="space-y-2">
           <h1 className="text-xl font-reading font-semibold text-[var(--color-ink)]">
@@ -259,7 +259,7 @@ export const WorldUpdateView: React.FC = () => {
           <div className="flex items-center gap-2 text-[var(--color-astral)] text-xs font-semibold uppercase tracking-wider">
             {isCreatorAdmin ? (
               <>
-                <ShieldCheck className="w-4 h-4" />
+                <Orbit className="w-4 h-4" />
                 <span>
                   {strings.t(
                     'Thẩm Quyền Kẻ Gác Sao · Sáng Thế Thần',
@@ -792,7 +792,7 @@ export const WorldUpdateView: React.FC = () => {
             </span>
           </div>
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold">
-            <ShieldCheck className="w-3 h-3" />
+            <Orbit className="w-3 h-3" />
             <span>{strings.t('Sáng Thế Thần', 'Genesis God')}</span>
           </span>
         </div>

@@ -10,13 +10,12 @@ import {
   BookMarked,
   Search,
   Settings,
-  ShieldCheck,
+  Orbit,
   Moon,
   Sun,
   PanelLeftClose,
   PanelLeftOpen,
   MoreVertical,
-  User,
 } from 'lucide-react';
 
 interface LingervoxShellProps {
@@ -398,11 +397,11 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
             title={strings.t('Định danh tác giả', 'Author Identity')}
           >
             {identity.creatorCredential ? (
-              <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
+              <Orbit className="w-4 h-4 text-amber-500 shrink-0" />
             ) : identity.digitalIdentity ? (
-              <ShieldCheck className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
+              <Orbit className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
             ) : (
-              <User className="w-4 h-4 shrink-0" />
+              <Orbit className="w-4 h-4 shrink-0" />
             )}
             {!isSidebarCollapsed && (
               <span className="truncate">
@@ -532,11 +531,11 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }`}
                 >
                   {identity.creatorCredential ? (
-                    <ShieldCheck className="w-5 h-5 text-amber-500 shrink-0" />
+                    <Orbit className="w-5 h-5 text-amber-500 shrink-0" />
                   ) : identity.digitalIdentity ? (
-                    <ShieldCheck className="w-5 h-5 text-[var(--color-astral)] shrink-0" />
+                    <Orbit className="w-5 h-5 text-[var(--color-astral)] shrink-0" />
                   ) : (
-                    <User className="w-5 h-5 shrink-0" />
+                    <Orbit className="w-5 h-5 shrink-0" />
                   )}
                 </button>
                 <button
@@ -672,11 +671,11 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }`}
                 >
                   {identity.creatorCredential ? (
-                    <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
+                    <Orbit className="w-4 h-4 text-amber-500 shrink-0" />
                   ) : identity.digitalIdentity ? (
-                    <ShieldCheck className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
+                    <Orbit className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
                   ) : (
-                    <User className="w-4 h-4 shrink-0" />
+                    <Orbit className="w-4 h-4 shrink-0" />
                   )}
                   <span className="truncate">
                     {identity.digitalIdentity?.bearer

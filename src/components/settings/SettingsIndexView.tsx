@@ -11,7 +11,7 @@ import {
   ChevronRight,
   BookOpen,
   RefreshCw,
-  ShieldCheck,
+  Orbit,
   Smartphone,
 } from 'lucide-react';
 import { AppAppearance } from '../../types';
@@ -249,7 +249,7 @@ export const SettingsIndexView: React.FC = () => {
                         {strings.t('Cập Nhật Điển Tịch & Sao Lưu', 'Codex Cloud Sync & Backup')}
                       </h3>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30 font-semibold">
-                        <ShieldCheck className="w-3 h-3" />
+                        <Orbit className="w-3 h-3" />
                         <span>{strings.t('Sáng Thế Thần', 'Genesis Admin')}</span>
                       </span>
                     </div>
