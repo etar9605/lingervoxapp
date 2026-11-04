@@ -359,11 +359,11 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
           spinePts[k].ny = dx / len;
         }
 
-        // 4. Update sleek, long tapered tail & soft outer aura
-        const headWidth = idx === 0 ? 1.85 : 1.55;
-        const auraWidth = idx === 0 ? 4.4 : 3.6;
-        bodyEl.setAttribute('d', buildTaperedRibbonPath(spinePts, headWidth, 1.18));
-        auraEl.setAttribute('d', buildTaperedRibbonPath(spinePts, auraWidth, 1.08));
+        // 4. Update sleek, long tapered tail (smoky-black core & edge) & diffused silver-white aura
+        const headWidth = idx === 0 ? 2.1 : 1.75;
+        const auraWidth = idx === 0 ? 4.8 : 4.0;
+        bodyEl.setAttribute('d', buildTaperedRibbonPath(spinePts, headWidth, 1.15));
+        auraEl.setAttribute('d', buildTaperedRibbonPath(spinePts, auraWidth, 1.05));
 
         // 5. Update linear gradient from star head to tail tip
         const headPt = spinePts[0];
@@ -501,6 +501,7 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
       <defs>
         {[0, 1].map((idx) => (
           <React.Fragment key={idx}>
+            {/* Translucent smoky-black tail (both edge and core are dark smoky black) */}
             <linearGradient
               ref={tailGradRefs[idx]}
               id={`cometWindTailGrad-${idx}`}
@@ -510,13 +511,14 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
               x2="72"
               y2="160"
             >
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-              <stop offset="16%" stopColor="#E4EEFF" stopOpacity="0.88" />
-              <stop offset="45%" stopColor="#B8CAFF" stopOpacity="0.52" />
-              <stop offset="76%" stopColor="#9E94E8" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#8C82DC" stopOpacity="0" />
+              <stop offset="0%" stopColor="#070A10" stopOpacity="0.96" />
+              <stop offset="16%" stopColor="#0E131F" stopOpacity="0.86" />
+              <stop offset="45%" stopColor="#1A2236" stopOpacity="0.52" />
+              <stop offset="76%" stopColor="#28334E" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#344260" stopOpacity="0" />
             </linearGradient>
 
+            {/* Soft silver-white outer aura halo */}
             <linearGradient
               ref={auraGradRefs[idx]}
               id={`cometWindAuraGrad-${idx}`}
@@ -526,8 +528,8 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
               x2="72"
               y2="160"
             >
-              <stop offset="0%" stopColor="#DCE8FF" stopOpacity="0.54" />
-              <stop offset="38%" stopColor="#B6C8FF" stopOpacity="0.26" />
+              <stop offset="0%" stopColor="#EBF2FF" stopOpacity="0.58" />
+              <stop offset="38%" stopColor="#C4D4FF" stopOpacity="0.28" />
               <stop offset="78%" stopColor="#9B8FE6" stopOpacity="0.08" />
               <stop offset="100%" stopColor="#9B8FE6" stopOpacity="0" />
             </linearGradient>
@@ -540,6 +542,11 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
+        </filter>
+
+        {/* Pure diffused mist filter for the tail aura — NO SourceGraphic so it never forms a white border */}
+        <filter id="cometAuraMist" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="3.6" />
         </filter>
 
         <filter id="stardustMoteGlow" x="-100%" y="-100%" width="300%" height="300%">
@@ -662,17 +669,20 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
           </g>
 
           <g ref={groupRefs[idx]}>
-            {/* 1. Soft breathing outer aura */}
+            {/* 1. Soft diffused silver-white outer aura mist (pure blur, no sharp white edge) */}
             <path
               ref={auraPathRefs[idx]}
               fill={`url(#cometWindAuraGrad-${idx})`}
-              filter="url(#cometBreathingGlow)"
+              filter="url(#cometAuraMist)"
             />
 
-            {/* 2. Long, sleek monotonically tapered comet tail */}
+            {/* 2. Long, sleek monotonically tapered smoky-black comet tail (both core and edge are dark black) */}
             <path
               ref={bodyPathRefs[idx]}
               fill={`url(#cometWindTailGrad-${idx})`}
+              stroke={`url(#cometWindTailGrad-${idx})`}
+              strokeWidth="0.6"
+              strokeLinejoin="round"
             />
 
             {/* 3. Leading 4-point star head & halo */}

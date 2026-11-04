@@ -85,7 +85,12 @@ function readAllCodexRecords(codexDir: string): Record<string, any> {
   return result;
 }
 
-const isCloudContainer = Boolean(process.env.K_SERVICE || process.env.CLOUD_RUN_JOB || process.env.APP_URL);
+const isCloudContainer = Boolean(
+  process.env.K_SERVICE ||
+    process.env.CLOUD_RUN_JOB ||
+    process.env.APP_URL ||
+    process.cwd().startsWith('/app')
+);
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -588,7 +593,7 @@ export default defineConfig({
     // Chỉ lắng nghe 127.0.0.1 khi chạy máy cá nhân (trừ khi chạy trong Cloud container hoặc bật VITE_ALLOW_LAN)
     host: process.env.VITE_ALLOW_LAN === 'true' || isCloudContainer ? '0.0.0.0' : '127.0.0.1',
     port: 3000,
-    allowedHosts: ['.run.app', 'localhost', '127.0.0.1'],
+    allowedHosts: ['.run.app', '.goog', '.google.com', 'localhost', '127.0.0.1'],
     watch: {
       ignored: [
         '**/src/data/worldCanonicalState.json',

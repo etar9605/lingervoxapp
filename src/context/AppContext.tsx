@@ -246,6 +246,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Persistent States
   const [settings, setSettings] = useState<AppSettings>(() => {
     const loaded = loadItem<AppSettings>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+    const rawStored = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    let hasExplicitAppearance = false;
+    try {
+      if (rawStored) {
+        const parsed = JSON.parse(rawStored);
+        if (parsed?.appearance && parsed.appearance !== 'system') {
+          hasExplicitAppearance = true;
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    if (!hasExplicitAppearance && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      loaded.appearance = 'dark';
+    }
+
     const pageTurnEnabled =
       loaded.pageTurnEffect !== undefined ? loaded.pageTurnEffect : !loaded.reduceMotion;
     const isLegacyFontDefault = (loaded.readerFontPresetVersion || 0) < 3;
@@ -680,18 +697,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Handle system dark mode vs explicit
   useEffect(() => {
     const root = document.documentElement;
-    if (settings.appearance === 'dark') {
-      root.classList.add('dark');
-    } else if (settings.appearance === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const applyTheme = (isDark: boolean) => {
+      if (isDark) {
         root.classList.add('dark');
+        root.style.colorScheme = 'dark';
       } else {
         root.classList.remove('dark');
+        root.style.colorScheme = 'only light';
       }
+      const metaColorScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      if (metaColorScheme) {
+        metaColorScheme.content = isDark ? 'dark' : 'only light';
+      }
+    };
+
+    if (settings.appearance === 'dark') {
+      applyTheme(true);
+    } else if (settings.appearance === 'light') {
+      applyTheme(false);
+    } else {
+      applyTheme(mediaQuery.matches);
     }
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (settings.appearance === 'system' || !settings.appearance) {
+        applyTheme(e.matches);
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
   }, [settings.appearance]);
 
   const reloadAllFromStorage = useCallback(() => {
