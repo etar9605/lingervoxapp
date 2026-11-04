@@ -14,6 +14,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
   onDismiss,
   duration = 10000,
 }) => {
+  const [hasEntered, setHasEntered] = useState(false);
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
@@ -22,9 +23,34 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
   const [progress, setProgress] = useState(100);
 
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const latestOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const didSwipeRef = useRef(false);
   const remainingTimeRef = useRef(duration);
   const lastTickRef = useRef<number>(Date.now());
   const timerRef = useRef<any>(null);
+
+  // Trigger smooth slide-down entry on mount without CSS animation-fill-mode locking inline transforms
+  useEffect(() => {
+    setHasEntered(false);
+    const frame = requestAnimationFrame(() => {
+      setHasEntered(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id]);
+
+  const triggerExit = useCallback(
+    (direction: 'up' | 'down' | 'left' | 'right' | 'fade') => {
+      setIsExiting((prev) => {
+        if (prev) return prev;
+        setExitDirection(direction);
+        setTimeout(() => {
+          onDismiss();
+        }, 260);
+        return true;
+      });
+    },
+    [onDismiss]
+  );
 
   // Countdown timer for 10s with pause on hover/drag
   useEffect(() => {
@@ -56,24 +82,16 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [id, duration, isPaused, isDragging, isExiting]);
-
-  const triggerExit = useCallback(
-    (direction: 'up' | 'down' | 'left' | 'right' | 'fade') => {
-      setIsExiting(true);
-      setExitDirection(direction);
-      setTimeout(() => {
-        onDismiss();
-      }, 180);
-    },
-    [onDismiss]
-  );
+  }, [id, duration, isPaused, isDragging, isExiting, triggerExit]);
 
   // Pointer event handlers for swipe (up, down, left, right)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (isExiting) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     setIsDragging(true);
+    didSwipeRef.current = false;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
+    latestOffsetRef.current = { x: 0, y: 0 };
     try {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     } catch {
@@ -82,9 +100,13 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current) return;
+    if (!isDragging || !dragStartRef.current || isExiting) return;
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
+    if (Math.hypot(dx, dy) > 6) {
+      didSwipeRef.current = true;
+    }
+    latestOffsetRef.current = { x: dx, y: dy };
     setOffset({ x: dx, y: dy });
   };
 
@@ -97,22 +119,21 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
       // Ignored
     }
 
-    const { x, y } = offset;
-    const thresholdX = 40;
-    const thresholdY = -25;
+    const { x, y } = latestOffsetRef.current;
+    const absX = Math.abs(x);
+    const absY = Math.abs(y);
 
-    // Detect gestures: swipe UP, DOWN, LEFT, or RIGHT
-    if (y < thresholdY) {
+    // Choose dominant swipe axis so horizontal swipes aren't hijacked by slight vertical drift
+    if (absX >= absY && absX > 36) {
+      triggerExit(x < 0 ? 'left' : 'right');
+    } else if (absY > absX && y < -22) {
       triggerExit('up');
-    } else if (y > 40) {
+    } else if (absY > absX && y > 32) {
       triggerExit('down');
-    } else if (x < -thresholdX) {
-      triggerExit('left');
-    } else if (x > thresholdX) {
-      triggerExit('right');
     } else {
       // Snap back if threshold not met
       setOffset({ x: 0, y: 0 });
+      latestOffsetRef.current = { x: 0, y: 0 };
     }
 
     dragStartRef.current = null;
@@ -122,6 +143,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     if (isDragging) {
       setIsDragging(false);
       setOffset({ x: 0, y: 0 });
+      latestOffsetRef.current = { x: 0, y: 0 };
       dragStartRef.current = null;
     }
   };
@@ -130,17 +152,20 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
   let transform = '';
   let opacity = 1;
 
-  if (isExiting) {
+  if (!hasEntered && !isExiting) {
+    transform = 'translate(-50%, -130%) scale(0.96)';
+    opacity = 0;
+  } else if (isExiting) {
     if (exitDirection === 'up') {
-      transform = `translate(calc(-50% + ${offset.x}px), -140%) scale(0.92)`;
+      transform = `translate(calc(-50% + ${offset.x}px), calc(${offset.y}px - 120px)) scale(0.94)`;
     } else if (exitDirection === 'down') {
-      transform = `translate(calc(-50% + ${offset.x}px), 100px) scale(0.92)`;
+      transform = `translate(calc(-50% + ${offset.x}px), calc(${offset.y}px + 120px)) scale(0.94)`;
     } else if (exitDirection === 'left') {
-      transform = `translate(calc(-50% - 120vw), ${offset.y}px) scale(0.92)`;
+      transform = `translate(calc(-50% + ${offset.x}px - 85vw), ${offset.y}px) scale(0.94)`;
     } else if (exitDirection === 'right') {
-      transform = `translate(calc(-50% + 120vw), ${offset.y}px) scale(0.92)`;
+      transform = `translate(calc(-50% + ${offset.x}px + 85vw), ${offset.y}px) scale(0.94)`;
     } else {
-      transform = `translate(calc(-50% + ${offset.x}px), -24px) scale(0.95)`;
+      transform = `translate(calc(-50% + ${offset.x}px), -36px) scale(0.95)`;
     }
     opacity = 0;
   } else if (isDragging) {
@@ -168,16 +193,15 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         touchAction: 'none',
         transition: isDragging
           ? 'none'
-          : 'transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease',
+          : 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease',
       }}
       onClick={() => {
-        if (!isDragging) {
+        if (!isDragging && !didSwipeRef.current && !isExiting) {
           triggerExit('fade');
         }
+        didSwipeRef.current = false;
       }}
-      className={`fixed left-1/2 top-[4.25rem] md:top-7 z-[9999] pointer-events-auto select-none cursor-pointer active:scale-98 max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#232842]/95 text-[#22294A] dark:text-[#E6EAFA] border border-[#B8C4EC] dark:border-[#49548A] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55),0_0_16px_rgba(130,148,230,0.16)] backdrop-blur-md overflow-hidden transition-all duration-300 ${
-        isExiting ? '' : 'animate-toast-slide-down'
-      }`}
+      className="fixed left-1/2 top-[4.25rem] md:top-7 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#232842]/95 text-[#22294A] dark:text-[#E6EAFA] border border-[#B8C4EC] dark:border-[#49548A] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55),0_0_16px_rgba(130,148,230,0.16)] backdrop-blur-md overflow-hidden"
     >
       <div className="flex items-center gap-2.5 px-4 py-2.5">
         {/* Status icon with soft astral blue-violet badge */}
