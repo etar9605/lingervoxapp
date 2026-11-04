@@ -47,10 +47,91 @@ import baselineRecordIds from '../data/baselineRecordIds.json';
 import { bookshelfCatalog } from '../data/bookshelfCatalog';
 import { linkCatalog } from '../data/linkCatalog';
 import { ACHIEVEMENTS, Achievement } from '../data/achievements';
+import { CODEX_RECORDS } from '../data/codex';
+import { normalizeCodexAssetSlug } from '../data/codex-images';
 import { getFrameUrl, registerDynamicFrames } from '../data/frames';
 import { getStrings, StringDictionary } from '../l10n/strings';
 import { verifyCreatorCredential } from '../services/creatorCredential';
 import { repairLegacyBlackJpegImage } from '../services/imageUtils';
+import {
+  cacheRemoteCodexImagesInBackground,
+  loadOfflineCodexImagesIntoMemory,
+} from '../services/offlineImageCache';
+
+function createCanonicalRecordFingerprint(
+  rec: Partial<WorldRecordPayload> | undefined | null
+): string {
+  if (!rec) return '';
+  const rawRec = rec as Record<string, any>;
+  const title = String(rawRec.title || '').trim();
+  const subtitle = String(rawRec.subtitle || '').trim();
+  const lead = String(rawRec.lead || '').trim();
+  const rawSummary = String(rawRec.summary || '').trim();
+  // Bỏ qua sự khác biệt giả tạo khi parser tự động điền summary từ subtitle/lead/title
+  const effectiveSummary =
+    rawSummary &&
+    rawSummary !== subtitle &&
+    rawSummary !== lead &&
+    rawSummary !== title
+      ? rawSummary
+      : '';
+
+  const sections = Array.isArray(rawRec.sections)
+    ? rawRec.sections
+        .filter((s: any) => s && !s.deleted && s.operation !== 'delete')
+        .map((sec: any) => ({
+          title: String(sec.title || '').trim(),
+          title_en: String(sec.title_en || '').trim(),
+          blocks: Array.isArray(sec.blocks)
+            ? sec.blocks.map((b: any) => ({
+                kind: String(b?.kind || 'paragraph').trim(),
+                text: String(b?.text || '').trim(),
+                text_en: String(b?.text_en || '').trim(),
+                speaker: String(b?.speaker || '').trim(),
+                speaker_en: String(b?.speaker_en || '').trim(),
+                label: String(b?.label || '').trim(),
+                label_en: String(b?.label_en || '').trim(),
+                value: String(b?.value || '').trim(),
+                value_en: String(b?.value_en || '').trim(),
+                url:
+                  b?.kind === 'image'
+                    ? normalizeCodexAssetSlug(b?.url) || String(b?.url || '').trim()
+                    : '',
+              }))
+            : [],
+        }))
+    : [];
+
+  const relationships = Array.isArray(rawRec.relationships)
+    ? rawRec.relationships.map((r: any) => ({
+        targetId: String(r?.targetId || '').trim(),
+        name: String(r?.name || '').trim(),
+        relation: String(r?.relation || '').trim(),
+        detail: String(r?.detail || '').trim(),
+      }))
+    : [];
+
+  return JSON.stringify({
+    deleted: Boolean(rawRec.deleted),
+    title,
+    title_en: String(rawRec.title_en || '').trim(),
+    subtitle,
+    subtitle_en: String(rawRec.subtitle_en || '').trim(),
+    category: String(rawRec.category || '').trim().toLowerCase(),
+    lead,
+    lead_en: String(rawRec.lead_en || '').trim(),
+    summary: effectiveSummary,
+    summary_en: String(rawRec.summary_en || '').trim(),
+    aliases: Array.isArray(rawRec.aliases)
+      ? rawRec.aliases.map((a: any) => String(a || '').trim()).filter(Boolean)
+      : [],
+    aliases_en: Array.isArray(rawRec.aliases_en)
+      ? rawRec.aliases_en.map((a: any) => String(a || '').trim()).filter(Boolean)
+      : [],
+    relationships,
+    sections,
+  });
+}
 
 export interface RouteState {
   tab: 'home' | 'records' | 'scripts' | 'bookshelf';
@@ -544,6 +625,58 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .catch(() => {
         // ignore offline or static fallback
       });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Khôi phục ảnh Điển tịch đã lưu Offline (IndexedDB) khi mở app & tự động tải ngầm ảnh mới về máy
+  useEffect(() => {
+    let active = true;
+    loadOfflineCodexImagesIntoMemory()
+      .then((cached) => {
+        if (!active) return;
+        if (Object.keys(cached).length > 0) {
+          // Kích hoạt render lại nhẹ nếu có ảnh vừa được khôi phục vào bộ nhớ
+          setWorldUpdates((prev) => ({ ...prev }));
+        }
+        return cacheRemoteCodexImagesInBackground(worldUpdates.overlays, () => {
+          if (active) {
+            setWorldUpdates((prev) => ({ ...prev }));
+          }
+        });
+      })
+      .catch(() => {
+        // ignore
+      });
+
+    // Dọn dẹp các nhãn "Nét mực mới" (isUpdated) bị gắn nhầm từ các bản full-bundle trước đó
+    // nếu nội dung thực tế trong overlay giống hệt bản gốc CODEX_RECORDS
+    setRecordsRuntime((prev) => {
+      const currentOverlays = worldUpdates.overlays || {};
+      let modified = false;
+      const nextProgress = { ...prev.progress };
+      for (const [recId, prog] of Object.entries(nextProgress)) {
+        if (!prog?.isUpdated) continue;
+        const baseRec = CODEX_RECORDS[recId];
+        const ovRec = currentOverlays[recId];
+        if (
+          baseRec &&
+          (!ovRec ||
+            createCanonicalRecordFingerprint(ovRec) ===
+              createCanonicalRecordFingerprint(baseRec))
+        ) {
+          nextProgress[recId] = {
+            ...prog,
+            isUpdated: false,
+            hasViewedCurrentRevision: true,
+          };
+          modified = true;
+        }
+      }
+      return modified ? { ...prev, progress: nextProgress } : prev;
+    });
+
     return () => {
       active = false;
     };
@@ -2015,12 +2148,88 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const applyWorldUpdate = useCallback(
     (pkg: WorldUpdatePackage, source: 'online' | 'manual' = 'manual'): boolean => {
       try {
-        const nextOverlays: Record<string, WorldRecordPayload> = {};
+        const currentWorld = loadItem<WorldUpdateStateData>(
+          STORAGE_KEYS.WORLD_UPDATES,
+          DEFAULT_WORLD_UPDATES
+        );
+        const currentOverlays: Record<string, WorldRecordPayload> = {
+          ...(worldUpdates.overlays || {}),
+          ...(currentWorld?.overlays || {}),
+        };
+
+        const mergedOverlays: Record<string, WorldRecordPayload> = {
+          ...currentOverlays,
+        };
         const changedIds: string[] = [];
+        const unchangedIds: string[] = [];
 
         for (const change of pkg.changes || []) {
-          nextOverlays[change.recordId] = change.payload;
-          changedIds.push(change.recordId);
+          const recId = change.recordId;
+          const existingOv = mergedOverlays[recId];
+          const previousEffectiveRecord = existingOv || CODEX_RECORDS[recId];
+
+          let nextRecordForId: WorldRecordPayload;
+          if (change.operation === 'delete' || change.payload.deleted) {
+            nextRecordForId = {
+              ...(existingOv || {}),
+              ...change.payload,
+              deleted: true,
+            };
+          } else if (existingOv) {
+            let combinedSections = change.payload.sections || existingOv.sections;
+            const isPartialPatch =
+              Array.isArray(change.payload.sections) &&
+              (change.payload.sections.some((s) => s.deleted || s.operation === 'delete') ||
+                pkg.packageId === 'wu_blood_moon_chronicles_v3');
+
+            if (isPartialPatch && existingOv.sections && change.payload.sections) {
+              const secList = [...existingOv.sections];
+              for (const s of change.payload.sections) {
+                const idx = secList.findIndex(
+                  (item) =>
+                    (s.id && item.id === s.id) ||
+                    (s.title &&
+                      item.title &&
+                      String(s.title).trim().toLowerCase() ===
+                        String(item.title).trim().toLowerCase())
+                );
+                if (s.deleted || s.operation === 'delete') {
+                  if (idx >= 0) secList.splice(idx, 1);
+                } else if (idx >= 0) {
+                  secList[idx] = s;
+                } else {
+                  secList.push(s);
+                }
+              }
+              combinedSections = secList;
+            }
+            nextRecordForId = {
+              ...existingOv,
+              ...change.payload,
+              deleted: false,
+              ...(combinedSections ? { sections: combinedSections } : {}),
+            };
+          } else {
+            nextRecordForId = {
+              ...change.payload,
+              deleted: false,
+            };
+          }
+
+          mergedOverlays[recId] = nextRecordForId;
+
+          // Chỉ gắn nhãn "Nét mực mới" (isUpdated) khi bản ghi là mới hoàn toàn
+          // hoặc nội dung thực tế khác với bản đang lưu trong ứng dụng
+          const prevFingerprint = createCanonicalRecordFingerprint(previousEffectiveRecord);
+          const nextFingerprint = createCanonicalRecordFingerprint(nextRecordForId);
+
+          if (!previousEffectiveRecord || prevFingerprint !== nextFingerprint) {
+            if (!nextRecordForId.deleted) {
+              changedIds.push(recId);
+            }
+          } else {
+            unchangedIds.push(recId);
+          }
         }
 
         const nextAchievements: Record<string, Achievement> = {};
@@ -2032,8 +2241,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
 
-        // Update recordsRuntime to flag new ink on changed records without altering scrollOffset or bookmarks
-        if (changedIds.length > 0) {
+        // Update recordsRuntime to flag new ink ONLY on genuinely changed records,
+        // and clean up false-positive badges on unchanged records
+        if (changedIds.length > 0 || unchangedIds.length > 0) {
           setRecordsRuntime((prev) => {
             const nextProgress = { ...prev.progress };
             for (const id of changedIds) {
@@ -2057,9 +2267,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 };
               }
             }
+            for (const id of unchangedIds) {
+              const p = nextProgress[id];
+              const baseRec = CODEX_RECORDS[id];
+              const mergedRec = mergedOverlays[id];
+              if (
+                p?.isUpdated &&
+                baseRec &&
+                mergedRec &&
+                createCanonicalRecordFingerprint(mergedRec) ===
+                  createCanonicalRecordFingerprint(baseRec)
+              ) {
+                nextProgress[id] = {
+                  ...p,
+                  isUpdated: false,
+                  hasViewedCurrentRevision: true,
+                };
+              }
+            }
             return { ...prev, progress: nextProgress };
           });
         }
+
+        // Tự động tải ngầm các hình ảnh mới trong gói cập nhật về bộ nhớ Offline (IndexedDB)
+        void cacheRemoteCodexImagesInBackground(mergedOverlays, () => {
+          setWorldUpdates((prev) => ({ ...prev }));
+        });
 
         setWorldUpdates((prev) => {
           const activeRecordIds = Array.from(
@@ -2091,59 +2324,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           };
           saveItem(STORAGE_KEYS.WORLD_BACKUP, backupSnapshot);
           setLastBackup(backupSnapshot);
-
-          const mergedOverlays: Record<string, WorldRecordPayload> = {
-            ...(prev.overlays || {}),
-          };
-          for (const change of pkg.changes || []) {
-            const existingOv = mergedOverlays[change.recordId];
-            if (change.operation === 'delete' || change.payload.deleted) {
-              mergedOverlays[change.recordId] = {
-                ...(existingOv || {}),
-                ...change.payload,
-                deleted: true,
-              };
-            } else if (existingOv) {
-              let combinedSections = change.payload.sections || existingOv.sections;
-              const isPartialPatch =
-                Array.isArray(change.payload.sections) &&
-                (change.payload.sections.some((s) => s.deleted || s.operation === 'delete') ||
-                  pkg.packageId === 'wu_blood_moon_chronicles_v3');
-
-              if (isPartialPatch && existingOv.sections && change.payload.sections) {
-                const secList = [...existingOv.sections];
-                for (const s of change.payload.sections) {
-                  const idx = secList.findIndex(
-                    (item) =>
-                      (s.id && item.id === s.id) ||
-                      (s.title &&
-                        item.title &&
-                        String(s.title).trim().toLowerCase() ===
-                          String(item.title).trim().toLowerCase())
-                  );
-                  if (s.deleted || s.operation === 'delete') {
-                    if (idx >= 0) secList.splice(idx, 1);
-                  } else if (idx >= 0) {
-                    secList[idx] = s;
-                  } else {
-                    secList.push(s);
-                  }
-                }
-                combinedSections = secList;
-              }
-              mergedOverlays[change.recordId] = {
-                ...existingOv,
-                ...change.payload,
-                deleted: false,
-                ...(combinedSections ? { sections: combinedSections } : {}),
-              };
-            } else {
-              mergedOverlays[change.recordId] = {
-                ...change.payload,
-                deleted: false,
-              };
-            }
-          }
 
           const mergedAchievements: Record<string, Achievement> = {
             ...(prev.achievements || {}),
@@ -2219,7 +2399,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return false;
       }
     },
-    []
+    [worldUpdates.overlays]
   );
 
   const checkForOnlineWorldUpdate = useCallback(

@@ -9,6 +9,8 @@ import {
   CODEX_IMAGE_BASE64_MAP,
   CODEX_STATIC_IMAGES_BYTES,
   getCodexImageUrl,
+  isBuiltinCodexImageSlug,
+  normalizeCodexAssetSlug,
   registerDynamicCodexImages,
 } from '../codex-images';
 
@@ -80,76 +82,97 @@ export function registerDynamicFrames(frames?: Record<string, string>) {
   registerDynamicCodexImages(frames);
   for (const [rawKey, urlOrBase64] of Object.entries(frames)) {
     if (!rawKey || typeof urlOrBase64 !== 'string' || !urlOrBase64.trim()) continue;
-    const cleanKey = rawKey
-      .trim()
-      .replace(/^\.\//, '')
-      .replace(/^\/+/, '')
-      .replace(/^(assets\/)?(codex-images|frames|codex\/images|images)\//i, '')
-      .replace(/^record_/, '')
-      .replace(/\.(ts|webp|png|jpg|jpeg|svg)$/i, '')
-      .replace(/_/g, '-');
     const cleanVal = urlOrBase64.trim();
+    const cleanKey = normalizeCodexAssetSlug(rawKey);
+    if (
+      cleanKey &&
+      (isBuiltinCodexImageSlug(cleanKey) ||
+        (BUILTIN_FRAME_SLUGS as readonly string[]).includes(cleanKey)) &&
+      /^https?:\/\//i.test(cleanVal)
+    ) {
+      continue;
+    }
     FRAME_BASE64_MAP[rawKey.trim()] = cleanVal;
-    registerFrameAliases(cleanKey, cleanVal);
+    if (cleanKey) {
+      registerFrameAliases(cleanKey, cleanVal);
+    }
   }
 }
 
+export const REMOTE_CODEX_JSDELIVR_BASE_URL =
+  'https://cdn.jsdelivr.net/gh/etar9605/codex-data-lingervox@main/image';
 export const REMOTE_CODEX_IMAGE_BASE_URL =
   'https://raw.githubusercontent.com/etar9605/codex-data-lingervox/main/image';
 
 /**
- * Truy xuất đường dẫn hình ảnh tĩnh (.webp), URL GitHub Cloud (`image/`), hoặc chuỗi Data URL của khung đại diện / minh họa Điển tịch.
+ * Truy xuất đường dẫn hình ảnh tĩnh (.webp), bộ nhớ đệm Offline (Base64/IndexedDB), hoặc URL Cloud (`image/`).
+ * Luôn ưu tiên ảnh tĩnh có sẵn trong ứng dụng và bộ nhớ đệm Offline trước khi gọi ra mạng!
  */
 export function getFrameUrl(nameOrUrl?: string): string {
   if (!nameOrUrl) return '';
   const trimmed = nameOrUrl.trim();
   if (!trimmed) return '';
-  if (
-    trimmed.startsWith('data:image/') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('blob:')
-  ) {
+  if (trimmed.startsWith('data:image/') || trimmed.startsWith('blob:')) {
     return trimmed;
   }
+
+  // 1. Ưu tiên kiểm tra ảnh tĩnh có sẵn trong ứng dụng hoặc ảnh đã lưu Offline (Base64)
+  // ngay cả khi trong JSON là đường dẫn đầy đủ https://raw.githubusercontent.com/...
   const codexImg = getCodexImageUrl(trimmed);
-  if (codexImg) return codexImg;
+  if (codexImg && !/^https?:\/\//i.test(codexImg)) {
+    return codexImg;
+  }
 
-  const normalizedKey = trimmed
-    .replace(/^\.\//, '')
-    .replace(/^\/+/, '')
-    .replace(/^(assets\/)?(codex-images|frames|codex\/images|images|image)\//i, '')
-    .replace(/^record_/, '')
-    .replace(/\.(ts|png|jpg|jpeg|webp|svg)$/i, '')
-    .replace(/_/g, '-');
+  const normalizedKey = normalizeCodexAssetSlug(trimmed);
   const withoutFramePrefix = normalizedKey.replace(/^frame-/, '');
-  if (FRAME_BASE64_MAP[trimmed]) return FRAME_BASE64_MAP[trimmed];
-  if (FRAME_BASE64_MAP[normalizedKey]) return FRAME_BASE64_MAP[normalizedKey];
-  if (FRAME_BASE64_MAP[withoutFramePrefix]) return FRAME_BASE64_MAP[withoutFramePrefix];
+  if (FRAME_BASE64_MAP[trimmed] && !/^https?:\/\//i.test(FRAME_BASE64_MAP[trimmed])) {
+    return FRAME_BASE64_MAP[trimmed];
+  }
+  if (normalizedKey && FRAME_BASE64_MAP[normalizedKey] && !/^https?:\/\//i.test(FRAME_BASE64_MAP[normalizedKey])) {
+    return FRAME_BASE64_MAP[normalizedKey];
+  }
+  if (withoutFramePrefix && FRAME_BASE64_MAP[withoutFramePrefix] && !/^https?:\/\//i.test(FRAME_BASE64_MAP[withoutFramePrefix])) {
+    return FRAME_BASE64_MAP[withoutFramePrefix];
+  }
 
+  // 2. Đường dẫn nội bộ bắt đầu bằng `/`
   if (trimmed.startsWith('/')) {
     return trimmed;
   }
 
-  // Fallback sang thư mục `image/` trên repo GitHub codex-data-lingervox cho mọi ảnh mới thêm
-  const cleanFile = trimmed
-    .replace(/^\.\//, '')
-    .replace(/^\/+/, '')
-    .replace(/^(assets\/)?(codex-images|frames|codex\/images|images|image)\//i, '')
-    .replace(/^record_/, '');
-
-  if (!cleanFile) return '';
-
-  if (/\.(png|jpg|jpeg|webp|gif|svg)(\?.*)?$/i.test(cleanFile)) {
-    return `${REMOTE_CODEX_IMAGE_BASE_URL}/${cleanFile}`;
+  // 3. Nếu là URL bên ngoài không phải của repo codex-data-lingervox thì giữ nguyên
+  if (
+    (trimmed.startsWith('http://') || trimmed.startsWith('https://')) &&
+    !trimmed.includes('codex-data-lingervox')
+  ) {
+    return trimmed;
   }
 
-  return `${REMOTE_CODEX_IMAGE_BASE_URL}/${cleanFile.replace(/_/g, '-')}.webp`;
+  // 4. Với ảnh mới từ repo codex-data-lingervox (hoặc mã tên ảnh ngắn gọn),
+  // ưu tiên CDN jsDelivr để tránh lỗi chặn mạng raw.githubusercontent.com
+  let fileWithExt = '';
+  if (trimmed.includes('/image/')) {
+    fileWithExt = trimmed.split('/image/').pop()?.split('?')[0] || '';
+  } else {
+    fileWithExt = trimmed
+      .replace(/^\.\//, '')
+      .replace(/^\/+/, '')
+      .replace(/^(assets\/)?(codex-images|frames|codex\/images|images|image)\//i, '')
+      .replace(/^record_/, '');
+  }
+
+  if (!fileWithExt) return '';
+
+  if (/\.(png|jpg|jpeg|webp|gif|svg)$/i.test(fileWithExt)) {
+    return `${REMOTE_CODEX_JSDELIVR_BASE_URL}/${fileWithExt}`;
+  }
+
+  return `${REMOTE_CODEX_JSDELIVR_BASE_URL}/${fileWithExt.replace(/_/g, '-')}.webp`;
 }
 
 /**
- * Tự động thử các định dạng ảnh phổ biến (.webp, .png, .jpg, .jpeg) và kiểu gạch ngang/gạch dưới (- / _)
- * trong thư mục `image/` trên GitHub nếu người dùng chỉ khai báo tên ngắn gọn `"url": "ten-anh"` trong JSON.
+ * Tự động thử luân phiên qua cả CDN jsDelivr, GitHub Raw, ảnh nội bộ `/assets/codex-images/`,
+ * cùng các định dạng (.webp, .png, .jpg, .jpeg) và kiểu gạch ngang/gạch dưới (- / _).
  */
 export function handleCodexImageError(
   imgEl: HTMLImageElement | null,
@@ -160,42 +183,47 @@ export function handleCodexImageError(
     return;
   }
   const currentSrc = imgEl.getAttribute('src') || '';
-  if (!currentSrc.includes('/etar9605/codex-data-lingervox/')) {
+  const slug = normalizeCodexAssetSlug(currentSrc);
+  if (!slug) {
     onFinalFailure?.();
     return;
   }
 
-  const filePart = currentSrc
-    .split('/image/')
-    .pop()
-    ?.split('?')[0]
-    ?.replace(/\.(webp|png|jpg|jpeg|gif|svg)$/i, '');
-
-  if (!filePart) {
-    onFinalFailure?.();
-    return;
+  // Nếu trong lúc đó ảnh đã được tải ngầm vào bộ nhớ Offline thì dùng luôn
+  if (FRAME_BASE64_MAP[slug] && FRAME_BASE64_MAP[slug].startsWith('data:image/')) {
+    if (currentSrc !== FRAME_BASE64_MAP[slug]) {
+      imgEl.src = FRAME_BASE64_MAP[slug];
+      return;
+    }
   }
 
-  const hyphenSlug = filePart.replace(/_/g, '-');
-  const underscoreSlug = filePart.replace(/-/g, '_');
+  const hyphenSlug = slug.replace(/_/g, '-');
+  const underscoreSlug = slug.replace(/-/g, '_');
   const exts = ['webp', 'png', 'jpg', 'jpeg'];
-  const candidates: string[] = [];
+  const bases = [REMOTE_CODEX_JSDELIVR_BASE_URL, REMOTE_CODEX_IMAGE_BASE_URL];
+  const candidates: string[] = [
+    `/assets/codex-images/${hyphenSlug}.webp`,
+  ];
 
-  for (const slug of Array.from(new Set([hyphenSlug, underscoreSlug]))) {
-    for (const ext of exts) {
-      const url = `${REMOTE_CODEX_IMAGE_BASE_URL}/${slug}.${ext}`;
-      if (url !== currentSrc) {
-        candidates.push(url);
+  for (const base of bases) {
+    for (const s of Array.from(new Set([hyphenSlug, underscoreSlug]))) {
+      for (const ext of exts) {
+        const url = `${base}/${s}.${ext}`;
+        if (!candidates.includes(url)) {
+          candidates.push(url);
+        }
       }
     }
   }
 
+  const filteredCandidates = candidates.filter((u) => u !== currentSrc);
   const triedIdx = parseInt(imgEl.dataset.fallbackIdx || '0', 10);
-  if (triedIdx < candidates.length) {
+  if (triedIdx < filteredCandidates.length) {
     imgEl.dataset.fallbackIdx = String(triedIdx + 1);
-    imgEl.src = candidates[triedIdx];
+    imgEl.src = filteredCandidates[triedIdx];
   } else {
     onFinalFailure?.();
   }
 }
+
 

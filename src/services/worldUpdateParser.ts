@@ -11,6 +11,7 @@ import { recordCatalog } from '../data/recordCatalog';
 import { fnv1a32 } from './backupService';
 import { findRecordIdByName } from '../utils/relationshipResolver';
 import { registerDynamicFrames } from '../data/frames';
+import { saveOfflineCodexImageMap } from './offlineImageCache';
 
 export const VALID_WORLD_SIGNATURES = [
   'prototype-ayin-signature-v1',
@@ -319,6 +320,7 @@ export function parseWorldUpdatePackage(
   const dynamicImgMap = decoded.images || decoded.codexImages || decoded.frameMap;
   if (dynamicImgMap && typeof dynamicImgMap === 'object' && !Array.isArray(dynamicImgMap)) {
     registerDynamicFrames(dynamicImgMap);
+    void saveOfflineCodexImageMap(dynamicImgMap);
   }
 
   const toVersion = parseVersionValue(decoded.toVersion ?? decoded.version ?? 2.1);

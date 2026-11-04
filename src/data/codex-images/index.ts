@@ -69,21 +69,55 @@ for (const [filePath, mod] of Object.entries(codexImageModules)) {
   }
 }
 
+export function normalizeCodexAssetSlug(raw?: string): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith('data:image/') || trimmed.startsWith('blob:')) {
+    return '';
+  }
+
+  let candidate = trimmed.split('?')[0].split('#')[0];
+
+  // Nếu là URL đầy đủ (GitHub raw, jsDelivr, v.v.), lấy phần tên file cuối cùng
+  if (/^https?:\/\//i.test(candidate)) {
+    const parts = candidate.split('/').filter(Boolean);
+    candidate = parts[parts.length - 1] || '';
+  }
+
+  return candidate
+    .replace(/^\.\//, '')
+    .replace(/^\/+/, '')
+    .replace(/^(assets\/)?(codex-images|frames|codex\/images|images|image)\//i, '')
+    .replace(/^record_/, '')
+    .replace(/\.(ts|webp|png|jpg|jpeg|gif|svg)$/i, '')
+    .replace(/_/g, '-')
+    .trim();
+}
+
+export function isBuiltinCodexImageSlug(slugOrUrl?: string): boolean {
+  const slug = normalizeCodexAssetSlug(slugOrUrl);
+  if (!slug) return false;
+  return (BUILTIN_CODEX_IMAGE_SLUGS as readonly string[]).includes(slug);
+}
+
 export function registerDynamicCodexImages(images?: Record<string, string>) {
   if (!images || typeof images !== 'object') return;
   for (const [rawKey, urlOrBase64] of Object.entries(images)) {
     if (!rawKey || typeof urlOrBase64 !== 'string' || !urlOrBase64.trim()) continue;
-    const cleanKey = rawKey
-      .trim()
-      .replace(/^\.\//, '')
-      .replace(/^\/+/, '')
-      .replace(/^(assets\/)?(codex-images|frames|codex\/images|images)\//i, '')
-      .replace(/^record_/, '')
-      .replace(/\.(ts|webp|png|jpg|jpeg|svg)$/i, '')
-      .replace(/_/g, '-');
     const cleanVal = urlOrBase64.trim();
+    // Không ghi đè ảnh tĩnh có sẵn trong app bằng URL http từ xa (nhưng cho phép ghi đè bằng data:image/ offline)
+    const cleanKey = normalizeCodexAssetSlug(rawKey);
+    if (
+      cleanKey &&
+      isBuiltinCodexImageSlug(cleanKey) &&
+      /^https?:\/\//i.test(cleanVal)
+    ) {
+      continue;
+    }
     CODEX_IMAGE_BASE64_MAP[rawKey.trim()] = cleanVal;
-    registerSlugAliases(CODEX_IMAGE_BASE64_MAP, cleanKey, cleanVal);
+    if (cleanKey) {
+      registerSlugAliases(CODEX_IMAGE_BASE64_MAP, cleanKey, cleanVal);
+    }
   }
 }
 
@@ -91,14 +125,14 @@ export function getCodexImageUrl(nameOrUrl?: string): string {
   if (!nameOrUrl) return '';
   const trimmed = nameOrUrl.trim();
   if (!trimmed) return '';
-  const normalizedKey = trimmed
-    .replace(/^\.\//, '')
-    .replace(/^\/+/, '')
-    .replace(/^(assets\/)?(codex-images|frames|codex\/images|images)\//i, '')
-    .replace(/^record_/, '')
-    .replace(/\.(ts|png|jpg|jpeg|webp|svg)$/i, '')
-    .replace(/_/g, '-');
+  if (trimmed.startsWith('data:image/') || trimmed.startsWith('blob:')) {
+    return trimmed;
+  }
+  const normalizedKey = normalizeCodexAssetSlug(trimmed);
   if (CODEX_IMAGE_BASE64_MAP[trimmed]) return CODEX_IMAGE_BASE64_MAP[trimmed];
-  if (CODEX_IMAGE_BASE64_MAP[normalizedKey]) return CODEX_IMAGE_BASE64_MAP[normalizedKey];
+  if (normalizedKey && CODEX_IMAGE_BASE64_MAP[normalizedKey]) {
+    return CODEX_IMAGE_BASE64_MAP[normalizedKey];
+  }
   return '';
 }
+
