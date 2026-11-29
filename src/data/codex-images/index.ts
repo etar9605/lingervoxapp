@@ -18,6 +18,7 @@ const BUILTIN_CODEX_IMAGE_SLUGS = [
   'con-ngai-gai',
   'kieu-nguyet-lam',
   'ly-luan-thoi-gian-vuong-goc',
+  'ngon-nen-tin-hieu',
   'nuoc-mat-than-mua',
   'red-ash-lantern',
   'shadow-stalker',
@@ -29,8 +30,8 @@ const BUILTIN_CODEX_IMAGE_SLUGS = [
   'zerb-map',
 ] as const;
 
-// Tổng dung lượng thực tế của 20 file .webp minh họa Điển tịch trong /public/assets/codex-images/
-export const CODEX_STATIC_IMAGES_BYTES = 2060368;
+// Tổng dung lượng thực tế của 21 file .webp minh họa Điển tịch trong /public/assets/codex-images/
+export const CODEX_STATIC_IMAGES_BYTES = 2209774;
 
 export const CODEX_IMAGE_BASE64_MAP: Record<string, string> = {};
 
