@@ -1,11 +1,11 @@
 {
   "format": "lingervox-world-update",
-  "packageId": "wu_snapshot_v1_21401",
-  "title": "Bản Tổng Hợp Điển Tịch v1.21401",
+  "packageId": "wu_snapshot_v1_21501",
+  "title": "Bản Tổng Hợp Điển Tịch v1.21501",
   "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (56 điển tịch).",
   "fromVersion": 1,
-  "toVersion": 1.21401,
-  "createdAt": "2026-11-29T18:05:04.271Z",
+  "toVersion": 1.21501,
+  "createdAt": "2026-11-29T18:29:12.428Z",
   "changes": [
     {
       "recordId": "record_ao_choang_an_nau",
@@ -2494,7 +2494,7 @@
               {
                 "kind": "image",
                 "text": "Shadow Stalker",
-                "url": "https://etarbox.onrender.com/static/31cfb3.png"
+                "url": "shadow_stalker"
               }
             ]
           },
