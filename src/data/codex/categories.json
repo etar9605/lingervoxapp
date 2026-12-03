@@ -1,73 +1,141 @@
 [
   {
     "id": "classes",
-    "name": "L\u01b0u ph\u00e1i",
+    "name": "Lưu phái",
     "iconName": "swords",
-    "description": "C\u00e1c con \u0111\u01b0\u1eddng tu luy\u1ec7n, h\u1ec7 ph\u00e1i chi\u1ebfn \u0111\u1ea5u v\u00e0 l\u01b0u ph\u00e1i truy\u1ec1n th\u1eeba",
-    "recordIds": []
+    "description": "Các con đường tu luyện, hệ phái chiến đấu và lưu phái truyền thừa",
+    "recordIds": [
+      "record_dancer"
+    ]
   },
   {
     "id": "races",
-    "name": "Ch\u1ee7ng t\u1ed9c",
+    "name": "Chủng tộc",
     "iconName": "users",
-    "description": "C\u00e1c gi\u1ed1ng lo\u00e0i, d\u00f2ng m\u00e1u c\u1ed5 x\u01b0a v\u00e0 h\u1eadu du\u1ec7 tr\u00ean kh\u1eafp \u0111\u1ea1i l\u1ee5c",
-    "recordIds": []
+    "description": "Các giống loài, dòng máu cổ xưa và hậu duệ trên khắp đại lục",
+    "recordIds": [
+      "record_vampire",
+      "record_yali_yasi"
+    ]
   },
   {
     "id": "places",
-    "name": "\u0110\u1ecba \u0111i\u1ec3m",
+    "name": "Địa điểm",
     "iconName": "mapPin",
-    "description": "V\u01b0\u01a1ng qu\u1ed1c, c\u1ed1 \u0111\u00f4 s\u01b0\u01a1ng m\u00f9 v\u00e0 nh\u1eefng mi\u1ec1n \u0111\u1ea5t truy\u1ec1n thuy\u1ebft",
-    "recordIds": []
+    "description": "Vương quốc, cố đô sương mù và những miền đất truyền thuyết",
+    "recordIds": [
+      "record_regan",
+      "record_thap_tro_do",
+      "record_vu_nguyet_thanh",
+      "record_zerbrechens"
+    ]
   },
   {
     "id": "spells",
-    "name": "Ma thu\u1eadt",
+    "name": "Ma thuật",
     "iconName": "wand",
-    "description": "C\u00e1c ch\u00fa ph\u00e1p, c\u1ea5m thu\u1eadt v\u00e0 b\u00ed ph\u00e1p v\u1eadn h\u00e0nh ma l\u1ef1c",
-    "recordIds": []
+    "description": "Các chú pháp, cấm thuật và bí pháp vận hành ma lực",
+    "recordIds": [
+      "record_dong_tam_khien",
+      "record_loi_nguoi_giu_den",
+      "record_thi_nhieu"
+    ]
   },
   {
     "id": "monsters",
-    "name": "Ma v\u1eadt",
+    "name": "Ma vật",
     "iconName": "skull",
-    "description": "Nh\u1eefng sinh v\u1eadt d\u1ecb gi\u1edbi, \u00e1c th\u00fa v\u00e0 th\u1ef1c th\u1ec3 \u1ea9n m\u00ecnh trong b\u00f3ng t\u1ed1i",
-    "recordIds": []
+    "description": "Những sinh vật dị giới, ác thú và thực thể ẩn mình trong bóng tối",
+    "recordIds": [
+      "record_con_ngai_gai",
+      "record_dakini_stat",
+      "record_hulking_shadow_demon",
+      "record_inky_arbiter",
+      "record_mizuumi",
+      "record_shadow_stalker",
+      "record_sharn",
+      "record_sleepy_stone_horse",
+      "record_sus_spores",
+      "record_winter_rabbit"
+    ]
   },
   {
     "id": "characters",
-    "name": "Nh\u00e2n v\u1eadt",
+    "name": "Nhân vật",
     "iconName": "user",
-    "description": "Nh\u1eefng con ng\u01b0\u1eddi, hi\u1ec1n tri\u1ebft v\u00e0 linh h\u1ed3n \u0111\u01b0\u1ee3c ghi ch\u00e9p trong c\u1ed5 t\u1ecbch",
-    "recordIds": []
+    "description": "Những con người, hiền triết và linh hồn được ghi chép trong cổ tịch",
+    "recordIds": [
+      "record_ayinviel",
+      "record_illiasviel",
+      "record_tel_charvia"
+    ]
   },
   {
     "id": "factions",
-    "name": "Th\u1ebf l\u1ef1c",
+    "name": "Thế lực",
     "iconName": "sparkles",
-    "description": "C\u00e1c v\u1ecb th\u1ea7n c\u1ed5 x\u01b0a, gi\u00e1o ph\u00e1i b\u00ed m\u1eadt v\u00e0 \u0111\u1ed9i qu\u00e2n hi\u1ec7p s\u0129",
-    "recordIds": []
+    "description": "Các vị thần cổ xưa, giáo phái bí mật và đội quân hiệp sĩ",
+    "recordIds": [
+      "record_kieu_nguyet_lam",
+      "record_lord_of_lies"
+    ]
   },
   {
     "id": "lore",
-    "name": "Tri th\u1ee9c",
+    "name": "Tri thức",
     "iconName": "book",
-    "description": "Ma ph\u00e1p th\u1eddi quang, c\u1ea3nh gi\u1edbi \u00e1 th\u1ea7n v\u00e0 ngu\u1ed3n g\u1ed1c v\u1ea1n v\u1eadt",
-    "recordIds": []
+    "description": "Ma pháp thời quang, cảnh giới á thần và nguồn gốc vạn vật",
+    "recordIds": [
+      "record_thoi_quang_thuat",
+      "record_vainheim"
+    ]
   },
   {
     "id": "items",
-    "name": "V\u1eadt ph\u1ea9m",
+    "name": "Vật phẩm",
     "iconName": "box",
-    "description": "Di v\u1eadt k\u00fd \u1ee9c, c\u1ed5 v\u1eadt th\u1eddi kh\u00f4ng v\u00e0 c\u00e1c kh\u1ebf \u01b0\u1edbc c\u1ed5 ng\u1eef",
-    "recordIds": []
+    "description": "Di vật ký ức, cổ vật thời không và các khế ước cổ ngữ",
+    "recordIds": [
+      "record_ao_choang_an_nau",
+      "record_ao_choang_bong_ram",
+      "record_ban_thao_du_phong",
+      "record_ban_tom_tat_gia_kim_thuat",
+      "record_bong_toi_mu_suong",
+      "record_chiet_phien",
+      "record_chuy_thuy_huyen_thiet",
+      "record_dau_vet_bao_ho",
+      "record_khe_uoc_doi_tra",
+      "record_kinh_thoi_khong",
+      "record_ly_luan_thoi_gian_vuong_goc",
+      "record_moc_tan",
+      "record_ngon_nen_tin_hieu",
+      "record_nguyet_tu_bi_ngan",
+      "record_nhan_ao_anh",
+      "record_nuoc_mat_than_mua",
+      "record_pra",
+      "record_red_ash_lantern",
+      "record_sa_thiet_lanh_my_a",
+      "record_su_bao_ve_cua_erythia",
+      "record_thuyet_the_gioi_ngang",
+      "record_tieu_thuyet_666",
+      "record_to_nhap_cua_ayin",
+      "record_trong_thach_anh",
+      "record_tu_ngu",
+      "record_tu_nien",
+      "record_van_tu_cat_ngu"
+    ]
   },
   {
     "id": "subclasses",
-    "name": "V\u0169 K\u1ef9",
+    "name": "Vũ Kỹ",
     "iconName": "book",
     "description": "",
     "hidden": true,
-    "recordIds": []
+    "recordIds": [
+      "record_stream_of_blade",
+      "record_stream_of_emblem",
+      "record_stream_of_enchantment",
+      "record_stream_of_idol"
+    ]
   }
 ]

@@ -733,7 +733,13 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
     isCreatorAdmin,
     openMediaViewer,
     showToast,
+    markRecentItem,
   } = useApp();
+
+  // Ghi điển tịch vừa mở vào danh sách "Gần đây" (trang chủ: ô Gần đây và mục mở lại)
+  useEffect(() => {
+    if (recordId) markRecentItem(recordId);
+  }, [recordId, markRecentItem]);
 
   const overlay = worldOverlayRecords[recordId];
   const baseRecord = recordCatalog[recordId];
@@ -3169,7 +3175,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                         );
                       }
                     }}
-                    className="group p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:border-[var(--color-astral)] transition-all cursor-pointer flex items-start justify-between gap-2 shadow-2xs"
+                    className="group p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:border-[var(--color-astral)] transition-all cursor-pointer flex items-start justify-between gap-2 shadow-2xs"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -3212,7 +3218,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     e.stopPropagation();
                     navigate('records', 'records/reader', { recordId: rel.id });
                   }}
-                  className="group p-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:border-[var(--color-astral)] transition-colors cursor-pointer flex items-center justify-between"
+                  className="group p-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:border-[var(--color-astral)] transition-colors cursor-pointer flex items-center justify-between"
                 >
                   <div className="truncate mr-2">
                     <div className="font-reading text-sm font-semibold text-[var(--color-ink)] truncate">
@@ -3469,7 +3475,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                 className={`text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-center gap-0.5 ${
                   isModernPresetActive
                     ? 'bg-[var(--color-astral)]/12 border-[var(--color-astral)] text-[var(--color-ink)]'
-                    : 'bg-[var(--color-paper-raised)] border-[var(--color-border)] hover:border-[var(--color-astral)]/50'
+                    : 'bg-[var(--color-paper-card)] border-[var(--color-border)] hover:border-[var(--color-astral)]/50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -3491,7 +3497,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                 className={`text-left px-3 py-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-center gap-0.5 ${
                   isDefaultCodexPresetActive
                     ? 'bg-[var(--color-astral)]/12 border-[var(--color-astral)] text-[var(--color-ink)]'
-                    : 'bg-[var(--color-paper-raised)] border-[var(--color-border)] hover:border-[var(--color-astral)]/50'
+                    : 'bg-[var(--color-paper-card)] border-[var(--color-border)] hover:border-[var(--color-astral)]/50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -3838,7 +3844,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
       <div
         data-reader-page={currentPage}
         data-active-section-id={activeSectionId}
-        className="fixed inset-0 z-50 bg-[var(--color-paper)] flex flex-col overflow-hidden select-none"
+        className="fixed inset-0 z-50 bg-[var(--color-paper)] flex flex-col overflow-hidden select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
       >
         {/* Authentic vintage parchment texture & ambient grimoire lighting covering entire screen */}
         <div className="vintage-parchment-texture" aria-hidden="true" />
@@ -4064,7 +4070,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
               className={`flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                 currentPage <= 0
                   ? 'opacity-40 border-transparent text-[var(--color-ink-muted)] cursor-not-allowed'
-                  : 'bg-[var(--color-paper-raised)] border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-astral)]'
+                  : 'bg-[var(--color-paper-card)] border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-astral)]'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -4097,7 +4103,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
               className={`flex items-center space-x-1 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                 currentPage >= totalPages - 1
                   ? 'opacity-40 border-transparent text-[var(--color-ink-muted)] cursor-not-allowed'
-                  : 'bg-[var(--color-paper-raised)] border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-astral)]'
+                  : 'bg-[var(--color-paper-card)] border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-astral)]'
               }`}
             >
               <span className="hidden sm:inline">Trang sau</span>
@@ -4191,7 +4197,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
   // MODE 2: CONTINUOUS SCROLLING VIEW (Unified full-viewport shell across Mobile, Tablet, Desktop)
   // =========================================================================
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--color-paper)] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[var(--color-paper)] flex flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
       {/* Authentic vintage parchment texture & ambient grimoire lighting covering entire screen */}
       <div className="vintage-parchment-texture" aria-hidden="true" />
       <div className="grimoire-ambient-lighting" aria-hidden="true" />
@@ -4365,7 +4371,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
         }}
         aria-label={strings.t('Trở về đầu trang', 'Back to top')}
         title={strings.t('Trở về đầu trang', 'Back to top')}
-        className={`absolute bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 p-3 rounded-full border border-[var(--color-astral)]/40 bg-[var(--color-paper-raised)]/60 backdrop-blur-[2px] text-[var(--color-astral)] shadow-md transition-all duration-300 cursor-pointer flex items-center justify-center ${
+        className={`absolute bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 p-3 rounded-full border border-[var(--color-astral)]/40 bg-[var(--color-paper-card)] backdrop-blur-[2px] text-[var(--color-astral)] shadow-md transition-all duration-300 cursor-pointer flex items-center justify-center ${
           showScrollTopBtn
             ? 'opacity-55 hover:opacity-100 hover:bg-[var(--color-paper-raised)]/95 active:scale-95 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-3 pointer-events-none'

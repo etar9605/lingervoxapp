@@ -7,21 +7,6 @@ import { richRecordCatalog } from '../data/richRecordCatalog';
 import { CODEX_RECORDS } from '../data/codex';
 
 /**
- * Creates a whole-word / whole-phrase boundary regex supporting Vietnamese Unicode letters.
- * Handles single words and multi-word phrases (e.g. "Chúa Tể Dối Trá", "Ayinviel").
- * Prevents matching subwords (e.g. strictly prevents "Ayin" matching inside "Ayinviel", or "Fan" inside "Fantasy").
- */
-export function createWholeWordRegex(term: string, flags = 'iu'): RegExp {
-  const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const clean = (term || '').trim();
-  if (!clean) return /$^/;
-  const words = clean.split(/\s+/).filter(Boolean);
-  if (words.length === 0) return /$^/;
-  const pattern = words.map(escapeRegExp).join('\\s+');
-  return new RegExp(`(?<![\\p{L}\\p{N}_])${pattern}(?![\\p{L}\\p{N}_])`, flags);
-}
-
-/**
  * Determines whether a candidate term/alias is a strict sub-word, incomplete prefix,
  * or fragment of the record title that would lead to confusing partial-word proposals.
  * Example: "Ayin" inside "Ayinviel" -> true (rejected, user requires complete word matching).

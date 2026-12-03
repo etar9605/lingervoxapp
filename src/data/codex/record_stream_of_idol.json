@@ -1,5 +1,4 @@
 {
-  "operation": "update",
   "recordId": "record_stream_of_idol",
   "title": "Dòng Thần Tượng",
   "title_en": "Stream of Idol",
@@ -10,7 +9,7 @@
   "typeLabel": "OFFICIAL RECORD · SUBCLASS",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Dòng Thần Tượng",
   "revision": 1,
   "relationships": [],
   "sections": [

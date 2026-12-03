@@ -13,6 +13,7 @@ import {
   normalizeCodexAssetSlug,
   registerDynamicCodexImages,
 } from '../codex-images';
+import { isCodexImageKnownMissing, markCodexImageMissing } from '../../utils/missingImageCache';
 
 const BUILTIN_FRAME_SLUGS = [
   'bg-deity-card',
@@ -209,7 +210,10 @@ export function handleCodexImageError(
     `/assets/codex-images/${hyphenSlug}.webp`,
   ];
 
-  for (const base of bases) {
+  // Ảnh đã xác nhận không có trên kho online → chỉ thử ảnh nội bộ, không đoán thêm ~16 đường dẫn
+  const knownMissing = isCodexImageKnownMissing(slug);
+
+  for (const base of knownMissing ? [] : bases) {
     for (const s of Array.from(new Set([hyphenSlug, underscoreSlug]))) {
       for (const ext of exts) {
         const url = `${base}/${s}.${ext}`;
@@ -226,6 +230,10 @@ export function handleCodexImageError(
     imgEl.dataset.fallbackIdx = String(triedIdx + 1);
     imgEl.src = filteredCandidates[triedIdx];
   } else {
+    // Đã thử hết mà vẫn lỗi trong khi đang có mạng → ghi nhớ để lần sau không thử lại (12 giờ)
+    if (!knownMissing && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+      markCodexImageMissing(slug);
+    }
     onFinalFailure?.();
   }
 }

@@ -306,10 +306,6 @@ export function loadRecoverySnapshot(): ValidatedBackup | null {
   }
 }
 
-export function clearRecoverySnapshot(): void {
-  localStorage.removeItem(STORAGE_KEYS.RECOVERY_SNAPSHOT);
-}
-
 function writeRecoverySnapshot(): void {
   const snapshot = buildBackup(false);
   localStorage.setItem(

@@ -1,7 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
-import { CodexFrame } from '../layout/CodexFrame';
 import { Sparkles, Download, ShieldCheck, X, Lock } from 'lucide-react';
 
 export const OnlineUpdatePromptModal: React.FC = () => {
@@ -25,7 +24,7 @@ export const OnlineUpdatePromptModal: React.FC = () => {
       aria-labelledby="online-update-title"
       className="fixed inset-0 z-[9995] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
     >
-      <CodexFrame className="w-full max-w-md p-5 sm:p-6 bg-[var(--color-paper-raised)] border-[var(--color-astral)] shadow-2xl shadow-black/30 space-y-4">
+      <div className="w-full max-w-md p-5 sm:p-6     space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl">
         {/* Top Row */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 text-[var(--color-astral)] text-[11px] font-mono uppercase tracking-wider font-semibold">
@@ -106,7 +105,7 @@ export const OnlineUpdatePromptModal: React.FC = () => {
             </span>
           </button>
         </div>
-      </CodexFrame>
+      </div>
     </div>,
     document.body
   );

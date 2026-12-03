@@ -811,7 +811,11 @@ export const OpeningRitualOverlay: React.FC = () => {
         setTimeout(resolve, 1200);
       });
 
-    const worldDataReady = fetch('/api/world-canonical', { method: 'HEAD' })
+    // API ghi dữ liệu chỉ có khi `npm run dev`; bản build/APK kiểm tra file tĩnh
+    const worldDataReady = fetch(
+      import.meta.env.DEV ? '/api/world-canonical' : '/world-updates/world-canonical.json',
+      { method: 'HEAD' }
+    )
       .then(() => {})
       .catch(() => {});
 

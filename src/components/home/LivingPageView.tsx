@@ -22,10 +22,10 @@ export const LivingPageView: React.FC = () => {
     worldUpdates,
     markDiscoveryViewed,
     markDiscoveryRevealPlayed,
-    scriptDraft,
-    livesCollection,
     bookshelfState,
     settings,
+    scriptDraft,
+    livesCollection,
   } = useApp();
 
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
@@ -168,15 +168,25 @@ export const LivingPageView: React.FC = () => {
     return resolveRecordThumbnail(recId);
   }, [continueRecord, continueReading, worldOverlayRecords]);
 
-  // Return to world items
-  const returnItems = [];
+  // Gần đây: bản thảo gần đây, OC gần đây và các điển tịch vừa mở đọc (tối đa 5 mục).
+  // Bỏ qua điển tịch đang hiện ở thẻ "Tiếp tục đọc" để không lặp lại.
+  const MAX_RECENT_ITEMS = 5;
+  const recentItems: {
+    id: string;
+    title: string;
+    subtitle: string;
+    detail: string;
+    action: () => void;
+    icon: React.ComponentType<{ className?: string }>;
+    avatarUrl?: string;
+  }[] = [];
 
-  // Recent script
+  // Bản thảo gần đây
   if (scriptDraft?.title?.trim() || scriptDraft?.body?.trim()) {
     const preview = (scriptDraft.body || '').replace(/\s+/g, ' ').trim();
     const compactPreview =
       preview.length > 84 ? `${preview.substring(0, 84).trimEnd()}…` : preview || strings.yourScripts;
-    returnItems.push({
+    recentItems.push({
       id: 'recent_script',
       title: scriptDraft.title?.trim() || strings.untitledScript,
       subtitle: strings.recentScript,
@@ -186,7 +196,7 @@ export const LivingPageView: React.FC = () => {
     });
   }
 
-  // Recent life
+  // OC gần đây
   if (livesCollection?.order && livesCollection.order.length > 0) {
     const lastLifeId = livesCollection.order[livesCollection.order.length - 1];
     const life = livesCollection?.lives?.[lastLifeId];
@@ -194,7 +204,7 @@ export const LivingPageView: React.FC = () => {
       const portrait =
         life.featuredImage ||
         (life.images && life.images.length > 0 ? life.images[0] : null);
-      returnItems.push({
+      recentItems.push({
         id: life.id,
         title: life.name,
         subtitle: strings.recentLife,
@@ -208,21 +218,27 @@ export const LivingPageView: React.FC = () => {
     }
   }
 
-  // Recently from shelf
-  if (bookshelfState?.recentItemIds && bookshelfState.recentItemIds.length > 0) {
-    const firstId = bookshelfState.recentItemIds[0];
-    const rec = recordCatalog[firstId];
-    if (rec) {
-      returnItems.push({
-        id: `shelf_${rec.id}`,
-        title: rec.title,
-        subtitle: strings.recentlyFromShelf,
-        detail: `${strings.t('Điển tịch', 'Record')} · ${rec.subtitle}`,
-        action: () => navigate('records', 'records/reader', { recordId: rec.id }),
-        icon: BookOpen,
-      });
-    }
+  // Điển tịch vừa mở đọc (mới nhất trước)
+  const continueRecordId = continueReading?.recordId;
+  for (const recId of bookshelfState?.recentItemIds || []) {
+    if (recentItems.length >= MAX_RECENT_ITEMS) break;
+    if (recId === continueRecordId || deletedIds.has(recId)) continue;
+    const ov = worldOverlayRecords[recId];
+    if (ov?.deleted) continue;
+    const rec = recordCatalog[recId];
+    const title = ov?.title || rec?.title;
+    if (!title) continue;
+    const subtitle = ov?.subtitle || rec?.subtitle || '';
+    recentItems.push({
+      id: `recent_${recId}`,
+      title,
+      subtitle: strings.recentlyReadRecord,
+      detail: subtitle ? `${strings.t('Điển tịch', 'Record')} · ${subtitle}` : strings.t('Điển tịch', 'Record'),
+      action: () => navigate('records', 'records/reader', { recordId: recId }),
+      icon: BookOpen,
+    });
   }
+  const visibleRecentItems = recentItems.slice(0, MAX_RECENT_ITEMS);
 
   return (
     <div className="max-w-3xl mx-auto px-5 pt-6 pb-28">
@@ -241,7 +257,7 @@ export const LivingPageView: React.FC = () => {
                 recordId: featuredRecId,
               })
             }
-            className={`group my-8 p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
+            className={`group my-8 p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
               featuredUpdatedImage ? 'min-h-[154px] sm:min-h-[168px]' : ''
             }`}
           >
@@ -292,6 +308,18 @@ export const LivingPageView: React.FC = () => {
 
       {/* Daily Discovery Section */}
       {discoveryRecord && (
+        <div className="my-8">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold">
+              {strings.dailyDiscovery}
+            </span>
+            {hasBeenViewed && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-ink-muted)]">
+                <Check className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
+                <span>{strings.t('Đã xem', 'Viewed')}</span>
+              </span>
+            )}
+          </div>
         <div
           onClick={() => {
             if (!isRevealed) {
@@ -302,8 +330,8 @@ export const LivingPageView: React.FC = () => {
               navigate('records', 'records/reader', { recordId: discoveryRecord.id });
             }
           }}
-          className={`group my-8 p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
-            discoveryImage ? 'min-h-[164px] sm:min-h-[178px]' : ''
+          className={`group p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
+            discoveryImage ? 'min-h-[140px] sm:min-h-[150px]' : ''
           }`}
         >
           <GrimoireCornerFiligree position="tl" />
@@ -314,7 +342,7 @@ export const LivingPageView: React.FC = () => {
           {discoveryImage && (
             <div
               aria-hidden="true"
-              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[152px] sm:h-[170px] pointer-events-none select-none overflow-hidden z-0"
+              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0"
               style={{
                 WebkitMaskImage:
                   'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
@@ -334,18 +362,6 @@ export const LivingPageView: React.FC = () => {
 
           <div className="relative z-10">
             <div className={discoveryImage ? 'pr-[44%] sm:pr-[38%]' : ''}>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-astral-soft)] font-semibold">
-                  {strings.dailyDiscovery}
-                </span>
-                {hasBeenViewed && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-ink-muted)]">
-                    <Check className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
-                    <span>{strings.t('Đã xem', 'Viewed')}</span>
-                  </span>
-                )}
-              </div>
-
               <h3 className="font-grimoire-title text-2xl sm:text-3xl font-bold text-[var(--color-ink)] mb-1 group-hover:text-[var(--color-astral)] transition-colors">
                 {discoveryRecord.title}
               </h3>
@@ -380,10 +396,17 @@ export const LivingPageView: React.FC = () => {
             )}
           </div>
         </div>
+        </div>
       )}
 
       {/* Continue Reading Section (placed below Daily Discovery) */}
       {continueRecord && (
+        <div className="my-8">
+          <div className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold mb-3">
+            {continueReading?.lastSectionLabel
+              ? strings.continueFrom(continueReading.lastSectionLabel)
+              : strings.continueReading}
+          </div>
         <div
           onClick={() =>
             navigate('records', 'records/reader', {
@@ -395,8 +418,8 @@ export const LivingPageView: React.FC = () => {
               anchor: continueReading?.lastSectionId || '',
             })
           }
-          className={`group my-8 p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
-            continueImage ? 'min-h-[164px] sm:min-h-[178px]' : ''
+          className={`group p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
+            continueImage ? 'min-h-[140px] sm:min-h-[150px]' : ''
           }`}
         >
           <GrimoireCornerFiligree position="tl" />
@@ -407,7 +430,7 @@ export const LivingPageView: React.FC = () => {
           {continueImage && (
             <div
               aria-hidden="true"
-              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[152px] sm:h-[170px] pointer-events-none select-none overflow-hidden z-0"
+              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0"
               style={{
                 WebkitMaskImage:
                   'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
@@ -427,13 +450,6 @@ export const LivingPageView: React.FC = () => {
 
           <div className="relative z-10">
             <div className={continueImage ? 'pr-[44%] sm:pr-[38%]' : ''}>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-astral-soft)] font-semibold">
-                  {continueReading?.lastSectionLabel
-                    ? strings.continueFrom(continueReading.lastSectionLabel)
-                    : strings.continueReading}
-                </span>
-              </div>
               <h3 className="font-grimoire-title text-2xl sm:text-3xl font-bold text-[var(--color-ink)] mb-1 group-hover:text-[var(--color-astral)] transition-colors">
                 {continueRecord.title}
               </h3>
@@ -460,25 +476,26 @@ export const LivingPageView: React.FC = () => {
               )}
           </div>
         </div>
+        </div>
       )}
 
-      {/* Return to World Section */}
-      {returnItems.length > 0 && (
+      {/* Gần đây */}
+      {visibleRecentItems.length > 0 && (
         <div className="my-8">
           <div className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold mb-3">
-            {strings.returnLabel}
+            {strings.recentLabel}
           </div>
           <div className="space-y-3">
-            {returnItems.map((item) => {
+            {visibleRecentItems.map((item) => {
               const IconComp = item.icon;
               return (
                 <div
                   key={item.id}
                   onClick={item.action}
-                  className="group flex items-center justify-between p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-sm gap-3.5"
+                  className="group flex items-center justify-between p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-sm gap-3.5"
                 >
                   <div className="flex items-center space-x-3.5 min-w-0">
-                    {'avatarUrl' in item && item.avatarUrl ? (
+                    {item.avatarUrl ? (
                       <div className="w-10 h-10 shrink-0 flex items-center justify-center">
                         <img
                           src={item.avatarUrl}
@@ -512,8 +529,8 @@ export const LivingPageView: React.FC = () => {
       )}
 
       {/* Collect Snapshot Section */}
-      <div className="my-8 p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)]/60">
-        <div className="flex items-center justify-between mb-4">
+      <div className="my-8">
+        <div className="flex items-center justify-between mb-3">
           <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold">
             {strings.collect}
           </span>
@@ -525,6 +542,7 @@ export const LivingPageView: React.FC = () => {
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
+        <div className="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)]">
         <div className="grid grid-cols-3 gap-3 text-center">
           <div
             onClick={() => navigate('bookshelf')}
@@ -561,6 +579,7 @@ export const LivingPageView: React.FC = () => {
           </div>
         </div>
       </div>
+      </div>
 
       <AstralDivider compact />
 
@@ -572,7 +591,7 @@ export const LivingPageView: React.FC = () => {
         <div className="space-y-3">
           <div
             onClick={() => navigate('records')}
-            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
+            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
           >
             <div className="font-reading text-lg sm:text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-astral)] transition-colors">
               {strings.records}
@@ -582,7 +601,7 @@ export const LivingPageView: React.FC = () => {
 
           <div
             onClick={() => navigate('scripts')}
-            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
+            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
           >
             <div className="font-reading text-lg sm:text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-astral)] transition-colors">
               {strings.scripts}
@@ -592,7 +611,7 @@ export const LivingPageView: React.FC = () => {
 
           <div
             onClick={() => navigate('bookshelf')}
-            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
+            className="group p-4 sm:p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer flex items-center justify-between shadow-xs hover:shadow-sm"
           >
             <div className="font-reading text-lg sm:text-xl font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-astral)] transition-colors">
               {strings.bookshelf}

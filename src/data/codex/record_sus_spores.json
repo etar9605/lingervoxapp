@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Plant, Any Neutral Alignment",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "7 (–2)",
-            "DEX": "16 (+3)",
-            "CON": "18 (+4)",
-            "INT": "11 (+0)",
-            "WIS": "10 (+0)",
-            "CHA": "14 (+2)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "7 (–2)"
+            },
+            {
+              "label": "DEX",
+              "value": "16 (+3)"
+            },
+            {
+              "label": "CON",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "INT",
+              "value": "11 (+0)"
+            },
+            {
+              "label": "WIS",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "CHA",
+              "value": "14 (+2)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

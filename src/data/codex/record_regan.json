@@ -9,7 +9,7 @@
     "Li Căn"
   ],
   "lead": "Mọi người đều biết đây là một nơi cực kỳ trù phú và giàu có, lưng dựa núi, mặt nhìn sông, còn có hồ Monika xinh đẹp và những vũ công uyển chuyển như nước.",
-  "summary": "",
+  "summary": "Mọi người đều biết đây là một nơi cực kỳ trù phú và giàu có, lưng dựa núi, mặt nhìn sông, còn có hồ Monika xinh đẹp và những vũ công uyển chuyển như nước.",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -173,5 +173,10 @@
         }
       ]
     }
-  ]
+  ],
+  "themes": {
+    "secondary": [
+      "tinh-tu"
+    ]
+  }
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { CodexFrame } from '../layout/CodexFrame';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
   Globe,
@@ -36,7 +35,7 @@ export const SettingsIndexView: React.FC = () => {
           {strings.t('Giao Diện & Trải Nghiệm Đọc', 'Appearance & Reader Experience')}
         </h2>
 
-        <CodexFrame className="p-5 sm:p-6 bg-[var(--color-paper-raised)] flex flex-col gap-3.5">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-card)] p-5 sm:p-6 flex flex-col gap-3.5">
           {/* Theme mode - No icons inside buttons, no English in parentheses */}
         <div className="space-y-2">
           <label className="text-xs text-[var(--color-ink-secondary)] block font-medium">
@@ -45,8 +44,8 @@ export const SettingsIndexView: React.FC = () => {
           <div className="grid grid-cols-3 gap-2">
             {[
               { id: 'system', label: strings.t('Hệ thống', 'System') },
-              { id: 'light', label: strings.t('Mực Sáng', 'Light') },
-              { id: 'dark', label: strings.t('Mực Tối', 'Dark') },
+              { id: 'light', label: strings.t('Sáng', 'Light') },
+              { id: 'dark', label: strings.t('Tối', 'Dark') },
             ].map(({ id, label }) => (
               <button
                 key={id}
@@ -188,7 +187,7 @@ export const SettingsIndexView: React.FC = () => {
             </div>
           </div>
         </div>
-      </CodexFrame>
+      </div>
     </div>
 
       {/* Group 2: Advanced Subsections */}
@@ -197,11 +196,11 @@ export const SettingsIndexView: React.FC = () => {
           {strings.t('Quản Lý Kho Dữ Liệu & Bản Cập Nhật', 'Data Management & Updates')}
         </h2>
 
-        <CodexFrame className="bg-[var(--color-paper-raised)] overflow-hidden shadow-xs">
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-card)] overflow-hidden">
           {/* Online World Lore Sync Status (For all users to check and receive updates) */}
           <div className="w-full p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)] shrink-0">
+              <div className="p-1 text-[var(--color-astral)] shrink-0">
                 <RefreshCw
                   className={`w-5 h-5 ${isCheckingOnlineUpdate ? 'animate-spin' : ''}`}
                 />
@@ -234,13 +233,13 @@ export const SettingsIndexView: React.FC = () => {
           {/* World Updates & Cloud Codex Sync — ONLY visible to verified Genesis God */}
           {isCreatorAdmin && (
             <>
-              <AstralDivider verticalPadding="py-0" className="px-4" />
+              <div className="border-t border-[var(--color-border)] mx-4" />
               <button
                 onClick={() => navigate('home', 'settings/world-updates')}
                 className="w-full p-4 flex items-center justify-between hover:bg-[var(--color-hover-tint)] transition-all text-left cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)] shrink-0">
+                  <div className="p-1 text-[var(--color-astral)] shrink-0">
                     <Download className="w-5 h-5" />
                   </div>
                   <div>
@@ -260,7 +259,7 @@ export const SettingsIndexView: React.FC = () => {
             </>
           )}
 
-          <AstralDivider verticalPadding="py-0" className="px-4" />
+          <div className="border-t border-[var(--color-border)] mx-4" />
 
           {/* Backup & Restore */}
           <button
@@ -268,7 +267,7 @@ export const SettingsIndexView: React.FC = () => {
             className="w-full p-4 flex items-center justify-between hover:bg-[var(--color-hover-tint)] transition-all text-left cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)] shrink-0">
+              <div className="p-1 text-[var(--color-astral)] shrink-0">
                 <Database className="w-5 h-5" />
               </div>
               <div>
@@ -280,7 +279,7 @@ export const SettingsIndexView: React.FC = () => {
             <ChevronRight className="w-4 h-4 text-[var(--color-ink-muted)] shrink-0" />
           </button>
 
-          <AstralDivider verticalPadding="py-0" className="px-4" />
+          <div className="border-t border-[var(--color-border)] mx-4" />
 
           {/* Storage & User Media */}
           <button
@@ -288,7 +287,7 @@ export const SettingsIndexView: React.FC = () => {
             className="w-full p-4 flex items-center justify-between hover:bg-[var(--color-hover-tint)] transition-all text-left cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)] shrink-0">
+              <div className="p-1 text-[var(--color-astral)] shrink-0">
                 <HardDrive className="w-5 h-5" />
               </div>
               <div>
@@ -300,7 +299,7 @@ export const SettingsIndexView: React.FC = () => {
             <ChevronRight className="w-4 h-4 text-[var(--color-ink-muted)] shrink-0" />
           </button>
 
-          <AstralDivider verticalPadding="py-0" className="px-4" />
+          <div className="border-t border-[var(--color-border)] mx-4" />
 
           {/* About Screen */}
           <button
@@ -308,7 +307,7 @@ export const SettingsIndexView: React.FC = () => {
             className="w-full p-4 flex items-center justify-between hover:bg-[var(--color-hover-tint)] transition-all text-left cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)] shrink-0">
+              <div className="p-1 text-[var(--color-astral)] shrink-0">
                 <Info className="w-5 h-5" />
               </div>
               <div>
@@ -319,7 +318,7 @@ export const SettingsIndexView: React.FC = () => {
             </div>
             <ChevronRight className="w-4 h-4 text-[var(--color-ink-muted)] shrink-0" />
           </button>
-        </CodexFrame>
+        </div>
       </div>
     </div>
   );

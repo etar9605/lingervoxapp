@@ -12,6 +12,7 @@ import { fnv1a32 } from './backupService';
 import { findRecordIdByName } from '../utils/relationshipResolver';
 import { registerDynamicFrames } from '../data/frames';
 import { saveOfflineCodexImageMap } from './offlineImageCache';
+import { normalizeRecordThemes } from '../utils/recordThemes';
 
 export const VALID_WORLD_SIGNATURES = [
   'prototype-ayin-signature-v1',
@@ -703,6 +704,7 @@ export function parseWorldUpdatePackage(
     const typeLabel = rawPayload.typeLabel
       ? String(rawPayload.typeLabel).trim()
       : getDefaultTypeLabel(category);
+    const themes = normalizeRecordThemes(rawPayload.themes);
     const aliases: string[] | undefined = Array.isArray(rawPayload.aliases)
       ? rawPayload.aliases.map((a: any) => String(a || '').trim()).filter(Boolean)
       : undefined;
@@ -837,6 +839,7 @@ export function parseWorldUpdatePackage(
       ...(rawPayload.typeLabel_en ? { typeLabel_en: String(rawPayload.typeLabel_en).trim() } : {}),
       ...(lead ? { lead } : {}),
       ...(aliases && aliases.length > 0 ? { aliases } : {}),
+      ...(themes ? { themes } : {}),
       ...(relationships && relationships.length > 0 ? { relationships } : {}),
       ...(sections && sections.length > 0 ? { sections } : {}),
     };

@@ -24,6 +24,7 @@ import {
   CornerDownRight,
 } from 'lucide-react';
 import { AstralDivider } from '../layout/AstralDivider';
+import { PaperSheetDialog } from './PaperSheet';
 import { recordCatalog } from '../../data/recordCatalog';
 import {
   LIFE_STAGE_ORDER,
@@ -245,6 +246,99 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
     }
   };
 
+  if (mode === 'view') {
+    const isLifeLink = (l: LifeEventLink) => l.targetType === 'life' || l.targetId.startsWith('life_');
+    return (
+      <PaperSheetDialog
+        onClose={onClose}
+        actions={
+          <button
+            type="button"
+            onClick={() => setMode('edit')}
+            title={strings.t('Chỉnh sửa', 'Edit')}
+            className="p-1.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+        }
+      >
+        {/* Băng dán giai đoạn + con dấu tính chất */}
+        <div className="flex items-center gap-3 flex-wrap pt-2 pr-14">
+          <span className="paper-tape">{strings.lifeStageLabel(stage)}</span>
+          {significance !== 'milestone' && (
+            <span className={`paper-stamp ${sigMeta.badgeClass.split(' ').filter((c) => c.startsWith('text-') || c.startsWith('dark:text-')).join(' ')}`}>
+              {sigMeta.label}
+            </span>
+          )}
+          {placementType === 'absolute' && absoluteDateLabel && (
+            <span className="ml-auto font-handwriting not-italic text-xl opacity-80">{absoluteDateLabel}</span>
+          )}
+        </div>
+
+        {/* Tiêu đề */}
+        <h2 className="mt-3 font-reading text-2xl sm:text-3xl font-semibold leading-[56px]">
+          {title || strings.t('Sự kiện chưa đặt tên', 'Untitled Event')}
+        </h2>
+
+        {/* Tuổi · địa điểm — chữ thường, ngăn bằng dấu chấm tròn */}
+        {(characterAge || location) && (
+          <p className="mb-3 font-reading text-sm opacity-75">
+            {[
+              characterAge
+                ? `${strings.t('Tuổi', 'Age')} ${characterAge
+                    .replace(/\s*(tuổi|years?\s*old)\s*$/i, '')
+                    .replace(/^\s*(age)\s*/i, '')}`
+                : '',
+              location || '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
+
+        {/* Giấy ghi chú: mốc tương đối */}
+        {placementType === 'relative' && (anchorEvent || relativeNote) && (
+          <div className="my-3">
+            <span className="paper-note">
+              <CornerDownRight className="w-3.5 h-3.5 inline -mt-0.5 mr-1 opacity-70" />
+              {anchorEvent && (
+                <>
+                  {getRelativeDirectionLabel(relativeDirection, strings.t)}: <strong>{anchorEvent.title}</strong>
+                </>
+              )}
+              {anchorEvent && relativeNote && ' · '}
+              {relativeNote && <em>{relativeNote}</em>}
+            </span>
+          </div>
+        )}
+
+        {/* Nội dung */}
+        {description ? (
+          <p className="sheet-text font-reading text-[15px] sm:text-base whitespace-pre-line mt-2">{description}</p>
+        ) : (
+          <p className="sheet-text font-reading italic opacity-50 mt-2">{strings.t('Chưa có mô tả.', 'No description.')}</p>
+        )}
+
+        {/* Liên kết: kẹp như mẩu giấy */}
+        {links.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-2">
+            {links.map((l) => (
+              <button
+                key={l.targetId}
+                type="button"
+                onClick={() => handleNavigateLinkedItem(l)}
+                className="paper-tag hover:brightness-95 cursor-pointer"
+              >
+                {isLifeLink(l) ? <User className="w-3 h-3 opacity-70" /> : <BookOpen className="w-3 h-3 opacity-70" />}
+                <span className="font-semibold">{l.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </PaperSheetDialog>
+    );
+  }
+
   return createPortal(
     <div
       onClick={onClose}
@@ -254,141 +348,6 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-2xl max-h-[92vh] bg-[var(--color-paper-raised)] rounded-2xl border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col cursor-default"
       >
-        {mode === 'view' ? (
-          <>
-            {/* View Mode Header */}
-            <div className="px-5 py-4 flex items-center justify-between bg-[var(--color-paper)]">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="w-4 h-4 text-[var(--color-astral)]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
-                  {strings.t('Sự kiện', 'Event')}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setMode('edit')}
-                  title={strings.t('Chỉnh sửa', 'Edit')}
-                  aria-label={strings.t('Chỉnh sửa', 'Edit')}
-                  className="p-2 rounded-lg bg-[var(--color-astral)] text-white hover:bg-[var(--color-astral-soft)] transition-colors cursor-pointer shadow-xs"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="p-1.5 rounded-lg text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-sunken)] cursor-pointer transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-            <AstralDivider verticalPadding="py-0" className="px-5" />
-
-            {/* View Mode Body */}
-            <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
-              {/* Metadata Badges */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${sigMeta.badgeClass}`}
-                >
-                  {sigMeta.label}
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[var(--color-paper)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-ink-secondary)]">
-                  {strings.lifeStageLabel(stage)}
-                </span>
-                {placementType === 'absolute' && absoluteDateLabel && (
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-astral)]/10 text-[var(--color-astral)] text-xs font-semibold">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>{absoluteDateLabel}</span>
-                  </span>
-                )}
-                {characterAge && (
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-paper-sunken)] text-[var(--color-ink)] text-xs font-medium">
-                    <User className="w-3.5 h-3.5 text-[var(--color-astral)]" />
-                    <span>{characterAge}</span>
-                  </span>
-                )}
-                {location && (
-                  <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-paper-sunken)] text-[var(--color-ink-secondary)] text-xs font-medium">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--color-astral)]" />
-                    <span>{location}</span>
-                  </span>
-                )}
-              </div>
-
-              {/* Relative Placement Info */}
-              {placementType === 'relative' && (anchorEvent || relativeNote) && (
-                <div className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-paper-sunken)] border border-[var(--color-border)] text-xs text-[var(--color-ink-secondary)]">
-                  <CornerDownRight className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
-                  {anchorEvent && (
-                    <span>
-                      {getRelativeDirectionLabel(relativeDirection, strings.t)}:{' '}
-                      <strong className="text-[var(--color-ink)]">{anchorEvent.title}</strong>
-                    </span>
-                  )}
-                  {anchorEvent && relativeNote && <span>·</span>}
-                  {relativeNote && (
-                    <span className="italic text-[var(--color-astral)]">{relativeNote}</span>
-                  )}
-                </div>
-              )}
-
-              {/* Event Title */}
-              <h2 className="font-reading text-xl sm:text-2xl font-bold text-[var(--color-ink)] leading-snug">
-                {title || strings.t('Sự kiện chưa đặt tên', 'Untitled Event')}
-              </h2>
-
-              {/* Full Event Description */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[var(--color-paper)] border border-[var(--color-border)]">
-                {description ? (
-                  <p className="font-reading text-sm sm:text-base text-[var(--color-ink)] whitespace-pre-line leading-relaxed">
-                    {description}
-                  </p>
-                ) : (
-                  <p className="text-xs sm:text-sm italic text-[var(--color-ink-muted)]">
-                    {strings.t(
-                      'Chưa có nội dung chi tiết cho sự kiện này. Nhấn "Chỉnh sửa" để bổ sung diễn biến.',
-                      'No detailed narrative for this event yet. Click "Edit" to add details.'
-                    )}
-                  </p>
-                )}
-              </div>
-
-              {/* Linked Records & Characters */}
-              {links.length > 0 && (
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    <LinkIcon className="w-3.5 h-3.5 text-[var(--color-astral)]" />
-                    <span>
-                      {strings.t(
-                        'Điển tịch & Nhân vật liên quan',
-                        'Linked Records & Characters'
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {links.map((l) => (
-                      <button
-                        key={l.targetId}
-                        type="button"
-                        onClick={() => handleNavigateLinkedItem(l)}
-                        className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[var(--color-paper)] border border-[var(--color-border)] hover:border-[var(--color-astral)] text-xs font-medium text-[var(--color-ink)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
-                      >
-                        {l.targetType === 'life' || l.targetId.startsWith('life_') ? (
-                          <User className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
-                        ) : (
-                          <BookOpen className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
-                        )}
-                        <span className="font-semibold">{l.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </>
-        ) : (
           <>
             {/* Edit Mode Header */}
             <div className="px-5 py-4 flex items-center justify-between bg-[var(--color-paper)]">
@@ -443,8 +402,8 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={strings.t(
-                'VD: Khởi đầu tại Zerbrechens, Giác ngộ ma thuật cổ...',
-                'e.g. Arrival at Zerbrechens, Awakening of Ancient Magic...'
+                'Tên sự kiện',
+                'Event title'
               )}
               autoFocus
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] text-sm font-medium text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
@@ -524,8 +483,8 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder={strings.t(
-                  'VD: Biên giới Zerbrechens, Tháp Tinh Văn...',
-                  'e.g. Zerbrechens Border, Astral Spire...'
+                  'VD: Tháp Tinh Văn',
+                  'e.g. Astral Spire'
                 )}
                 className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
               />
@@ -548,7 +507,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     placementType === p
                       ? 'grimoire-toggle-active'
-                      : 'border-[var(--color-border)] bg-[var(--color-paper-raised)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-paper-card)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                   }`}
                 >
                   {p === 'absolute'
@@ -570,10 +529,10 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                   value={absoluteDateLabel}
                   onChange={(e) => setAbsoluteDateLabel(e.target.value)}
                   placeholder={strings.t(
-                    'VD: Năm 142 Amon, Mùa đông kỷ nguyên Thứ Ba...',
-                    'e.g. Year 142 Amon, Winter of the Third Era...'
+                    'VD: Năm 142 Amon',
+                    'e.g. Year 142 Amon'
                   )}
-                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                  className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                 />
               </div>
             )}
@@ -583,8 +542,8 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                 {otherEvents.length === 0 ? (
                   <p className="text-xs italic text-[var(--color-ink-muted)]">
                     {strings.t(
-                      'Nhân vật chưa có sự kiện nào khác để làm mốc đối chiếu. Bạn vẫn có thể ghi chú thời gian tương đối bên dưới.',
-                      'No other events exist yet to anchor to. You can still write a relative time note below.'
+                      'Chưa có sự kiện khác để đối chiếu.',
+                      'No other events to anchor to.'
                     )}
                   </p>
                 ) : (
@@ -596,7 +555,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                       <select
                         value={relativeDirection}
                         onChange={(e) => setRelativeDirection(e.target.value as RelativeDirection)}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-xs font-semibold text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                        className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] text-xs font-semibold text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                       >
                         <option value="after">
                           {strings.t('Diễn ra SAU', 'Happens AFTER')}
@@ -617,7 +576,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                       <select
                         value={relativeToEventId || ''}
                         onChange={(e) => setRelativeToEventId(e.target.value || null)}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-xs text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                        className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] text-xs text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                       >
                         <option value="">{strings.chooseEvent}</option>
                         {otherEvents.map((oe) => (
@@ -639,10 +598,10 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                     value={relativeNote}
                     onChange={(e) => setRelativeNote(e.target.value)}
                     placeholder={strings.t(
-                      'VD: Hai năm sau biến cố biên giới, Ngay trước đêm phân ly...',
-                      'e.g. Two years after the border incident, Right before the parting night...'
+                      'VD: Hai năm sau',
+                      'e.g. Two years later'
                     )}
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
               </div>
@@ -659,8 +618,8 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               placeholder={strings.t(
-                'Ghi lại chuyện gì đã xảy ra, cảm xúc, lựa chọn hoặc hậu quả để lại trong cuộc đời nhân vật...',
-                'Describe what happened, the choices made, and how it shaped the character...'
+                'Chuyện gì đã xảy ra…',
+                'What happened…'
               )}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] text-sm text-[var(--color-ink)] leading-relaxed focus:outline-none focus:border-[var(--color-astral)]"
             />
@@ -722,8 +681,8 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                 value={linkSearchQuery}
                 onChange={(e) => setLinkSearchQuery(e.target.value)}
                 placeholder={strings.t(
-                  'Tìm Điển tịch hoặc Nhân vật để gắn vào sự kiện...',
-                  'Search Records or Characters to link to this event...'
+                  'Tìm Điển tịch, nhân vật…',
+                  'Search records, lives…'
                 )}
                 className="w-full pl-8 pr-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] text-xs text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
               />
@@ -759,7 +718,6 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
           </div>
         </form>
           </>
-        )}
       </div>
     </div>,
     document.body

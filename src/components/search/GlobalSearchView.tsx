@@ -361,7 +361,7 @@ export const GlobalSearchView: React.FC = () => {
             'Tìm kiếm điển tịch, nhân vật, thế lực, bản thảo...',
             'Search records, lives, factions, scripts...'
           )}
-          className="w-full pl-12 pr-10 py-3.5 text-sm rounded-xl bg-[var(--color-paper-raised)] border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-hover-border)] text-[var(--color-ink)] shadow-xs placeholder-[var(--color-ink-muted)]"
+          className="w-full pl-12 pr-10 py-3.5 text-sm rounded-xl bg-[var(--color-paper-card)] border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-hover-border)] text-[var(--color-ink)] shadow-xs placeholder-[var(--color-ink-muted)]"
         />
         {query && (
           <button
@@ -387,7 +387,7 @@ export const GlobalSearchView: React.FC = () => {
             className={`px-3 py-1.5 text-xs rounded-lg font-semibold transition-colors cursor-pointer border ${
               filterType === tab.id
                 ? 'grimoire-toggle-active'
-                : 'bg-[var(--color-paper-raised)] border-[var(--color-border)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
+                : 'bg-[var(--color-paper-card)] border-[var(--color-border)] text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
             }`}
           >
             {tab.label}
@@ -424,7 +424,7 @@ export const GlobalSearchView: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => handleSelectResult(item)}
-                className="group p-4 rounded-xl bg-[var(--color-paper-raised)] border border-[var(--color-border)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] cursor-pointer transition-all shadow-xs hover:shadow-sm flex items-start justify-between gap-4"
+                className="group p-4 rounded-xl bg-[var(--color-paper-card)] border border-[var(--color-border)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] cursor-pointer transition-all shadow-xs hover:shadow-sm flex items-start justify-between gap-4"
               >
                 <div className="flex items-start gap-3.5 flex-1 min-w-0">
                   <div className="p-2.5 rounded-lg bg-[var(--color-paper-sunken)] border border-transparent group-hover:bg-[var(--color-hover-tint)] group-hover:border-[var(--color-hover-border)] text-[var(--color-astral)] transition-all shrink-0 mt-0.5">

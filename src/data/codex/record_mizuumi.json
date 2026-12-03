@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Huge Elemental, Unaligned",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "18 (+4)",
-            "DEX": "14 (+2)",
-            "CON": "15 (+2)",
-            "INT": "8 (-1)",
-            "WIS": "10 (+0)",
-            "CHA": "10 (+0)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "DEX",
+              "value": "14 (+2)"
+            },
+            {
+              "label": "CON",
+              "value": "15 (+2)"
+            },
+            {
+              "label": "INT",
+              "value": "8 (-1)"
+            },
+            {
+              "label": "WIS",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "CHA",
+              "value": "10 (+0)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

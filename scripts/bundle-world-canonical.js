@@ -82,6 +82,7 @@ for (const file of codexFiles) {
     revision: data.revision || 2,
     sections: data.sections || [],
     relationships: data.relationships || [],
+    ...(data.themes ? { themes: data.themes } : {}),
     deleted: false,
   };
 
@@ -136,11 +137,31 @@ const updatedHistory = [
   ...(currentCanonical.history || []).filter((h) => h.packageId !== packageId),
 ].slice(0, 10);
 
+// Danh sách ảnh tĩnh trong public/assets (giống frameMap mà API dev trả về), để bản build/APK
+// nhận ra cả ảnh mới lưu vào public/assets/codex-images hoặc frames mà không phải đoán URL online.
+function readStaticFrameMap() {
+  const result = {};
+  const entries = [
+    { dir: path.join(rootDir, 'public', 'assets', 'codex-images'), urlPrefix: '/assets/codex-images' },
+    { dir: path.join(rootDir, 'public', 'assets', 'frames'), urlPrefix: '/assets/frames' },
+  ];
+  for (const { dir, urlPrefix } of entries) {
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir)) {
+      if (/\.(webp|png|jpg|jpeg|svg)$/i.test(file)) {
+        result[file.replace(/\.(webp|png|jpg|jpeg|svg)$/i, '')] = `${urlPrefix}/${file}`;
+      }
+    }
+  }
+  return result;
+}
+
 const updatedPublicCanonical = {
   ...currentCanonical,
   worldVersion: nextVersion,
   history: updatedHistory,
   overlays: overlays,
+  frameMap: readStaticFrameMap(),
   lastCheckedAt: nowIso,
 };
 

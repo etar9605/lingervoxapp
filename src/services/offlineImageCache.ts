@@ -9,6 +9,11 @@ import {
   registerDynamicFrames,
 } from '../data/frames';
 import { WorldRecordPayload } from '../types';
+import {
+  clearCodexImageMissing,
+  isCodexImageKnownMissing,
+  markCodexImageMissing,
+} from '../utils/missingImageCache';
 
 const IDB_NAME = 'lingervox_offline_media_db';
 const IDB_VERSION = 1;
@@ -115,57 +120,89 @@ export async function loadOfflineCodexImagesIntoMemory(): Promise<Record<string,
   });
 }
 
-async function fetchImageSlugAsBlob(slug: string, rawUrlHint?: string): Promise<Blob | null> {
+type ImageFetchStatus = 'ok' | 'missing' | 'network';
+
+async function tryFetchImage(url: string): Promise<{ status: ImageFetchStatus; blob?: Blob }> {
+  try {
+    const res = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+    if (!res.ok) return { status: 'missing' };
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType && !contentType.startsWith('image/') && !contentType.includes('octet-stream')) {
+      return { status: 'missing' };
+    }
+    const blob = await res.blob();
+    if (!blob || blob.size < 64) return { status: 'missing' };
+    return {
+      status: 'ok',
+      blob:
+        blob.type && blob.type.startsWith('image/') ? blob : new Blob([blob], { type: 'image/webp' }),
+    };
+  } catch {
+    // Lỗi mạng, bị chặn, hoặc bị CORS từ chối
+    return { status: 'network' };
+  }
+}
+
+/**
+ * Tải ảnh về để lưu Offline.
+ * - Ảnh có URL đầy đủ ở máy chủ ngoài (vd. etarbox.onrender.com): chỉ thử đúng URL đó, KHÔNG đoán tên
+ *   trong kho codex-data-lingervox (trước đây sinh ~16 lỗi 404 mỗi ảnh mỗi lần mở app).
+ * - Ảnh trong kho codex-data-lingervox: thử jsDelivr trước; chỉ thử GitHub Raw khi jsDelivr bị lỗi mạng
+ *   (bị chặn), không thử lại khi jsDelivr đã trả lời rõ ràng là "không có".
+ * `definitelyMissing` = đã xác nhận không tải được, để ghi nhớ và không thử lại trong 12 giờ.
+ */
+async function fetchImageSlugAsBlob(
+  slug: string,
+  rawUrlHint?: string
+): Promise<{ blob: Blob | null; definitelyMissing: boolean }> {
+  const hint = (rawUrlHint || '').trim();
+  const isHttpHint = /^https?:\/\//i.test(hint);
+
+  if (isHttpHint && !hint.includes('codex-data-lingervox')) {
+    const external = await tryFetchImage(hint);
+    if (external.status === 'ok' && external.blob) {
+      return { blob: external.blob, definitelyMissing: false };
+    }
+    // 'network' ở đây thường là máy chủ không cho phép CORS: ảnh vẫn hiển thị online bằng <img>,
+    // chỉ là không lưu Offline được. Ghi nhớ để không thử lại liên tục.
+    return { blob: null, definitelyMissing: true };
+  }
+
   const hyphenSlug = slug.replace(/_/g, '-');
   const underscoreSlug = slug.replace(/-/g, '_');
   const exts = ['webp', 'png', 'jpg', 'jpeg'];
-  const bases = [REMOTE_CODEX_JSDELIVR_BASE_URL, REMOTE_CODEX_IMAGE_BASE_URL];
-  const candidates: string[] = [];
+  const fileNames: string[] = [];
 
-  if (
-    rawUrlHint &&
-    /^https?:\/\//i.test(rawUrlHint) &&
-    /\.(webp|png|jpg|jpeg|gif|svg)(\?.*)?$/i.test(rawUrlHint)
-  ) {
-    if (rawUrlHint.includes('/image/')) {
-      const filePart = rawUrlHint.split('/image/').pop()?.split('?')[0];
-      if (filePart) {
-        candidates.push(`${REMOTE_CODEX_JSDELIVR_BASE_URL}/${filePart}`);
-      }
-    }
-    candidates.push(rawUrlHint);
+  if (isHttpHint && hint.includes('/image/')) {
+    const filePart = hint.split('/image/').pop()?.split('?')[0];
+    if (filePart) fileNames.push(filePart);
   }
-
-  for (const base of bases) {
-    for (const s of Array.from(new Set([hyphenSlug, underscoreSlug]))) {
-      for (const ext of exts) {
-        const candidateUrl = `${base}/${s}.${ext}`;
-        if (!candidates.includes(candidateUrl)) {
-          candidates.push(candidateUrl);
-        }
-      }
+  for (const s of Array.from(new Set([hyphenSlug, underscoreSlug]))) {
+    for (const ext of exts) {
+      const name = `${s}.${ext}`;
+      if (!fileNames.includes(name)) fileNames.push(name);
     }
   }
 
-  for (const url of candidates) {
-    try {
-      const res = await fetch(url, { mode: 'cors', cache: 'force-cache' });
-      if (!res.ok) continue;
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType && !contentType.startsWith('image/') && !contentType.includes('octet-stream')) {
-        continue;
-      }
-      const blob = await res.blob();
-      if (!blob || blob.size < 64) continue;
-      return blob.type && blob.type.startsWith('image/')
-        ? blob
-        : new Blob([blob], { type: 'image/webp' });
-    } catch {
-      // Thử URL tiếp theo
-    }
+  let jsDelivrNetworkFailure = false;
+  for (const name of fileNames) {
+    const r = await tryFetchImage(`${REMOTE_CODEX_JSDELIVR_BASE_URL}/${name}`);
+    if (r.status === 'ok' && r.blob) return { blob: r.blob, definitelyMissing: false };
+    if (r.status === 'network') jsDelivrNetworkFailure = true;
   }
 
-  return null;
+  if (!jsDelivrNetworkFailure) {
+    return { blob: null, definitelyMissing: true };
+  }
+
+  let rawNetworkFailure = false;
+  for (const name of fileNames) {
+    const r = await tryFetchImage(`${REMOTE_CODEX_IMAGE_BASE_URL}/${name}`);
+    if (r.status === 'ok' && r.blob) return { blob: r.blob, definitelyMissing: false };
+    if (r.status === 'network') rawNetworkFailure = true;
+  }
+
+  return { blob: null, definitelyMissing: !rawNetworkFailure };
 }
 
 const inFlightSlugs = new Set<string>();
@@ -211,6 +248,11 @@ export async function cacheRemoteCodexImagesInBackground(
           continue;
         }
 
+        // Bỏ qua ảnh vừa xác nhận không có trên kho online (thử lại sau 12 giờ)
+        if (isCodexImageKnownMissing(slug)) {
+          continue;
+        }
+
         if (!inFlightSlugs.has(slug) && !toFetch.has(slug)) {
           toFetch.set(slug, rawUrl);
         }
@@ -224,8 +266,12 @@ export async function cacheRemoteCodexImagesInBackground(
   for (const [slug, rawUrl] of toFetch.entries()) {
     inFlightSlugs.add(slug);
     try {
-      const blob = await fetchImageSlugAsBlob(slug, rawUrl);
+      const { blob, definitelyMissing } = await fetchImageSlugAsBlob(slug, rawUrl);
+      if (!blob && definitelyMissing) {
+        markCodexImageMissing(slug);
+      }
       if (blob) {
+        clearCodexImageMissing(slug);
         const blobUrl = await saveOfflineCodexBlob(slug, blob);
         if (blobUrl) {
           newlyCached[slug] = blobUrl;

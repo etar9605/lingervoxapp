@@ -2,12 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { CodexFrame } from '../layout/CodexFrame';
 import { AstralDivider } from '../layout/AstralDivider';
-import {
-  ArrowLeft,
-  Feather,
-  Shield,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export const AboutView: React.FC = () => {
   const { goBack, strings } = useApp();
@@ -17,14 +12,14 @@ export const AboutView: React.FC = () => {
       {/* Back button */}
       <button
         onClick={goBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] transition-colors cursor-pointer"
+        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>{strings.t('Quay lại Cài đặt', 'Back to Settings')}</span>
+        <span>{strings.t('Cài đặt', 'Settings')}</span>
       </button>
 
       {/* Sealed Letter / Manuscript Introduction Panel */}
-      <CodexFrame className="relative px-6 py-8 sm:px-10 sm:py-12 md:px-14 md:py-14 bg-[var(--color-paper-raised)] shadow-lg">
+      <CodexFrame className="relative px-6 py-8 sm:px-10 sm:py-12 md:px-14 md:py-14 bg-[var(--color-paper-card)] shadow-lg">
         {/* Subtle horizontal letter paper rules */}
         <div
           aria-hidden="true"
@@ -46,10 +41,7 @@ export const AboutView: React.FC = () => {
             style={{ fontFamily: "'EB Garamond', serif" }}
             className="text-sm sm:text-base italic tracking-wide text-[var(--color-astral)]"
           >
-            {strings.t(
-              'Phiên Bản 0.29.9.300 · Mật Mã “Money leave me’s Codex”',
-              'Version 0.29.9.300 · Codename “Money leave me’s Codex”'
-            )}
+            “Money leave me’s Codex”
           </p>
         </div>
 
@@ -104,59 +96,23 @@ export const AboutView: React.FC = () => {
         </div>
       </CodexFrame>
 
-      {/* 3 Info Cards Outside the Letter Panel: Phiên bản, Bản quyền, Tác giả */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-        {/* Card 1: Phiên bản */}
-        <div className="p-4 rounded-xl bg-[var(--color-paper-raised)] border border-[var(--color-border)] shadow-xs space-y-1.5">
-          <div className="flex items-center gap-2 text-[var(--color-astral)] text-xs font-mono uppercase font-semibold">
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <span>{strings.t('Phiên bản', 'Version')}</span>
-          </div>
-          <p className="text-xs sm:text-sm font-reading font-semibold text-[var(--color-ink)]">
-            v0.29.9.300 · "Money leave me's Codex"
-          </p>
-          <p className="text-xs font-reading text-[var(--color-ink-secondary)]">
-            {strings.t(
-              'Ma Đạo Thư & Bản thảo ngoại tuyến.',
-              'The Living Codex & Offline Folio.'
-            )}
-          </p>
+      {/* Thông tin */}
+      <section>
+        <div aria-hidden="true" className="h-4 mb-3" />
+        <div className="space-y-2.5">
+          {[
+            { label: strings.t('Phiên bản', 'Version'), value: __APP_VERSION__ || '—' },
+            { label: strings.t('Tác giả', 'Author'), value: 'Etar' },
+            { label: strings.t('Bản quyền', 'Copyright'), value: strings.t('© 2026 Du Ngữ', '© 2026 Lingervox') },
+          ].map((row) => (
+            <div key={row.label} className="flex items-baseline gap-3 text-xs">
+              <span className="text-[var(--color-ink-secondary)] shrink-0">{row.label}</span>
+              <span aria-hidden="true" className="flex-1 border-b border-[var(--color-border-strong)] translate-y-[-3px]" />
+              <span className="font-reading font-semibold text-[var(--color-ink)] shrink-0">{row.value}</span>
+            </div>
+          ))}
         </div>
-
-        {/* Card 2: Bản quyền */}
-        <div className="p-4 rounded-xl bg-[var(--color-paper-raised)] border border-[var(--color-border)] shadow-xs space-y-1.5">
-          <div className="flex items-center gap-2 text-[var(--color-astral)] text-xs font-mono uppercase font-semibold">
-            <Shield className="w-4 h-4 shrink-0" />
-            <span>{strings.t('Bản quyền', 'Copyright')}</span>
-          </div>
-          <p className="text-xs sm:text-sm font-reading font-semibold text-[var(--color-ink)]">
-            {strings.t('© 2026 Du Ngữ', '© 2026 Lingervox')}
-          </p>
-          <p className="text-xs font-reading text-[var(--color-ink-secondary)]">
-            {strings.t(
-              'Bản quyền và ký ức được bảo lưu.',
-              'Conceptual copyright. All memories reserved.'
-            )}
-          </p>
-        </div>
-
-        {/* Card 3: Tác giả */}
-        <div className="p-4 rounded-xl bg-[var(--color-paper-raised)] border border-[var(--color-border)] shadow-xs space-y-1.5">
-          <div className="flex items-center gap-2 text-[var(--color-astral)] text-xs font-mono uppercase font-semibold">
-            <Feather className="w-4 h-4 shrink-0" />
-            <span>{strings.t('Tác giả', 'Author')}</span>
-          </div>
-          <p className="text-xs sm:text-sm font-reading font-semibold text-[var(--color-ink)]">
-            Etar
-          </p>
-          <p className="text-xs font-reading text-[var(--color-ink-secondary)]">
-            {strings.t(
-              'Thiết kế & Kiến trúc · Bản Thảo Du Ngữ.',
-              'Design & Architecture · Lingervox Codex Fellowship.'
-            )}
-          </p>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };

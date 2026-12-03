@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Gargantuan Elemental, Chaotic Neutral",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "17 (+3)",
-            "DEX": "18 (+4)",
-            "CON": "19 (+3)",
-            "INT": "14 (+2)",
-            "WIS": "10 (+0)",
-            "CHA": "11 (+0)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "17 (+3)"
+            },
+            {
+              "label": "DEX",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "CON",
+              "value": "19 (+3)"
+            },
+            {
+              "label": "INT",
+              "value": "14 (+2)"
+            },
+            {
+              "label": "WIS",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "CHA",
+              "value": "11 (+0)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

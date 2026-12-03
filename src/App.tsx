@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { getFrameUrl } from './data/frames';
 import { CODEX_RECORDS } from './data/codex';
@@ -27,9 +27,50 @@ import { GlobalSearchView } from './components/search/GlobalSearchView';
 import { MediaViewerModal } from './components/media/MediaViewerModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { OpeningRitualOverlay } from './components/common/OpeningRitualOverlay';
+import { useNfcAutoVerify } from './hooks/useNfcAutoVerify';
+import {
+  NATIVE_BACK_EVENT,
+  dismissTopmostOverlay,
+  exitNativeApp,
+  onAndroidBackButton,
+} from './utils/nativePlatform';
 
 const AppContent: React.FC = () => {
-  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast } = useApp();
+  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack } = useApp();
+
+  // Nút Back của Android (chỉ có tác dụng khi chạy trong APK; trên trình duyệt không làm gì).
+  // Thứ tự: sự kiện riêng cho modal → đóng trình xem ảnh → đóng hộp thoại nổi → lùi trang → ở trang chủ thì thu nhỏ app.
+  // Chạm thẻ ký danh NFC là tự xác thực (chỉ trong APK)
+  useNfcAutoVerify();
+
+  const backStateRef = useRef({ route, historyStack, activeMediaList, closeMediaViewer, goBack });
+  backStateRef.current = { route, historyStack, activeMediaList, closeMediaViewer, goBack };
+
+  useEffect(() => {
+    return onAndroidBackButton(() => {
+      const backEvent = new Event(NATIVE_BACK_EVENT, { cancelable: true });
+      window.dispatchEvent(backEvent);
+      if (backEvent.defaultPrevented) return;
+
+      const state = backStateRef.current;
+      if (state.activeMediaList && state.activeMediaList.length > 0) {
+        state.closeMediaViewer();
+        return;
+      }
+
+      // Đang mở hộp thoại/menu nổi → đóng nó trước, không lùi trang
+      if (dismissTopmostOverlay()) return;
+
+      const atHomeRoot =
+        !state.route.subpage && state.route.tab === 'home' && state.historyStack.length <= 1;
+      if (atHomeRoot) {
+        exitNativeApp();
+        return;
+      }
+
+      state.goBack();
+    });
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;

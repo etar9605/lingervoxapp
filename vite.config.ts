@@ -93,7 +93,19 @@ const isCloudContainer = Boolean(
 );
 
 // https://vite.dev/config/
+// Số phiên bản app lấy từ package.json (dùng trong trang "Về Bản Thảo Du Ngữ")
+const APP_VERSION: string = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8')).version || '';
+  } catch {
+    return '';
+  }
+})();
+
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -472,6 +484,10 @@ export default defineConfig({
                       ? rawOv.relationships
                       : existingCodex.relationships || [],
                     sections: mergedSections,
+                    // Giữ nhãn chủ đề (vd. tinh-tu) khi đồng bộ, kể cả khi overlay không mang theo
+                    ...(rawOv.themes || existingCodex.themes
+                      ? { themes: rawOv.themes || existingCodex.themes }
+                      : {}),
                   };
 
                   fs.writeFileSync(

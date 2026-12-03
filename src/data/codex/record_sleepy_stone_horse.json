@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Large Monstrosity, Unaligned",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "22 (+6)",
-            "DEX": "10 (+0)",
-            "CON": "20 (+5)",
-            "INT": "6 (–2)",
-            "WIS": "11 (+0)",
-            "CHA": "5 (–3)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "22 (+6)"
+            },
+            {
+              "label": "DEX",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "CON",
+              "value": "20 (+5)"
+            },
+            {
+              "label": "INT",
+              "value": "6 (–2)"
+            },
+            {
+              "label": "WIS",
+              "value": "11 (+0)"
+            },
+            {
+              "label": "CHA",
+              "value": "5 (–3)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

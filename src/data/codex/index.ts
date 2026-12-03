@@ -3,6 +3,7 @@
 import {
   RecordCategoryId,
   RecordRelationshipEntry,
+  RecordThemes,
   RichRecordSection,
 } from '../../types';
 import rawCategories from './categories.json';
@@ -40,6 +41,8 @@ export interface CodexRecordData {
   revision?: number;
   relationships?: RecordRelationshipEntry[];
   sections?: RichRecordSection[];
+  /** Chủ đề do tác giả gắn: { "primary": ["tinh-tu"], "secondary": [] } */
+  themes?: RecordThemes;
   deleted?: boolean;
 }
 

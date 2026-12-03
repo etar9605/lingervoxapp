@@ -11,32 +11,28 @@
     "Thần Mặt Trăng"
   ],
   "lead": "Nữ thần của mặt trăng và những khu rừng. Cai quản các ánh sáng trong đêm, sự lãng mạn và là vị thần bảo hộ cho những cô gái dưới 27 tuổi.",
-  "summary": "",
+  "summary": "Nữ thần của mặt trăng và những khu rừng. Cai quản các ánh sáng trong đêm, sự lãng mạn và là vị thần bảo hộ cho những cô gái dưới 27 tuổi.",
   "revision": 1,
   "relationships": [
     {
-      "targetRecordId": "",
+      "targetId": "record_illiadvier",
       "name": "Illiadvier",
-      "relation": "Hảo hữu",
-      "detail": ""
+      "relation": "Hảo hữu"
     },
     {
-      "targetRecordId": "",
+      "targetId": "record_tian_xiao",
       "name": "Tian Xiao",
-      "relation": "Hảo hữu",
-      "detail": ""
+      "relation": "Hảo hữu"
     },
     {
-      "targetRecordId": "",
+      "targetId": "record_rate",
       "name": "Rate",
-      "relation": "???",
-      "detail": ""
+      "relation": "???"
     },
     {
-      "targetRecordId": "",
+      "targetId": "record_tet_enchan",
       "name": "Tet-enchan",
-      "relation": "Đồng niên",
-      "detail": ""
+      "relation": "Đồng niên"
     }
   ],
   "sections": [

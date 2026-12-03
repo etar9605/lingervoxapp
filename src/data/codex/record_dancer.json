@@ -1,5 +1,4 @@
 {
-  "operation": "update",
   "recordId": "record_dancer",
   "title": "Vũ Công",
   "title_en": "Dancer",
@@ -13,7 +12,7 @@
   ],
   "lead": "Các dancer đã tồn tại từ những buổi bình minh đầu tiên trên dòng thời gian, từ khi có âm nhạc. Một số người chỉ đơn thuần là biểu diễn, một số khác lại là những đấu sĩ điêu luyện và một số khác nữa lại có năng khiếu về những ma thuật cầu kỳ. Dancer nào cũng nhanh nhẹn, uyển chuyển và vô dùng duyên dáng.",
   "lead_en": "Dancers have existed since the very dawn of time, ever since music first came into being. Some are simply performers, others are skilled warriors, and still others possess a talent for intricate magic. Every dancer is agile, graceful, and incredibly charming.",
-  "summary": "",
+  "summary": "Các dancer đã tồn tại từ những buổi bình minh đầu tiên trên dòng thời gian, từ khi có âm nhạc. Một số người chỉ đơn thuần là biểu diễn, một số khác lại là những đấu sĩ điêu luyện và một số khác nữa lại có năng khiếu về những ma thuật cầu kỳ. Dancer nào cũng nhanh nhẹn, uyển chuyển và vô dùng duyên dáng.",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -336,7 +335,7 @@
     },
     {
       "id": "sec_1791807450988_wgswe4",
-      "title": " Uyển Chuyển Như Nước",
+      "title": "Uyển Chuyển Như Nước",
       "title_en": "Fluid Movements",
       "blocks": [
         {

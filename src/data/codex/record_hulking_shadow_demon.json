@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Aberration, Chaotic Neutral",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "20 (+5)",
-            "DEX": "9 (-1)",
-            "CON": "18 (+4)",
-            "INT": "3 (-4)",
-            "WIS": "8 (-1)",
-            "CHA": "1 (-5)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "20 (+5)"
+            },
+            {
+              "label": "DEX",
+              "value": "9 (-1)"
+            },
+            {
+              "label": "CON",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "INT",
+              "value": "3 (-4)"
+            },
+            {
+              "label": "WIS",
+              "value": "8 (-1)"
+            },
+            {
+              "label": "CHA",
+              "value": "1 (-5)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

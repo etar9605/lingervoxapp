@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "bundle": "node scripts/bundle-world-canonical.js",
-    "build": "node scripts/bundle-world-canonical.js && tsc && vite build",
+    "fonts": "node scripts/download-google-fonts.js",
+    "lgv": "node scripts/lgv-tool.js",
+    "build": "node scripts/download-google-fonts.js --if-missing && node scripts/bundle-world-canonical.js && tsc && vite build",
     "lint": "tsc --noEmit",
     "preview": "vite preview"
   },

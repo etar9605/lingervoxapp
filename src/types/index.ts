@@ -336,11 +336,6 @@ export interface ScriptVersion {
   ignoredTerms: string[];
 }
 
-export interface ScriptBacklink {
-  scriptTitle: string;
-  surfaceText: string;
-}
-
 // Bookshelf models
 export type BookshelfItemType = 'record' | 'script' | 'life';
 
@@ -402,6 +397,14 @@ export type RecordCategoryId =
   | 'classes'
   | string;
 
+/** Chủ đề điển tịch do tác giả gắn tay (xem src/utils/recordThemes.ts). */
+export interface RecordThemes {
+  /** Chủ đề chính (tính 1 điểm cho thành tựu theo chủ đề) */
+  primary?: string[];
+  /** Chủ đề phụ (tính 0,5 điểm) */
+  secondary?: string[];
+}
+
 export interface WorldRecordPayload {
   recordId: string;
   title: string;
@@ -425,6 +428,7 @@ export interface WorldRecordPayload {
   aliases?: string[];
   relationships?: RecordRelationshipEntry[];
   sections?: RichRecordSection[];
+  themes?: RecordThemes;
 }
 
 export interface WorldUpdateChange {

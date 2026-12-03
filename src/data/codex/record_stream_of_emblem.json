@@ -1,5 +1,4 @@
 {
-  "operation": "update",
   "recordId": "record_stream_of_emblem",
   "title": "Dòng Hội Huy",
   "title_en": "Stream of Emblem",
@@ -12,7 +11,7 @@
     "Dòng Hội Huy"
   ],
   "lead": "",
-  "summary": "",
+  "summary": "Dòng Hội Huy",
   "revision": 1,
   "relationships": [],
   "sections": [

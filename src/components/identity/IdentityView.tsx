@@ -1,10 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { CodexFrame } from '../layout/CodexFrame';
-import { AstralDivider } from '../layout/AstralDivider';
 import { getFrameUrl } from '../../data/frames';
 import {
-  Orbit,
   Award,
   Key,
   CheckCircle2,
@@ -12,13 +9,53 @@ import {
   Check,
   UserCheck,
   LogOut,
-  Gift,
-  X,
   Camera,
   Trash2,
   ChevronDown,
-  Frame,
+  ChevronRight,
 } from 'lucide-react';
+import { FourPointStarIcon } from '../common/FourPointStarIcon';
+import {
+  SectionLabel,
+  ListFrame,
+  ConfirmDialog,
+  primaryBtn,
+  secondaryBtn,
+  textInput,
+  rowBase,
+  rowHover,
+} from '../common/PageKit';
+
+/** Ảnh khung avatar thu nhỏ; không có ảnh thì hiện biểu tượng huy hiệu */
+const BadgeThumb: React.FC<{ src?: string; active?: boolean }> = ({ src, active }) => {
+  const [failed, setFailed] = useState(false);
+  const ok = Boolean(src && !failed);
+  return (
+    <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
+      {ok ? (
+        <>
+          <UserCheck className="w-3.5 h-3.5 text-[var(--color-ink-muted)]/50" />
+          <img
+            src={src}
+            alt=""
+            onError={() => setFailed(true)}
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+          />
+        </>
+      ) : (
+        <div
+          className={`w-9 h-9 rounded-full border flex items-center justify-center ${
+            active
+              ? 'border-emerald-500/50 text-emerald-500'
+              : 'border-[var(--color-border-strong)] text-[var(--color-astral)]'
+          }`}
+        >
+          <Award className="w-4 h-4" />
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const IdentityView: React.FC = () => {
   const {
@@ -203,60 +240,70 @@ export const IdentityView: React.FC = () => {
     }
   };
 
+  const onImg = hasCardBgImage && cardBgLoaded;
+  const achievementLabel =
+    digitalIdentity?.achievementTitle === 'Ký Giả Khởi Bản'
+      ? strings.t('Tân Ký Giả', 'Novice Scribe')
+      : digitalIdentity?.achievementTitle === 'Huyết Nguyệt Thống Ngự' ||
+        digitalIdentity?.achievementTitle === 'Phong Quang Huyết Nguyệt'
+      ? 'Huyết Nguyệt Phong Quang'
+      : digitalIdentity?.achievementTitle ||
+        (identity.creatorCredential ? 'Ma Thần Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
+
+  const disclosureHeader = (
+    label: string,
+    count: string,
+    open: boolean,
+    onToggle: () => void
+  ) => (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="w-full flex items-center justify-between gap-3 px-1 py-3.5 cursor-pointer select-none group hover:bg-[var(--color-hover-bg)] transition-colors"
+    >
+      <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold group-hover:text-[var(--color-ink)] transition-colors">
+        {label}
+      </span>
+      <span className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-ink-muted)]">
+        {count}
+        <ChevronDown
+          className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180 text-[var(--color-astral)]' : ''}`}
+        />
+      </span>
+    </button>
+  );
+
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 animate-fade-in space-y-6">
-      {/* Top Section Header */}
-      <div>
-        <div className="flex items-center gap-2 text-[var(--color-astral)] text-xs font-mono uppercase tracking-wider">
-          <Award className="w-4 h-4" />
-          <span>{strings.t('Chân Dung Ký Ức', 'Memory Portrait')}</span>
-        </div>
-        <AstralDivider verticalPadding="pt-3" />
-      </div>
-
-      {/* If No Identity Yet */}
+    <div className="max-w-3xl mx-auto px-5 pt-6 pb-28 animate-fade-in space-y-8">
       {!hasIdentity ? (
-        <CodexFrame className="p-8 md:p-12 text-center bg-[var(--color-paper-raised)] max-w-xl mx-auto space-y-6">
-          <div className="w-16 h-16 mx-auto rounded-full bg-[var(--color-paper-sunken)] flex items-center justify-center text-[var(--color-astral)] border border-[var(--color-border)]">
-            <Orbit className="w-8 h-8" />
+        <div className="max-w-sm mx-auto pt-10 text-center space-y-5">
+          <div className="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-[var(--color-astral)] border border-[var(--color-border)]">
+            <FourPointStarIcon className="w-7 h-7" />
           </div>
-
-          <div className="space-y-2">
-            <h2 className="text-xl font-reading font-bold text-[var(--color-ink)]">
-              {strings.t('Khởi Tạo Danh Tính Ký Danh', 'Initialize Identity')}
-            </h2>
-            <p className="text-xs text-[var(--color-ink-secondary)] font-reading">
-              {strings.t('Nhập danh hiệu hoặc tên của bạn để khắc lên phiến đá định danh Bản Thảo Du Ngữ.', 'Enter your title or name to record on the Lingervox tablet.')}
-            </p>
-          </div>
-
-          <form onSubmit={handleCreateIdentity} className="space-y-4 max-w-md mx-auto">
-            <div>
-              <input
-                type="text"
-                required
-                value={bearerInput}
-                onChange={(e) => setBearerInput(e.target.value)}
-                placeholder={strings.t('VD: Etar, Học Giả Ánh Sáng, Viễn Khách...', 'e.g., Etar, Light Scholar, Wanderer...')}
-                className="w-full px-4 py-2.5 text-center text-sm rounded-lg bg-[var(--color-paper-sunken)] border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-hover-border)] text-[var(--color-ink)] font-reading"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 rounded-lg bg-[var(--color-ink)] text-[var(--color-paper)] font-medium text-xs hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
-            >
-              {strings.t('Khắc Bản Thể Lên Codex', 'Inscribe Identity')}
+          <h2 className="text-xl font-reading font-semibold text-[var(--color-ink)]">
+            {strings.t('Khởi tạo danh tính', 'Create identity')}
+          </h2>
+          <form onSubmit={handleCreateIdentity} className="space-y-3">
+            <input
+              type="text"
+              required
+              value={bearerInput}
+              onChange={(e) => setBearerInput(e.target.value)}
+              placeholder={strings.t('Tên của bạn', 'Your name')}
+              className={`${textInput} text-center text-sm py-2.5 font-reading`}
+            />
+            <button type="submit" className={`${primaryBtn} w-full py-2.5`}>
+              {strings.t('Khắc tên', 'Inscribe')}
             </button>
           </form>
-        </CodexFrame>
+        </div>
       ) : (
-        /* Identity Card */
         <div className="space-y-8">
-          <CodexFrame
-            className={`p-6 md:p-8 relative shadow-md overflow-hidden ${
-              hasCardBgImage && cardBgLoaded
+          <div
+            className={`p-6 md:p-8 relative rounded-2xl border overflow-hidden ${
+              onImg
                 ? 'border-[#C8AE88]/50 bg-[#1E2028]'
-                : 'bg-gradient-to-br from-[var(--color-paper-raised)] to-[var(--color-paper-sunken)] border-[var(--color-astral)]/40'
+                : 'bg-[var(--color-paper-card)] border-[var(--color-border)]'
             }`}
           >
             {/* Direct Background Image (Base64 Data URL or /bg_deity_card.png) */}
@@ -377,7 +424,7 @@ export const IdentityView: React.FC = () => {
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="submit"
-                          className="px-4 py-1.5 rounded-lg bg-[var(--color-astral)] hover:bg-[var(--color-astral-soft)] text-white text-xs font-semibold shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition-colors"
+                          className={primaryBtn}
                         >
                           <Check className="w-4 h-4" />
                           <span>{strings.t('Lưu hồ sơ', 'Save profile')}</span>
@@ -385,7 +432,7 @@ export const IdentityView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setIsEditingProfile(false)}
-                          className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs text-[var(--color-ink-muted)] hover:bg-[var(--color-paper-sunken)] cursor-pointer"
+                          className={secondaryBtn}
                         >
                           {strings.t('Hủy', 'Cancel')}
                         </button>
@@ -435,15 +482,7 @@ export const IdentityView: React.FC = () => {
                             : 'text-[var(--color-ink-muted)]/90'
                         }`}
                       >
-                        {digitalIdentity.achievementTitle === 'Ký Giả Khởi Bản'
-                          ? strings.t('Tân Ký Giả', 'Novice Scribe')
-                          : digitalIdentity.achievementTitle === 'Huyết Nguyệt Thống Ngự' ||
-                            digitalIdentity.achievementTitle === 'Phong Quang Huyết Nguyệt'
-                          ? 'Huyết Nguyệt Phong Quang'
-                          : digitalIdentity.achievementTitle ||
-                            (identity.creatorCredential
-                              ? 'Ma Thần Giáng Lâm'
-                              : strings.t('Tân Ký Giả', 'Novice Scribe'))}
+                        {achievementLabel}
                       </div>
                     </div>
                   )}
@@ -451,453 +490,235 @@ export const IdentityView: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative z-10">
-              <AstralDivider verticalPadding="py-2.5" />
-            </div>
 
-            {/* Credential Attributes */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div
-                className={`p-3.5 rounded-lg border ${
-                  hasCardBgImage && cardBgLoaded
-                    ? 'bg-black/35 border-[#C8AE88]/30 backdrop-blur-xs'
-                    : 'bg-[var(--color-paper)]/70 border border-[var(--color-border)]'
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-mono uppercase tracking-wider ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#C8AE88]/90'
-                      : 'text-[var(--color-ink-muted)]'
-                  }`}
-                >
-                  {strings.t('Cấp Độ Thẩm Quyền', 'Authority Level')}
-                </span>
-                <p
-                  className={`text-sm font-bold mt-1 ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#F4EFE6]'
-                      : 'text-[var(--color-ink)]'
-                  }`}
-                >
-                  {identity.creatorCredential
+            {/* Thuộc tính */}
+            <div
+              className={`relative z-10 mt-5 pt-4 border-t grid grid-cols-3 ${
+                onImg ? 'border-[#C8AE88]/30 divide-x divide-[#C8AE88]/25' : 'border-[var(--color-border)] divide-x divide-[var(--color-border)]'
+              }`}
+            >
+              {[
+                {
+                  label: strings.t('Thẩm quyền', 'Authority'),
+                  value: identity.creatorCredential
                     ? identity.creatorCredential.authorityLevel ||
                       digitalIdentity.authorityLevel ||
-                      (/ma thần|ma than|giám hộ|giam ho/i.test(
-                        identity.creatorCredential.title || ''
-                      )
+                      (/ma thần|ma than|giám hộ|giam ho/i.test(identity.creatorCredential.title || '')
                         ? strings.t('Giám Hộ', 'Guardian')
-                        : strings.t('Sáng Thế Thần', 'Genesis God (Admin)'))
-                    : strings.t('Ký Giả Tự Do', 'Bearer Tier')}
-                </p>
-              </div>
-
-              <div
-                className={`p-3.5 rounded-lg border ${
-                  hasCardBgImage && cardBgLoaded
-                    ? 'bg-black/35 border-[#C8AE88]/30 backdrop-blur-xs'
-                    : 'bg-[var(--color-paper)]/70 border border-[var(--color-border)]'
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-mono uppercase tracking-wider ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#C8AE88]/90'
-                      : 'text-[var(--color-ink-muted)]'
-                  }`}
-                >
-                  {strings.t('Thẻ Vật Lý', 'Physical Card')}
-                </span>
-                <p
-                  className={`text-sm font-bold mt-1 flex items-center gap-1.5 ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#F4EFE6]'
-                      : 'text-[var(--color-ink)]'
-                  }`}
-                >
-                  {identity.card ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <span>{strings.t('Đã liên kết', 'Linked')}</span>
-                    </>
-                  ) : (
-                    <span
-                      className={`font-normal text-xs ${
-                        hasCardBgImage && cardBgLoaded
-                          ? 'text-[#D4C4AC]/80'
-                          : 'text-[var(--color-ink-secondary)]'
-                      }`}
-                    >
-                      {strings.t('Chưa liên kết thẻ', 'Card not linked')}
+                        : strings.t('Sáng Thế Thần', 'Genesis God'))
+                    : strings.t('Ký Giả Tự Do', 'Free Scribe'),
+                },
+                {
+                  label: strings.t('Thẻ', 'Card'),
+                  value: identity.card ? (
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                      {strings.t('Đã liên kết', 'Linked')}
                     </span>
-                  )}
-                </p>
-              </div>
-
-              <div
-                className={`p-3.5 rounded-lg border ${
-                  hasCardBgImage && cardBgLoaded
-                    ? 'bg-black/35 border-[#C8AE88]/30 backdrop-blur-xs'
-                    : 'bg-[var(--color-paper)]/70 border border-[var(--color-border)]'
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-mono uppercase tracking-wider ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#C8AE88]/90'
-                      : 'text-[var(--color-ink-muted)]'
-                  }`}
-                >
-                  {strings.t('Lượt Nhận Diện Lại', 'Replay Grants')}
-                </span>
-                <p
-                  className={`text-sm font-bold mt-1 ${
-                    hasCardBgImage && cardBgLoaded
-                      ? 'text-[#F4EFE6]'
-                      : 'text-[var(--color-ink)]'
-                  }`}
-                >
-                  {identity.replayGrants} {strings.t('Lượt', 'Grants')}
-                </p>
-              </div>
-            </div>
-          </CodexFrame>
-
-          {/* Danh Mục 1: Thành Tựu (Thu Phóng) */}
-          <CodexFrame className="bg-[var(--color-paper-raised)] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setIsAchievementsOpen((prev) => !prev)}
-              className="w-full p-5 sm:p-6 flex items-center justify-between gap-3 text-left hover:bg-[var(--color-hover-bg)] transition-colors cursor-pointer select-none"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--color-astral)] font-semibold min-w-0">
-                <Award className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
-                <span>{strings.t('Thành Tựu', 'Achievements')}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--color-paper-sunken)] text-[var(--color-ink-secondary)] border border-[var(--color-border)]">
-                  {unlockedAchievements.length} / {allAchievements.length}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[11px] font-mono text-[var(--color-ink-muted)] hidden sm:inline">
-                  {isAchievementsOpen
-                    ? strings.t('Thu gọn', 'Collapse')
-                    : strings.t('Mở rộng', 'Expand')}
-                </span>
-                <div
-                  className={`p-1.5 rounded-lg bg-[var(--color-paper-sunken)] border border-[var(--color-border)]/60 text-[var(--color-ink-muted)] transition-transform duration-200 ${
-                    isAchievementsOpen ? 'rotate-180 text-[var(--color-astral)]' : ''
-                  }`}
-                >
-                  <ChevronDown className="w-4 h-4" />
+                  ) : (
+                    strings.t('Chưa có', 'None')
+                  ),
+                },
+                { label: strings.t('Lượt nhận diện', 'Grants'), value: String(identity.replayGrants) },
+              ].map((a, idx) => (
+                <div key={idx} className={`min-w-0 ${idx === 0 ? 'pr-3' : 'px-3'}`}>
+                  <div
+                    className={`text-[10px] uppercase tracking-wider ${onImg ? 'text-[#C8AE88]/90' : 'text-[var(--color-ink-muted)]'}`}
+                  >
+                    {a.label}
+                  </div>
+                  <div
+                    className={`mt-0.5 text-xs sm:text-sm font-semibold truncate ${onImg ? 'text-[#F4EFE6]' : 'text-[var(--color-ink)]'}`}
+                  >
+                    {a.value}
+                  </div>
                 </div>
-              </div>
-            </button>
+              ))}
+            </div>
+          </div>
 
-            {isAchievementsOpen && (
-              <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 space-y-3 border-t border-[var(--color-border)]/60">
-                {unlockedAchievements.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-                    {unlockedAchievements.map((ach) => {
-                      const isCurrent = currentAchievementTitle === ach.title;
 
-                      return (
-                        <div
-                          key={ach.id}
-                          className={`p-4 rounded-xl border bg-[var(--color-paper)] transition-all flex flex-col justify-between overflow-hidden ${
-                            isCurrent
-                              ? 'border-emerald-500/40 shadow-xs'
-                              : 'border-[var(--color-border)] shadow-2xs'
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold whitespace-nowrap">
-                                {ach.badgeLabel || strings.t('Thành Tựu', 'Achievement')}
-                              </span>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  // Keep current frame untouched when changing achievement title
-                                  updateProfile({
-                                    achievementTitle: ach.title,
-                                    ...(digitalIdentity?.avatarFrame === undefined && rawFrameSrc
-                                      ? { avatarFrame: rawFrameSrc }
-                                      : {}),
-                                  });
-                                }}
-                                className={`text-[10px] font-mono px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                                  isCurrent
-                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30'
-                                    : 'bg-[var(--color-astral)]/10 hover:bg-[var(--color-astral)]/20 text-[var(--color-astral)] font-semibold'
-                                }`}
-                              >
-                                {isCurrent
-                                  ? strings.t('Đang gắn', 'Equipped')
-                                  : strings.t('Gắn danh hiệu', 'Equip Title')}
-                              </button>
-                            </div>
-
-                            <h4 className="text-sm font-bold text-[var(--color-ink)] mt-2.5 font-reading leading-snug break-words">
-                              {ach.title}
-                            </h4>
-                            {isCreatorAdmin && (
-                              <div className="text-[10px] font-mono text-[var(--color-astral)]/85 mt-0.5 break-all select-all">
-                                ID: {ach.id}
-                              </div>
+          <div className="border-y border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+          {/* Thành tựu */}
+          <section>
+            {disclosureHeader(
+              strings.t('Thành tựu', 'Achievements'),
+              `${unlockedAchievements.length}/${allAchievements.length}`,
+              isAchievementsOpen,
+              () => setIsAchievementsOpen((v) => !v)
+            )}
+            {isAchievementsOpen &&
+              (unlockedAchievements.length > 0 ? (
+                <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-3">
+                  {unlockedAchievements.map((ach) => {
+                    const isCurrent = currentAchievementTitle === ach.title;
+                    const achFrame = ach.frameUrl ? getFrameUrl(ach.frameUrl).trim() : '';
+                    return (
+                      <div key={ach.id} className="px-3 py-3 flex items-start gap-3">
+                        <BadgeThumb src={achFrame} active={isCurrent} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-reading font-semibold text-sm text-[var(--color-ink)]">{ach.title}</span>
+                            {ach.badgeLabel && (
+                              <span className="text-[10px] text-[var(--color-ink-muted)]">{ach.badgeLabel}</span>
                             )}
-                            <p className="text-xs text-[var(--color-ink-secondary)] mt-1.5 font-reading leading-relaxed">
-                              {ach.description}
-                            </p>
                           </div>
+                          <p className="text-xs text-[var(--color-ink-secondary)] font-reading mt-0.5 leading-relaxed">
+                            {ach.description}
+                          </p>
+                          {isCreatorAdmin && (
+                            <div className="text-[10px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{ach.id}</div>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[var(--color-ink-muted)] italic font-reading pt-2">
-                    {strings.t(
-                      'Chưa có thành tựu nào được thu thập.',
-                      'No achievements collected yet.'
-                    )}
-                  </p>
-                )}
-              </div>
-            )}
-          </CodexFrame>
-
-          {/* Danh Mục 2: Khung Đại Diện Đã Sưu Tầm (Thu Phóng & Độc lập với Thành Tựu) */}
-          <CodexFrame className="bg-[var(--color-paper-raised)] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setIsFramesOpen((prev) => !prev)}
-              className="w-full p-5 sm:p-6 flex items-center justify-between gap-3 text-left hover:bg-[var(--color-hover-bg)] transition-colors cursor-pointer select-none"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--color-astral)] font-semibold min-w-0">
-                <Frame className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
-                <span>
-                  {strings.t('Khung Avatar Đã Sưu Tầm', 'Collected Avatar Frames')}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[var(--color-paper-sunken)] text-[var(--color-ink-secondary)] border border-[var(--color-border)]">
-                  {unlockedFrames.length} / {allCollectibleFrames.length}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[11px] font-mono text-[var(--color-ink-muted)] hidden sm:inline">
-                  {isFramesOpen
-                    ? strings.t('Thu gọn', 'Collapse')
-                    : strings.t('Mở rộng', 'Expand')}
-                </span>
-                <div
-                  className={`p-1.5 rounded-lg bg-[var(--color-paper-sunken)] border border-[var(--color-border)]/60 text-[var(--color-ink-muted)] transition-transform duration-200 ${
-                    isFramesOpen ? 'rotate-180 text-[var(--color-astral)]' : ''
-                  }`}
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-              </div>
-            </button>
-
-            {isFramesOpen && (
-              <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 space-y-3.5 border-t border-[var(--color-border)]/60">
-                {hasActiveFrame && (
-                  <div className="flex items-center justify-start pt-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFrameLoadError(false);
-                        updateProfile({ avatarFrame: 'none' });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-mono text-rose-600 dark:text-rose-400 font-semibold cursor-pointer transition-colors"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>{strings.t('Tháo khung hiện tại', 'Unequip current frame')}</span>
-                    </button>
-                  </div>
-                )}
-
-                {unlockedFrames.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                    {unlockedFrames.map((frameAch) => {
-                      const isFrameEquipped =
-                        hasActiveFrame &&
-                        (rawFrameSrc === frameAch.frameUrl ||
-                          matchedFrameAchievement?.id === frameAch.id);
-
-                      const previewSrc = frameAch.frameUrl ? getFrameUrl(frameAch.frameUrl).trim() : '';
-
-                      return (
-                        <div
-                          key={`frame_${frameAch.id}`}
-                          className={`p-4 rounded-xl border bg-[var(--color-paper)] transition-all flex flex-col gap-3 overflow-hidden ${
-                            isFrameEquipped
-                              ? 'border-rose-500/40 shadow-xs'
-                              : 'border-[var(--color-border)] shadow-2xs'
+                        <button
+                          type="button"
+                          disabled={isCurrent}
+                          onClick={() =>
+                            updateProfile({
+                              achievementTitle: ach.title,
+                              ...(digitalIdentity?.avatarFrame === undefined && rawFrameSrc ? { avatarFrame: rawFrameSrc } : {}),
+                            })
+                          }
+                          className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors ${
+                            isCurrent
+                              ? 'text-emerald-600 dark:text-emerald-400 cursor-default'
+                              : 'text-[var(--color-astral)] hover:bg-[var(--color-hover-tint)] cursor-pointer'
                           }`}
                         >
-                          {/* Top Row: Badge & Action Button */}
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-semibold whitespace-nowrap">
-                              {frameAch.badgeLabel || strings.t('Khung', 'Frame')}
-                            </span>
+                          {isCurrent ? strings.t('Đang gắn', 'Equipped') : strings.t('Gắn', 'Equip')}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="border-t border-[var(--color-border)] py-4 text-center text-xs text-[var(--color-ink-muted)]">
+                  {strings.t('Chưa có thành tựu.', 'No achievements yet.')}
+                </div>
+              ))}
+          </section>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFrameLoadError(false);
-                                if (isFrameEquipped) {
-                                  updateProfile({ avatarFrame: 'none' });
-                                } else {
-                                  updateProfile({
-                                    avatarFrame: frameAch.frameUrl || frameAch.id,
-                                  });
-                                }
-                              }}
-                              className={`text-[10px] font-mono px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                                isFrameEquipped
-                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/30 hover:bg-rose-500/10 hover:text-rose-600 hover:border-rose-500/30'
-                                  : 'bg-[var(--color-astral)]/10 hover:bg-[var(--color-astral)]/20 text-[var(--color-astral)] font-semibold'
-                              }`}
-                            >
-                              {isFrameEquipped
-                                ? strings.t('Đang dùng · Tháo', 'Active · Unequip')
-                                : strings.t('Dùng khung', 'Equip Frame')}
-                            </button>
-                          </div>
-
-                          {/* Body Row: Frame Thumbnail Preview + Full Title & Description */}
-                          <div className="flex items-start gap-3.5 min-w-0">
-                            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
-                              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-transparent flex items-center justify-center text-[var(--color-ink-muted)]/60">
-                                <UserCheck className="w-4 h-4" />
-                              </div>
-                              {previewSrc ? (
-                                <img
-                                  src={previewSrc}
-                                  alt={frameAch.title}
-                                  className="absolute inset-0 w-full h-full object-contain p-0.5 pointer-events-none select-none"
-                                />
-                              ) : null}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <h4 className="text-sm font-bold text-[var(--color-ink)] font-reading leading-snug break-words">
-                                {frameAch.title}
-                              </h4>
-                              {isCreatorAdmin && (
-                                <div className="text-[10px] font-mono text-[var(--color-astral)]/85 mt-0.5 break-all select-all">
-                                  ID: {frameAch.id}
-                                </div>
-                              )}
-                              <p className="text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed mt-1">
-                                {frameAch.description}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[var(--color-ink-muted)] italic font-reading pt-1">
-                    {strings.t(
-                      'Bạn chưa sưu tầm được khung đại diện nào. Mở khóa các thành tựu đặc biệt hoặc xác thực tệp .lgv để nhận khung avatar.',
-                      'No avatar frames collected yet. Unlock special achievements or verify a .lgv file to receive avatar frames.'
-                    )}
-                  </p>
-                )}
-              </div>
+          {/* Khung avatar */}
+          <section>
+            {disclosureHeader(
+              strings.t('Khung avatar', 'Avatar frames'),
+              `${unlockedFrames.length}/${allCollectibleFrames.length}`,
+              isFramesOpen,
+              () => setIsFramesOpen((v) => !v)
             )}
-          </CodexFrame>
+            {isFramesOpen &&
+              (unlockedFrames.length > 0 ? (
+                <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-3">
+                  {unlockedFrames.map((frameAch) => {
+                    const isFrameEquipped =
+                      hasActiveFrame && (rawFrameSrc === frameAch.frameUrl || matchedFrameAchievement?.id === frameAch.id);
+                    const previewSrc = frameAch.frameUrl ? getFrameUrl(frameAch.frameUrl).trim() : '';
+                    return (
+                      <div key={`frame_${frameAch.id}`} className="px-3 py-3 flex items-center gap-3">
+                        <BadgeThumb src={previewSrc} active={isFrameEquipped} />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-reading font-semibold text-sm text-[var(--color-ink)]">{frameAch.title}</div>
+                          <p className="text-xs text-[var(--color-ink-secondary)] font-reading mt-0.5 leading-relaxed line-clamp-2">
+                            {frameAch.description}
+                          </p>
+                          {isCreatorAdmin && (
+                            <div className="text-[10px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{frameAch.id}</div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFrameLoadError(false);
+                            updateProfile({ avatarFrame: isFrameEquipped ? 'none' : frameAch.frameUrl || frameAch.id });
+                          }}
+                          className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                            isFrameEquipped
+                              ? 'text-emerald-600 dark:text-emerald-400 hover:text-rose-500'
+                              : 'text-[var(--color-astral)] hover:bg-[var(--color-hover-tint)]'
+                          }`}
+                        >
+                          {isFrameEquipped ? strings.t('Đang dùng', 'In use') : strings.t('Dùng', 'Use')}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="border-t border-[var(--color-border)] py-4 text-center text-xs text-[var(--color-ink-muted)]">
+                  {strings.t('Chưa có khung nào.', 'No frames yet.')}
+                </div>
+              ))}
+          </section>
+          </div>
 
-          {/* Code Redemption Section */}
-          <CodexFrame className="p-6 bg-[var(--color-paper-raised)] space-y-4">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-[var(--color-astral)] font-semibold">
-              <Gift className="w-4 h-4 text-[var(--color-astral)]" />
-              <span>{strings.t('Đổi Mã', 'Redeem Code')}</span>
-            </div>
-
-            <form onSubmit={handleRedeem} className="space-y-3 max-w-md">
+          {/* Đổi mã */}
+          <section>
+            <SectionLabel>{strings.t('Đổi mã', 'Redeem code')}</SectionLabel>
+            <form onSubmit={handleRedeem} className="flex items-center gap-2">
               <input
                 type="text"
                 value={redeemInput}
                 onChange={(e) => setRedeemInput(e.target.value.toUpperCase())}
-                placeholder="MÃ-ẤN-KÝ-..."
-                className="w-full px-3.5 py-2 text-xs uppercase font-mono tracking-wider rounded-lg bg-[var(--color-paper-sunken)] border border-[var(--color-border)] focus:outline-none focus:border-[var(--color-hover-border)] text-[var(--color-ink)]"
+                placeholder="MÃ-ẤN-KÝ-…"
+                className={`${textInput} uppercase font-mono tracking-wider`}
               />
-
-              {redeemError && (
-                <div className="text-xs text-rose-500 flex items-center gap-1.5 font-reading">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  <span>{redeemError}</span>
-                </div>
-              )}
-              {redeemSuccess && (
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-reading">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{redeemSuccess}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="w-full py-2 px-4 rounded-lg bg-[var(--color-ink)] text-[var(--color-paper)] text-xs font-medium hover:opacity-90 transition-opacity shadow-xs"
-              >
-                Xác Nhận Đổi Mã
+              <button type="submit" className={primaryBtn} disabled={!redeemInput.trim()}>
+                {strings.t('Đổi', 'Redeem')}
               </button>
             </form>
-          </CodexFrame>
-
-          <AstralDivider compact />
-
-          {/* Bottom Actions: Xác Thực Ký Danh & Giải trừ danh tính */}
-          <div className="pt-1 pb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('home', 'identity/recognition')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--color-paper-raised)] border border-[var(--color-border)] hover:border-[var(--color-hover-border)] hover:bg-[var(--color-hover-bg)] text-xs font-semibold text-[var(--color-ink)] shadow-xs transition-all cursor-pointer"
-            >
-              <Key className="w-4 h-4 text-[var(--color-astral)]" />
-              <span>{strings.t('Xác Thực Ký Danh', 'Verify Signatory Identity')}</span>
-            </button>
-
-            {showConfirmClear ? (
-              <div className="flex items-center gap-2 p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
-                <span className="text-xs text-rose-600 dark:text-rose-400 font-semibold px-1">
-                  {strings.t('Xác nhận giải trừ danh tính trên máy này?', 'Confirm clear identity on this device?')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearIdentity();
-                    setShowConfirmClear(false);
-                  }}
-                  className="px-3 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition-colors shadow-xs"
-                >
-                  {strings.t('Đồng ý', 'Confirm')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmClear(false)}
-                  className="px-2.5 py-1 rounded border border-[var(--color-border)] text-xs text-[var(--color-ink-muted)] hover:bg-[var(--color-paper-sunken)] cursor-pointer"
-                >
-                  {strings.t('Hủy', 'Cancel')}
-                </button>
+            {redeemError && (
+              <div className="mt-2 text-xs text-rose-500 flex items-center gap-1.5 font-reading">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{redeemError}</span>
               </div>
-            ) : (
+            )}
+            {redeemSuccess && (
+              <div className="mt-2 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-reading">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{redeemSuccess}</span>
+              </div>
+            )}
+          </section>
+
+          {/* Khác */}
+          <section>
+            <ListFrame>
+              <button
+                type="button"
+                onClick={() => navigate('home', 'identity/recognition')}
+                className={`${rowBase} ${rowHover} w-full text-left`}
+              >
+                <Key className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
+                <span className="flex-1 text-sm font-reading text-[var(--color-ink)]">
+                  {strings.t('Xác thực ký danh', 'Verify identity')}
+                </span>
+                <ChevronRight className="w-4 h-4 text-[var(--color-ink-muted)]" />
+              </button>
               <button
                 type="button"
                 onClick={() => setShowConfirmClear(true)}
-                className="px-3.5 py-2 rounded-lg border border-[var(--color-border)] hover:border-rose-500/40 text-xs text-[var(--color-ink-muted)] hover:text-rose-600 transition-colors flex items-center gap-2 cursor-pointer bg-[var(--color-paper-raised)]"
-                title={strings.t('Giải trừ định danh trên thiết bị này', 'Clear identity on this device')}
+                className={`${rowBase} ${rowHover} w-full text-left group`}
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>{strings.t('Giải trừ danh tính', 'Clear Identity')}</span>
+                <LogOut className="w-4 h-4 text-[var(--color-ink-muted)] group-hover:text-rose-500 shrink-0" />
+                <span className="flex-1 text-sm font-reading text-[var(--color-ink-secondary)] group-hover:text-rose-500">
+                  {strings.t('Giải trừ danh tính', 'Clear identity')}
+                </span>
               </button>
-            )}
-          </div>
+            </ListFrame>
+          </section>
+
+          {showConfirmClear && (
+            <ConfirmDialog
+              title={strings.t('Giải trừ danh tính trên máy này?', 'Clear identity on this device?')}
+              confirmLabel={strings.t('Giải trừ', 'Clear')}
+              cancelLabel={strings.t('Huỷ', 'Cancel')}
+              onCancel={() => setShowConfirmClear(false)}
+              onConfirm={() => {
+                clearIdentity();
+                setShowConfirmClear(false);
+              }}
+            />
+          )}
         </div>
       )}
     </div>

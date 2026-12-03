@@ -196,7 +196,7 @@ export const RecordsIndexView: React.FC = () => {
       {/* Search Bar - Sized consistently with Bookshelf search bar */}
       <div
         onClick={() => navigate('home', 'search')}
-        className="flex items-center pl-3.5 pr-4 py-2 text-xs rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] cursor-pointer transition-all shadow-2xs mb-6"
+        className="flex items-center pl-3.5 pr-4 py-2 text-xs rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] cursor-pointer transition-all shadow-2xs mb-6"
       >
         <Search className="w-4 h-4 text-[var(--color-ink-muted)] mr-2.5 shrink-0" />
         <span className="text-xs text-[var(--color-ink-muted)]">
@@ -214,7 +214,7 @@ export const RecordsIndexView: React.FC = () => {
                 anchor: latestProgress.lastSectionId,
               })
             }
-            className="group relative flex items-center justify-between p-4 rounded-xl grimoire-double-frame bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-sm"
+            className="group relative flex items-center justify-between p-4 rounded-xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-sm"
           >
             <GrimoireCornerFiligree position="tl" />
             <GrimoireCornerFiligree position="tr" />
@@ -313,7 +313,7 @@ export const RecordsIndexView: React.FC = () => {
           return (
             <div
               key={cat.id}
-              className="rounded-2xl grimoire-double-frame bg-[var(--color-paper-raised)] overflow-hidden transition-all"
+              className="rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] overflow-hidden transition-all"
             >
               {/* Category Dropdown Header */}
               <button

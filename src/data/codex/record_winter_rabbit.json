@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Beast, Unaligned",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -18,18 +18,36 @@
         {
           "kind": "image",
           "text": "Winter Rabbit",
-          "url": "winter_rabbit"
+          "url": "https://etarbox.onrender.com/static/1h-rabit.png"
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "7 (-2)",
-            "DEX": "10 (+0)\t",
-            "CON": "9 (-1)",
-            "INT": "15 (+2)",
-            "WIS": "18 (+4)",
-            "CHA": "13 (+1)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "7 (-2)"
+            },
+            {
+              "label": "DEX",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "CON",
+              "value": "9 (-1)"
+            },
+            {
+              "label": "INT",
+              "value": "15 (+2)"
+            },
+            {
+              "label": "WIS",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "CHA",
+              "value": "13 (+1)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

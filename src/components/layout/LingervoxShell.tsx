@@ -10,13 +10,13 @@ import {
   BookMarked,
   Search,
   Settings,
-  Orbit,
   Moon,
   Sun,
   PanelLeftClose,
   PanelLeftOpen,
   MoreVertical,
 } from 'lucide-react';
+import { FourPointStarIcon } from '../common/FourPointStarIcon';
 
 interface LingervoxShellProps {
   children: React.ReactNode;
@@ -243,7 +243,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
         className={
           isReaderMode
             ? 'hidden'
-            : `hidden md:flex fixed top-0 bottom-0 left-0 z-40 overflow-y-auto overflow-x-hidden bg-[var(--color-paper)]/95 backdrop-blur-md border-r border-[var(--color-border)] flex-col justify-between select-none ${
+            : `hidden md:flex fixed top-0 bottom-0 left-0 z-40 overflow-y-auto overflow-x-hidden bg-[var(--color-paper-raised)]/60 backdrop-blur-md border-r border-[var(--color-border)] flex-col justify-between select-none ${
                 isBookFlipEnabled ? 'transition-all duration-300' : ''
               } ${
                 isBookFlipEnabled && sidebarFlipMode === 'expand'
@@ -253,8 +253,8 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                     : ''
               } ${
                 isSidebarCollapsed
-                  ? 'w-16 px-2.5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] items-center'
-                  : 'w-max min-w-[15rem] px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]'
+                  ? 'w-16 px-2.5 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] items-center'
+                  : 'w-max min-w-[15rem] px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]'
               }`
         }
       >
@@ -312,7 +312,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                 isSidebarCollapsed ? 'justify-center w-10 h-10 p-0' : 'gap-3 px-3.5 py-2.5 w-full'
               } rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                 currentTab === 'home' && !route.subpage
-                  ? 'grimoire-toggle-active'
+                  ? 'grimoire-toggle-active nav-borderless'
                   : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
               }`}
             >
@@ -327,7 +327,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                 isSidebarCollapsed ? 'justify-center w-10 h-10 p-0' : 'gap-3 px-3.5 py-2.5 w-full'
               } rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                 currentTab === 'records'
-                  ? 'grimoire-toggle-active'
+                  ? 'grimoire-toggle-active nav-borderless'
                   : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
               }`}
             >
@@ -342,7 +342,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                 isSidebarCollapsed ? 'justify-center w-10 h-10 p-0' : 'gap-3 px-3.5 py-2.5 w-full'
               } rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                 currentTab === 'scripts'
-                  ? 'grimoire-toggle-active'
+                  ? 'grimoire-toggle-active nav-borderless'
                   : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
               }`}
             >
@@ -357,7 +357,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                 isSidebarCollapsed ? 'justify-center w-10 h-10 p-0' : 'gap-3 px-3.5 py-2.5 w-full'
               } rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                 currentTab === 'bookshelf'
-                  ? 'grimoire-toggle-active'
+                  ? 'grimoire-toggle-active nav-borderless'
                   : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
               }`}
             >
@@ -396,13 +396,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
             }`}
             title={strings.t('Định danh tác giả', 'Author Identity')}
           >
-            {identity.creatorCredential ? (
-              <Orbit className="w-4 h-4 text-amber-500 shrink-0" />
-            ) : identity.digitalIdentity ? (
-              <Orbit className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
-            ) : (
-              <Orbit className="w-4 h-4 shrink-0" />
-            )}
+            <FourPointStarIcon className="w-4 h-4 shrink-0" />
             {!isSidebarCollapsed && (
               <span className="truncate">
                 {identity.digitalIdentity?.bearer
@@ -427,7 +421,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               title="Chuyển chế độ sáng / tối"
             >
               {settings.appearance === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4 h-4" />
               ) : (
                 <Moon className="w-4 h-4" />
               )}
@@ -475,7 +469,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
         className={
           isReaderMode
             ? 'hidden'
-            : 'md:hidden fixed top-0 left-0 right-0 z-50 bg-[var(--color-paper)]/95 backdrop-blur-md border-b border-[var(--color-border)] px-4 py-2.5 transition-colors'
+            : 'md:hidden fixed top-0 left-0 right-0 z-50 bg-[var(--color-paper-raised)]/60 backdrop-blur-md border-b border-[var(--color-border)] px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top,0px))] transition-colors'
         }
       >
         <div className="flex items-center justify-between">
@@ -530,13 +524,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                       : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
-                  {identity.creatorCredential ? (
-                    <Orbit className="w-5 h-5 text-amber-500 shrink-0" />
-                  ) : identity.digitalIdentity ? (
-                    <Orbit className="w-5 h-5 text-[var(--color-astral)] shrink-0" />
-                  ) : (
-                    <Orbit className="w-5 h-5 shrink-0" />
-                  )}
+                  <FourPointStarIcon className="w-5 h-5 shrink-0" />
                 </button>
                 <button
                   type="button"
@@ -577,7 +565,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`fixed right-3 top-14 z-[9995] w-64 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-raised)]/98 backdrop-blur-md shadow-2xl p-3 flex flex-col gap-1.5 origin-top-right ${
+              className={`fixed right-3 top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-[9995] w-64 max-h-[calc(100dvh-4.5rem-env(safe-area-inset-top,0px))] overflow-y-auto overflow-x-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-raised)]/98 backdrop-blur-md shadow-2xl p-3 flex flex-col gap-1.5 origin-top-right ${
                 isMobileMenuClosing
                   ? 'animate-menu-dropdown-close'
                   : 'animate-menu-dropdown-open'
@@ -591,7 +579,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     currentTab === 'home' && !route.subpage
-                      ? 'grimoire-toggle-active'
+                      ? 'grimoire-toggle-active nav-borderless'
                       : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
@@ -606,7 +594,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     currentTab === 'records'
-                      ? 'grimoire-toggle-active'
+                      ? 'grimoire-toggle-active nav-borderless'
                       : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
@@ -621,7 +609,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     currentTab === 'scripts'
-                      ? 'grimoire-toggle-active'
+                      ? 'grimoire-toggle-active nav-borderless'
                       : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
@@ -636,7 +624,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
                     currentTab === 'bookshelf'
-                      ? 'grimoire-toggle-active'
+                      ? 'grimoire-toggle-active nav-borderless'
                       : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
@@ -670,13 +658,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                       : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
-                  {identity.creatorCredential ? (
-                    <Orbit className="w-4 h-4 text-amber-500 shrink-0" />
-                  ) : identity.digitalIdentity ? (
-                    <Orbit className="w-4 h-4 text-[var(--color-astral)] shrink-0" />
-                  ) : (
-                    <Orbit className="w-4 h-4 shrink-0" />
-                  )}
+                  <FourPointStarIcon className="w-4 h-4 shrink-0" />
                   <span className="truncate">
                     {identity.digitalIdentity?.bearer
                       ? identity.digitalIdentity.bearer === 'Bearer' && strings.isVietnamese
@@ -693,7 +675,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)] transition-all cursor-pointer"
                 >
                   {settings.appearance === 'dark' ? (
-                    <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+                    <Sun className="w-4 h-4 shrink-0" />
                   ) : (
                     <Moon className="w-4 h-4 shrink-0" />
                   )}
@@ -724,7 +706,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
       {!isReaderMode && isBottomBarMode && (
         <nav
           aria-label={strings.t('Điều hướng dưới đáy màn hình', 'Bottom navigation')}
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-paper)]/95 backdrop-blur-md border-t border-[var(--color-border)] px-2 py-1.5 transition-colors shadow-lg"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-paper-raised)]/60 backdrop-blur-md border-t border-[var(--color-border)] px-2 py-1.5 transition-colors shadow-lg"
           style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
         >
           <div className="flex items-center justify-around max-w-lg mx-auto">
@@ -792,7 +774,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
         className={`flex-1 min-w-0 z-20 relative ${
           isReaderMode
             ? 'p-0 w-full min-h-screen'
-            : `pt-14 md:pt-0 ${isBottomBarMode ? 'pb-24 md:pb-10' : 'pb-10'} ${
+            : `pt-[calc(3.5rem+env(safe-area-inset-top,0px))] md:pt-0 ${isBottomBarMode ? 'pb-24 md:pb-10' : 'pb-10'} ${
                 isPageFlipping || isOpeningReveal ? 'book-page-container' : ''
               }`
         }`}

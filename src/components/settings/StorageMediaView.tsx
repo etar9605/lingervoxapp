@@ -1,13 +1,8 @@
 import React, { useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
-import { CodexFrame } from '../layout/CodexFrame';
-import {
-  ArrowLeft,
-  Cpu,
-  UserCheck,
-  Database,
-  CheckCircle2,
-} from 'lucide-react';
+import { AstralDivider } from '../layout/AstralDivider';
+import { InfoRow } from '../common/PageKit';
+import { ArrowLeft } from 'lucide-react';
 import { STORAGE_KEYS } from '../../services/storage';
 import { CODEX_RECORDS } from '../../data/codex';
 import { FRAME_BASE64_MAP, STATIC_ASSET_TOTAL_BYTES } from '../../data/frames';
@@ -55,37 +50,37 @@ export const StorageMediaView: React.FC = () => {
     const userKeyMap: { key: string; labelVi: string; labelEn: string }[] = [
       {
         key: STORAGE_KEYS.SCRIPTS_DRAFT,
-        labelVi: 'Bản thảo đang viết (Draft)',
+        labelVi: 'Bản thảo đang viết',
         labelEn: 'Active Script Draft',
       },
       {
         key: STORAGE_KEYS.SCRIPTS_VERSIONS,
-        labelVi: 'Lịch sử phiên bản Bản thảo',
+        labelVi: 'Lịch sử bản thảo',
         labelEn: 'Script Version History',
       },
       {
         key: STORAGE_KEYS.LIVES_COLLECTION,
-        labelVi: 'Hồ sơ Nhân vật (Sinh mệnh)',
+        labelVi: 'Nhân vật',
         labelEn: 'Lives Collection',
       },
       {
         key: STORAGE_KEYS.BOOKSHELF_STATE,
-        labelVi: 'Tủ sách, Bộ sưu tập & Dấu trang',
+        labelVi: 'Tàng thư & dấu trang',
         labelEn: 'Bookshelf & Bookmarks',
       },
       {
         key: STORAGE_KEYS.RECORDS_RUNTIME,
-        labelVi: 'Tiến độ đọc & Khám phá Điển tịch',
+        labelVi: 'Tiến độ đọc',
         labelEn: 'Reading Progress & Discovery',
       },
       {
         key: STORAGE_KEYS.IDENTITY_STATE,
-        labelVi: 'Danh tính Ký giả & Thành tựu',
+        labelVi: 'Danh tính & thành tựu',
         labelEn: 'Bearer Identity & Achievements',
       },
       {
         key: STORAGE_KEYS.RECOVERY_SNAPSHOT,
-        labelVi: 'Bản chụp khôi phục dự phòng',
+        labelVi: 'Điểm hoàn tác',
         labelEn: 'Recovery Snapshot',
       },
     ];
@@ -141,207 +136,101 @@ export const StorageMediaView: React.FC = () => {
     };
   }, []);
 
+  const sectionLabel =
+    'text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold mb-3';
+
+  const rows: { key: string; label: string; bytes: number; tone: 'app' | 'user' }[] = [
+    {
+      key: 'bundle',
+      label: strings.t('Điển tịch & hình ảnh', 'Codex & images'),
+      bytes: stats.codexBundledBytes + stats.assetsBundledBytes,
+      tone: 'app',
+    },
+    {
+      key: 'system',
+      label: strings.t('Cài đặt & cập nhật thế giới', 'Settings & world updates'),
+      bytes: stats.appLocalStorageBytes,
+      tone: 'app',
+    },
+    ...stats.userBreakdown.map((item) => ({
+      key: item.key,
+      label: strings.t(item.labelVi, item.labelEn),
+      bytes: item.bytes,
+      tone: 'user' as const,
+    })),
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in space-y-6">
-      {/* Back button */}
+    <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in">
       <button
         onClick={goBack}
         className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>{strings.t('Quay lại Cài đặt', 'Back to Settings')}</span>
+        <span>{strings.t('Cài đặt', 'Settings')}</span>
       </button>
+      <h1 className="mt-4 text-2xl sm:text-3xl font-reading font-semibold text-[var(--color-ink)]">
+        {strings.t('Bộ Nhớ', 'Storage')}
+      </h1>
+      <AstralDivider verticalPadding="pt-2" />
 
-      {/* 3 Main Storage Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Card 1: App Size on Device */}
-        <CodexFrame className="p-5 bg-[var(--color-paper-raised)] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase text-[var(--color-ink-secondary)] font-semibold">
-              {strings.t('Dung lượng App trên máy', 'App Size on Device')}
-            </span>
-            <div className="p-1.5 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
-              <Cpu className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-mono font-bold text-[var(--color-ink)]">
-            {formatStorageSize(stats.appTotalBytes)}
-          </div>
-          <p className="text-[11px] text-[var(--color-ink-muted)] font-reading leading-relaxed">
-            {strings.t(
-              'Bao gồm Điển tịch gốc, tài nguyên hệ thống và bản cập nhật thế giới.',
-              'Includes core Codex records, system assets, and world updates.'
-            )}
-          </p>
-        </CodexFrame>
-
-        {/* Card 2: User Data Usage */}
-        <CodexFrame className="p-5 bg-[var(--color-paper-raised)] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase text-[var(--color-ink-secondary)] font-semibold">
-              {strings.t('Dữ liệu người dùng', 'User Data Usage')}
-            </span>
-            <div className="p-1.5 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
-              <UserCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-mono font-bold text-[var(--color-ink)]">
-            {formatStorageSize(stats.userBytes)}
-          </div>
-          <p className="text-[11px] text-[var(--color-ink-muted)] font-reading leading-relaxed">
-            {strings.t(
-              'Bản thảo, nhân vật Sinh mệnh, Tủ sách, dấu trang và hồ sơ Ký giả.',
-              'Scripts, Lives profiles, Bookshelf, bookmarks, and Bearer profile.'
-            )}
-          </p>
-        </CodexFrame>
-
-        {/* Card 3: Remaining Capacity */}
-        <CodexFrame className="p-5 bg-[var(--color-paper-raised)] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase text-[var(--color-ink-secondary)] font-semibold">
-              {strings.t('Dung lượng còn lại', 'Remaining Capacity')}
-            </span>
-            <div className="p-1.5 rounded-lg bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl font-mono font-bold text-[var(--color-ink)]">
-            {formatStorageSize(stats.remainingBytes)}
-          </div>
-          <p className="text-[11px] text-[var(--color-ink-muted)] font-reading leading-relaxed">
-            {strings.t(
-              'Không gian bộ nhớ cục bộ khả dụng để lưu thêm dữ liệu mới.',
-              'Available local storage capacity for new personal data.'
-            )}
-          </p>
-        </CodexFrame>
-      </div>
-
-      {/* Visual Progress Bar & Summary */}
-      <CodexFrame className="p-6 bg-[var(--color-paper-raised)] space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase text-[var(--color-ink-secondary)] font-semibold">
-            <Database className="w-4 h-4 text-[var(--color-astral)]" />
-            <span>
-              {strings.t('Phân Bổ Bộ Nhớ Cục Bộ', 'Local Storage Allocation')}
-            </span>
-          </div>
-          <span className="text-xs font-mono text-[var(--color-ink-muted)]">
-            {strings.t('Đã dùng', 'Used')}{' '}
-            <strong className="text-[var(--color-ink)]">
+      {/* Tổng quan */}
+      <section className="mt-8">
+        <div className={sectionLabel}>{strings.t('Tổng quan', 'Overview')}</div>
+        <div className="border-y border-[var(--color-border)] py-4 space-y-4">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap">
+            <div className="font-mono text-2xl font-bold text-[var(--color-ink)]">
               {formatStorageSize(stats.totalUsedBytes)}
-            </strong>{' '}
-            / {formatStorageSize(TOTAL_LOCAL_CAPACITY_BYTES)}
-          </span>
-        </div>
-
-        {/* Stacked Bar */}
-        <div className="w-full bg-[var(--color-paper-sunken)] h-3 rounded-full overflow-hidden flex border border-[var(--color-border)]">
-          <div
-            style={{ width: `${stats.appPercent}%` }}
-            className="bg-[var(--color-astral)] h-full transition-all duration-500"
-            title={`${strings.t('Dung lượng App trên máy', 'App on device')}: ${formatStorageSize(stats.appTotalBytes)}`}
-          />
-          <div
-            style={{ width: `${stats.userPercent}%` }}
-            className="bg-[var(--color-star)] h-full transition-all duration-500"
-            title={`${strings.t('Dữ liệu người dùng', 'User data')}: ${formatStorageSize(stats.userBytes)}`}
-          />
-        </div>
-
-        {/* Legend */}
-        <div className="flex items-center gap-6 flex-wrap text-xs font-reading">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-astral)] inline-block" />
-            <span className="text-[var(--color-ink-secondary)]">
-              {strings.t('Ứng dụng trên máy:', 'App on device:')}{' '}
-              <strong className="font-mono text-[var(--color-ink)]">
-                {formatStorageSize(stats.appTotalBytes)}
-              </strong>
-            </span>
+              <span className="text-xs font-normal text-[var(--color-ink-muted)]">
+                {' '}/ {formatStorageSize(TOTAL_LOCAL_CAPACITY_BYTES)}
+              </span>
+            </div>
+            <div className="text-xs text-[var(--color-ink-secondary)]">
+              {strings.t('Còn trống', 'Free')}{' '}
+              <span className="font-mono text-[var(--color-ink)]">{formatStorageSize(stats.remainingBytes)}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-star)] inline-block" />
-            <span className="text-[var(--color-ink-secondary)]">
-              {strings.t('Dữ liệu người dùng:', 'User data:')}{' '}
-              <strong className="font-mono text-[var(--color-ink)]">
-                {formatStorageSize(stats.userBytes)}
-              </strong>
-            </span>
+
+          <div className="w-full bg-[var(--color-paper-sunken)] h-2.5 rounded-full overflow-hidden flex border border-[var(--color-border)]">
+            <div style={{ width: `${stats.appPercent}%` }} className="bg-[var(--color-astral)] h-full transition-all duration-500" />
+            <div style={{ width: `${stats.userPercent}%` }} className="bg-[var(--color-star)] h-full transition-all duration-500" />
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-paper-sunken)] border border-[var(--color-border)] inline-block" />
-            <span className="text-[var(--color-ink-secondary)]">
-              {strings.t('Còn trống:', 'Free:')}{' '}
-              <strong className="font-mono text-[var(--color-ink)]">
-                {formatStorageSize(stats.remainingBytes)}
-              </strong>
+
+          <div className="flex items-center gap-5 flex-wrap text-xs text-[var(--color-ink-secondary)]">
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-astral)]" />
+              {strings.t('Ứng dụng', 'App')}{' '}
+              <span className="font-mono text-[var(--color-ink)]">{formatStorageSize(stats.appTotalBytes)}</span>
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-star)]" />
+              {strings.t('Của bạn', 'Yours')}{' '}
+              <span className="font-mono text-[var(--color-ink)]">{formatStorageSize(stats.userBytes)}</span>
             </span>
           </div>
         </div>
-      </CodexFrame>
+      </section>
 
-      {/* Detailed Breakdown */}
-      <CodexFrame className="p-6 bg-[var(--color-paper-raised)] space-y-4">
-        <h3 className="text-xs font-mono uppercase text-[var(--color-ink-muted)] font-semibold">
-          {strings.t('Chi Tiết Dung Lượng Từng Mục', 'Detailed Storage Breakdown')}
-        </h3>
-
-        <div className="divide-y divide-[var(--color-border)] text-xs">
-          {/* System items */}
-          <div className="py-2.5 flex items-center justify-between gap-4">
-            <div>
-              <span className="font-semibold text-[var(--color-ink)] font-reading block">
-                {strings.t('Điển tịch & Tài nguyên hình ảnh của App', 'Bundled Codex & App Assets')}
-              </span>
-              <span className="text-[11px] text-[var(--color-ink-muted)] font-reading">
-                {strings.t(
-                  'Dữ liệu văn bản Điển tịch, khung viền và minh họa tích hợp sẵn trên máy',
-                  'Built-in Codex texts, frames, and illustrations stored on device'
-                )}
-              </span>
-            </div>
-            <span className="font-mono font-semibold text-[var(--color-astral)] shrink-0">
-              {formatStorageSize(stats.codexBundledBytes + stats.assetsBundledBytes)}
-            </span>
-          </div>
-
-          <div className="py-2.5 flex items-center justify-between gap-4">
-            <div>
-              <span className="font-semibold text-[var(--color-ink)] font-reading block">
-                {strings.t('Cấu hình hệ thống & Bản cập nhật thế giới', 'System Config & World Updates')}
-              </span>
-              <span className="text-[11px] text-[var(--color-ink-muted)] font-reading">
-                {strings.t(
-                  'Cài đặt giao diện và dữ liệu Điển tịch mở rộng lưu trong bộ nhớ cục bộ',
-                  'Appearance settings and expanded World Codex overlays in local storage'
-                )}
-              </span>
-            </div>
-            <span className="font-mono font-semibold text-[var(--color-astral)] shrink-0">
-              {formatStorageSize(stats.appLocalStorageBytes)}
-            </span>
-          </div>
-
-          {/* User items */}
-          {stats.userBreakdown.map((item) => (
-            <div key={item.key} className="py-2.5 flex items-center justify-between gap-4">
-              <div>
-                <span className="font-semibold text-[var(--color-ink)] font-reading block">
-                  {strings.t(item.labelVi, item.labelEn)}
-                </span>
-                <span className="text-[10px] font-mono text-[var(--color-ink-muted)]">
-                  {item.key}
-                </span>
-              </div>
-              <span className="font-mono font-semibold text-[var(--color-ink)] shrink-0">
-                {formatStorageSize(item.bytes)}
-              </span>
-            </div>
+      {/* Chi tiết */}
+      <section className="mt-8">
+        <div className={sectionLabel}>{strings.t('Chi tiết', 'Details')}</div>
+        <div className="space-y-2.5">
+          {rows.map((row) => (
+            <InfoRow
+              key={row.key}
+              dot={
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    row.tone === 'app' ? 'bg-[var(--color-astral)]' : 'bg-[var(--color-star)]'
+                  }`}
+                />
+              }
+              label={row.label}
+              value={<span className="font-mono font-normal text-[var(--color-ink-secondary)]">{formatStorageSize(row.bytes)}</span>}
+            />
           ))}
         </div>
-      </CodexFrame>
+      </section>
     </div>
   );
 };

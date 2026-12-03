@@ -44,6 +44,10 @@ export interface StringDictionary {
   officialRecords: string;
   yourLives: string;
   yourScripts: string;
+  recentLabel: string;
+  recentLife: string;
+  recentScript: string;
+  recentlyReadRecord: string;
   noSearchResult: (query: string) => string;
   noSuchName: string;
   readingAppearance: string;
@@ -154,10 +158,6 @@ export interface StringDictionary {
   lifeNoLongerExists: string;
   lifeStillHasRoomToGrow: string;
   noEventsYet: string;
-  returnLabel: string;
-  recentLife: string;
-  recentScript: string;
-  recentlyFromShelf: string;
   eventCount: (count: number) => string;
   writtenByBearer: string;
   yes: string;
@@ -339,6 +339,10 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     officialRecords: t('Điển tịch chính thức', 'Official Records'),
     yourLives: t('Nhân vật của bạn', 'Your Lives'),
     yourScripts: t('Bản thảo của bạn', 'Your Scripts'),
+    recentLabel: t('GẦN ĐÂY', 'RECENT'),
+    recentLife: t('Nhân vật gần đây', 'Recent Life'),
+    recentScript: t('Bản thảo gần đây', 'Recent Script'),
+    recentlyReadRecord: t('Vừa đọc', 'Recently read'),
     noSearchResult: (query: string) =>
       t(`Không tìm thấy kết quả cho “${query}”.`, `No results found for “${query}”.`),
     noSuchName: t(
@@ -624,8 +628,8 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     identitySection: t('DANH TÍNH', 'IDENTITY'),
     innerLifeSection: t('NỘI TÂM', 'INNER LIFE'),
     traitsSection: t('ĐẶC ĐIỂM', 'TRAITS'),
-    createVersion: t('Tạo phiên bản', 'Create version'),
-    versionCreated: t('Đã tạo phiên bản', 'Version created'),
+    createVersion: t('Ghi phiên bản hiện tại', 'Save current version'),
+    versionCreated: t('Đã ghi phiên bản hiện tại', 'Current version saved'),
     versionHistory: t('Lịch sử phiên bản', 'Version history'),
     clearVersionHistory: t('Xóa lịch sử chỉnh sửa', 'Clear edit history'),
     clearVersionHistoryQuestion: t('Xóa toàn bộ lịch sử chỉnh sửa?', 'Clear all edit history?'),
@@ -668,10 +672,6 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
       'This Life still has room to grow.'
     ),
     noEventsYet: t('Chưa có sự kiện nào.', 'No events yet.'),
-    returnLabel: t('TRỞ LẠI', 'RETURN'),
-    recentLife: t('Nhân vật gần đây', 'Recent Life'),
-    recentScript: t('Bản thảo gần đây', 'Recent Script'),
-    recentlyFromShelf: t('Vừa ghé lại từ Kệ sách', 'Recently revisited from Shelf'),
     eventCount: (count: number) =>
       t(`${count} sự kiện`, `${count} event${count === 1 ? '' : 's'}`),
     writtenByBearer: t('Được Ký giả chấp bút', 'Written by the Bearer'),

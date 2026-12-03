@@ -17,7 +17,9 @@ export interface AchievementUnlockCondition {
    * - redeem_code: Mã ấn cần nhập tại mục Đổi Mã (VD: "HUYET-NGUYET-2026")
    * - read_record: Mã recordId cần đọc (VD: "record_ayinviel" hoặc nhiều mã cách nhau dấu phẩy)
    * - read_count: Số lượng hồ sơ Điển tịch cần đọc (VD: "3")
-   * - collect_star_records: Số lượng vật phẩm/điển tịch chủ đề ngôi sao cần thu thập (VD: "10")
+   * - collect_star_records: Số điểm chủ đề Sao/Tinh tú mà MỘT OC (nhân vật Sinh Mệnh) cần liên kết (VD: "10").
+   *   Chủ đề chính = 1 điểm, chủ đề phụ = 0,5 điểm, theo nhãn `themes` trong điển tịch.
+   *   Có thể chỉ định chủ đề khác: "10:<themeId>" (mặc định "tinh-tu").
    * - create_life: Số lượng nhân vật Sinh Mệnh cần tạo (VD: "1")
    * - write_script: Số lượng liên kết Codex cần gắn trong Bản thảo (VD: "1")
    */
@@ -119,14 +121,14 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ke-det-anh-sao',
     title: 'Kẻ Dệt Ánh Sao',
-    description: 'Thu thập và lưu vào Tàng thư đủ 10 vật phẩm/điển tịch mang chủ đề những ngôi sao trên khắp Bản Thảo Du Ngữ.',
+    description: 'Dệt nên một nhân vật gắn bó sâu sắc với những vì tinh tú: một OC liên kết với ít nhất 10 điển tịch mang chủ đề sao, tinh tú trên khắp Bản Thảo Du Ngữ.',
     category: 'codex',
     badgeLabel: 'Tinh Tú',
     frameUrl: getFrameUrl('ke-det-anh-sao'),
     unlockCondition: {
       type: 'collect_star_records',
       value: '10',
-      hint: 'Lưu vào Tàng thư ít nhất 10 vật phẩm/điển tịch mang chủ đề những ngôi sao trên khắp Bản Thảo Du Ngữ.',
+      hint: 'Liên kết một nhân vật trong Sinh Mệnh với các điển tịch chủ đề sao, tinh tú (liên kết ở hồ sơ hoặc trong sự kiện). Điển tịch có sao là chủ đề chính tính 1 điểm, chủ đề phụ tính nửa điểm. Cần đủ 10 điểm trên cùng một nhân vật.',
     },
   },
 ];

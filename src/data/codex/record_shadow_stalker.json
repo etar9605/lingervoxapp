@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Moon Elf, Neutral",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -18,7 +18,7 @@
         {
           "kind": "image",
           "text": "Shadow Stalker",
-          "url": "shadow_stalker"
+          "url": "https://etarbox.onrender.com/static/31cfb3.png"
         }
       ]
     },
@@ -28,14 +28,32 @@
       "blocks": [
         {
           "kind": "stats",
-          "stats": {
-            "STR": "10 (+0)",
-            "DEX": "18 (+4)",
-            "CON": "17 (+3)",
-            "INT": "16 (+3)\t",
-            "WIS": "14 (+2)",
-            "CHA": "8 (–1)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "10 (+0)"
+            },
+            {
+              "label": "DEX",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "CON",
+              "value": "17 (+3)"
+            },
+            {
+              "label": "INT",
+              "value": "16 (+3)"
+            },
+            {
+              "label": "WIS",
+              "value": "14 (+2)"
+            },
+            {
+              "label": "CHA",
+              "value": "8 (–1)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

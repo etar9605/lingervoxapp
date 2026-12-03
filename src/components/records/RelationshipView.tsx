@@ -138,7 +138,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
             onClick={() => setGraphMode(true)}
             className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center space-x-1.5 cursor-pointer ${
               graphMode
-                ? 'bg-[var(--color-paper-raised)] text-[var(--color-ink)] shadow-xs'
+                ? 'bg-[var(--color-paper-card)] text-[var(--color-ink)] shadow-xs'
                 : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
             }`}
           >
@@ -150,7 +150,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
             onClick={() => setGraphMode(false)}
             className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center space-x-1.5 cursor-pointer ${
               !graphMode
-                ? 'bg-[var(--color-paper-raised)] text-[var(--color-ink)] shadow-xs'
+                ? 'bg-[var(--color-paper-card)] text-[var(--color-ink)] shadow-xs'
                 : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
             }`}
           >
@@ -161,7 +161,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
       </div>
 
       {positionedNodes.length === 0 ? (
-        <div className="p-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-center space-y-2">
+        <div className="p-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-card)] text-center space-y-2">
           <Network className="w-8 h-8 text-[var(--color-ink-muted)] mx-auto opacity-60" />
           <div className="font-reading text-base font-semibold text-[var(--color-ink)]">
             {strings.t(
@@ -173,7 +173,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
       ) : graphMode ? (
         <div className="space-y-4">
           {/* Interactive Constellation Canvas */}
-          <div className="relative w-full h-[480px] sm:h-[540px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] overflow-hidden flex items-center justify-center shadow-inner">
+          <div className="relative w-full h-[480px] sm:h-[540px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper-card)] overflow-hidden flex items-center justify-center shadow-inner">
             {/* Subtle orbital rings & lines */}
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
@@ -259,7 +259,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
               <div
                 key={`legend-${rel.targetId}-${idx}`}
                 onClick={() => handleTapCharacter(rel.targetId, rel.resolvedTitle)}
-                className="p-3.5 rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-astral)] bg-[var(--color-paper-raised)] transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                className="p-3.5 rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-astral)] bg-[var(--color-paper-card)] transition-all cursor-pointer flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
                   <span className="font-reading text-base font-bold text-[var(--color-astral)] group-hover:opacity-80 transition-opacity truncate">
@@ -279,7 +279,7 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
             <div
               key={`list-${rel.targetId}-${idx}`}
               onClick={() => handleTapCharacter(rel.targetId, rel.resolvedTitle)}
-              className="p-4 rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-astral)] bg-[var(--color-paper-raised)] transition-all cursor-pointer flex items-center justify-between gap-4 group shadow-2xs"
+              className="p-4 rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-astral)] bg-[var(--color-paper-card)] transition-all cursor-pointer flex items-center justify-between gap-4 group shadow-2xs"
             >
               <div className="min-w-0 flex-1 flex items-center justify-between gap-3 flex-wrap">
                 <span className="font-reading text-lg font-bold text-[var(--color-astral)] group-hover:opacity-80 transition-opacity">

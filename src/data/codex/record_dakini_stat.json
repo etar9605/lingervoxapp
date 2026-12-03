@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Moon Elf, Neutral",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -28,14 +28,32 @@
       "blocks": [
         {
           "kind": "stats",
-          "stats": {
-            "STR": "13 (+1)",
-            "DEX": "14 (+2)",
-            "CON": "16 (+3)",
-            "INT": "14 (+2)",
-            "WIS": "12 (+1)",
-            "CHA": "13 (+1)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "13 (+1)"
+            },
+            {
+              "label": "DEX",
+              "value": "14 (+2)"
+            },
+            {
+              "label": "CON",
+              "value": "16 (+3)"
+            },
+            {
+              "label": "INT",
+              "value": "14 (+2)"
+            },
+            {
+              "label": "WIS",
+              "value": "12 (+1)"
+            },
+            {
+              "label": "CHA",
+              "value": "13 (+1)"
+            }
+          ]
         },
         {
           "kind": "paragraph",

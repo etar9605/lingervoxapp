@@ -12,20 +12,17 @@
     "Văn Hải"
   ],
   "lead": "",
-  "lead_en": "",
-  "summary": "",
-  "summary_en": "",
+  "summary": "Tri thức thế giới",
   "revision": 1,
   "relationships": [],
   "sections": [
     {
       "id": "sec_1791816565675_mlsmj3",
       "title": "",
-      "title_en": "",
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "Một thế giới được kiến thiết bởi Đấng Sáng Tạo Toru. Lấy học viện Vainheim làm trung tâm, ở đây không có quốc gia, không có quận huyện, không có quân chủ. Dưới sự quản lý trực tiếp của Toru Lord, thế giới Vainheim từ một hạt giống sao nhỏ bé chậm rãi trở thành miền đất hứa mà mọi thần linh đều muốn ghé thăm một lần.",
+          "text": "Một thế giới được kiến thiết bởi Đấng Sáng Tạo Toru. Lấy học viện Vainheim làm trung tâm, ở đây không có quốc gia, không có quận huyện, không có quân chủ. Dưới sự quản lý trực tiếp của Toru Lord, thế giới Vainheim từ một hạt giống sao nhỏ bé chậm rãi trở th��nh miền đất hứa mà mọi thần linh đều muốn ghé thăm một lần.",
           "text_en": "A world crafted by Creator Toru. Centered around the Vainheim Academy, here there are no nations, no provinces, and no monarchs. Under the direct stewardship of Toru Lord, the realm of Vainheim slowly grew from a modest star-seed into a promised land that every deity longed to visit at least once."
         }
       ]
@@ -33,33 +30,32 @@
     {
       "id": "sec_1791816569133_3bpa7j",
       "title": "Thời Đại Thần Thánh",
-      "title_en": "The Divine Era",
       "blocks": [
         {
           "kind": "callout",
           "title": "Cấp độ: Thế giới",
-          "title_en": "Scope: World Level",
           "body": "",
-          "body_en": ""
+          "title_en": "Scope: World Level"
         },
         {
           "kind": "paragraph",
           "text": "Mặc dù gọi là Học Viện nhưng bản thân Vainheim là một thế giới rộng lớn, chưa từng có bất cứ tài liệu nào nói đến tận cùng của Vainheim là ở đâu. Toàn bộ thế giới đều là nơi học tập.\n\nTrong tất cả những tài liệu được ghi chép, bản đồ thế giới không quá rộng lớn, dường như mỗi khi đến thời điểm nào đó đất liền sẽ được mở rộng. Mặc dù vậy Học viện Vainheim, đại công trình được xây dựng dưới sự ủy thác của Đấng Sáng Tạo vẫn chiếm một nửa diện tích đại lục.\n\nMột năm có ba mùa lớn: Mùa mưa, mùa hoa và mùa lạnh. Phong thủy thổ nhưỡng đều tốt, trong suốt hàng ngàn năm chưa từng có thiên tai.\n\nNhững sinh linh trong thời đại này có số lượng khoảng bảy ngàn, cũng là những sinh linh cuối cùng có cơ hội ít nhất một lần từng được tiếp xúc với Đấng Sáng Tạo.",
           "text_en": "Though referred to as an Academy, Vainheim is in truth a vast realm, and no surviving records have ever described where its ultimate borders lie. The entirety of the world serves as a seat of learning.\n\nThroughout all documented chronicles, the known world map was never excessively vast; yet at certain ordained epochs, the continent seemed to expand outward. Even so, the Vainheim Academy—the monumental edifice commissioned by the Creator Himself—still encompasses half of the continental landmass.\n\nA single year comprises three great seasons: the Rain Season, the Bloom Season, and the Frost Season. The climate and earth are blessed, having witnessed zero natural catastrophes over thousands of years.\n\nThe living beings of this era numbered approximately seven thousand, who were also the final souls blessed with the privilege of having directly met the Creator."
         }
-      ]
+      ],
+      "title_en": "The Divine Era"
     },
     {
       "id": "sec_1791816614703_v0zf4f",
       "title": "Thời Đại Nhân Loại",
-      "title_en": "The Mortal Era",
       "blocks": [
         {
           "kind": "paragraph",
           "text": "Trong bảy ngàn sinh linh từng được tiếp xúc với Toru Lord, mười hai (?) học viên đầu tiên được tự tay Người dìu dắt sau khi tốt nghiệp liền trở thành những vị thần trông coi và quản lý Vainheim.\n\nNền văn minh nhân loại ổn định và chậm rãi phát triển, 9 chủng tộc của nhân loại và thần linh chung sống vô cùng hòa thuận.",
           "text_en": "Among the seven thousand beings who once encountered Toru Lord, the first twelve (?) disciples—personally tutored by His hand—graduated to become the guardian deities presiding over Vainheim.\n\nMortal civilization flourished steadily and peacefully, with the nine human races and divine guardians coexisting in profound harmony."
         }
-      ]
+      ],
+      "title_en": "The Mortal Era"
     },
     {
       "id": "sec_1791816644179_2xbs8e",
@@ -169,5 +165,10 @@
         }
       ]
     }
-  ]
+  ],
+  "themes": {
+    "secondary": [
+      "tinh-tu"
+    ]
+  }
 }

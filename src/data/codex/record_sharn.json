@@ -7,7 +7,7 @@
   "typeLabel": "OFFICIAL RECORD · MONSTER",
   "aliases": [],
   "lead": "",
-  "summary": "",
+  "summary": "Medium Aberration, Chaotic Neutral",
   "revision": 1,
   "relationships": [],
   "sections": [
@@ -22,14 +22,32 @@
         },
         {
           "kind": "stats",
-          "stats": {
-            "STR": "18 (+4)\t",
-            "DEX": "20 (+5)",
-            "CON": "20 (+5)",
-            "INT": "18 (+4)\t",
-            "WIS": "18 (+4)",
-            "CHA": "20 (+5)"
-          }
+          "items": [
+            {
+              "label": "STR",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "DEX",
+              "value": "20 (+5)"
+            },
+            {
+              "label": "CON",
+              "value": "20 (+5)"
+            },
+            {
+              "label": "INT",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "WIS",
+              "value": "18 (+4)"
+            },
+            {
+              "label": "CHA",
+              "value": "20 (+5)"
+            }
+          ]
         },
         {
           "kind": "paragraph",
@@ -62,7 +80,7 @@
         {
           "kind": "callout",
           "title": "Credits",
-          "body": "Ai đó từng có biệt danh discord là Catt"
+          "body": "Một người bạn từng có biệt danh discord là Catt"
         }
       ]
     }

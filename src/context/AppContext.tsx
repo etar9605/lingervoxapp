@@ -34,7 +34,6 @@ import {
   DEFAULT_IDENTITY_STATE,
   DEFAULT_RECORDS_RUNTIME,
   DEFAULT_WORLD_UPDATES,
-  BASELINE_V2_WORLD_UPDATES,
   DEFAULT_REMOTE_MANIFEST_URL,
   mergeWithCanonicalWorldState,
   loadItem,
@@ -48,15 +47,16 @@ import { bookshelfCatalog } from '../data/bookshelfCatalog';
 import { linkCatalog } from '../data/linkCatalog';
 import { ACHIEVEMENTS, Achievement } from '../data/achievements';
 import { CODEX_RECORDS } from '../data/codex';
+import { normalizeRecordThemes, THEME_STAR, themeWeight } from '../utils/recordThemes';
 import { normalizeCodexAssetSlug } from '../data/codex-images';
 import { getFrameUrl, registerDynamicFrames } from '../data/frames';
 import { getStrings, StringDictionary } from '../l10n/strings';
-import { verifyCreatorCredential } from '../services/creatorCredential';
 import { repairLegacyBlackJpegImage } from '../services/imageUtils';
 import {
   cacheRemoteCodexImagesInBackground,
   loadOfflineCodexImagesIntoMemory,
 } from '../services/offlineImageCache';
+import { clearAllMissingCodexImages } from '../utils/missingImageCache';
 
 function createCanonicalRecordFingerprint(
   rec: Partial<WorldRecordPayload> | undefined | null
@@ -159,6 +159,54 @@ export interface RouteState {
   savedSectionId?: string;
 }
 
+// ─── Đồng bộ dữ liệu thế giới chuẩn (canonical) ──────────────────────────────
+// `/api/world-canonical` chỉ tồn tại khi chạy `npm run dev` (middleware trong vite.config.ts,
+// dùng để ghi dữ liệu vào file trên máy người viết). Bản build / APK Android không có API này:
+// gọi vào sẽ nhận 404 hoặc trang index.html, làm hỏng việc nạp dữ liệu.
+// Vì vậy ngoài chế độ dev, app chỉ đọc file tĩnh public/world-updates/world-canonical.json.
+const CANONICAL_WRITE_API_ENABLED = import.meta.env.DEV;
+
+async function readJsonIfOk(res: Response): Promise<any | null> {
+  if (!res.ok) return null;
+  const type = res.headers.get('content-type') || '';
+  if (type && !type.includes('json')) return null;
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function fetchCanonicalWorldJson(): Promise<any | null> {
+  if (CANONICAL_WRITE_API_ENABLED) {
+    try {
+      const fromApi = await readJsonIfOk(await fetch(`/api/world-canonical?t=${Date.now()}`));
+      if (fromApi) return fromApi;
+    } catch {
+      // rơi xuống file tĩnh
+    }
+  }
+  try {
+    return await readJsonIfOk(await fetch(`/world-updates/world-canonical.json?t=${Date.now()}`));
+  } catch {
+    return null;
+  }
+}
+
+function postCanonicalWorld(body: unknown): Promise<Response> {
+  if (!CANONICAL_WRITE_API_ENABLED) {
+    return Promise.reject(new Error('canonical-write-api-unavailable'));
+  }
+  return fetch('/api/world-canonical', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Lingervox-Canonical-Write': 'lingervox-local-sync',
+    },
+    body: JSON.stringify(body),
+  });
+}
+
 interface ToastMessage {
   id: string;
   message: string;
@@ -184,7 +232,6 @@ interface AppContextType {
   // Identity
   identity: IdentityStateData;
   createDigitalIdentity: (bearer: string) => void;
-  updateBearerName: (name: string) => void;
   updateProfile: (updates: {
     bearer?: string;
     avatarUrl?: string | null;
@@ -204,8 +251,6 @@ interface AppContextType {
     }
   ) => void;
   clearIdentity: () => void;
-  claimGenesisSeal: (source?: string) => Promise<{ isValid: boolean; status: string }>;
-  unlinkCard: () => void;
   completeRecognition: (mode: RecognitionMode) => void;
   redeemCode: (code: string) => boolean;
 
@@ -242,7 +287,6 @@ interface AppContextType {
   clearScriptVersions: () => void;
   detectedTerms: string[];
   candidatesForTerm: (term: string) => LinkCandidate[];
-  allCandidates: () => LinkCandidate[];
 
   // Lives
   livesCollection: LivesCollection;
@@ -283,11 +327,6 @@ interface AppContextType {
   }) => Promise<boolean>;
   acceptOnlineWorldUpdate: () => Promise<boolean>;
   dismissOnlineWorldUpdate: () => void;
-  updateWorldSyncConfig: (patch: {
-    remoteEndpointUrl?: string;
-    autoCheckEnabled?: boolean;
-  }) => void;
-  resetWorldUpdatesToBaseline: () => void;
   lastBackup: WorldCodexBackup | null;
   restoreWorldBackup: () => boolean;
   syncWorldCodexFromCloud: (customUrl?: string) => Promise<{
@@ -566,8 +605,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Sync with canonical world file on mount so any server-side world update applies to all users/devices
   useEffect(() => {
     let active = true;
-    fetch(`/api/world-canonical?t=${Date.now()}`)
-      .then((r) => (r.ok ? r.json() : fetch(`/world-updates/world-canonical.json?t=${Date.now()}`).then((r2) => (r2.ok ? r2.json() : null))))
+    fetchCanonicalWorldJson()
       .then((canon) => {
         if (!active || !canon || typeof canon !== 'object') return;
         if (canon.frameMap && typeof canon.frameMap === 'object') {
@@ -599,14 +637,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
         if (hasUnsavedLocalData) {
-          fetch('/api/world-canonical', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Lingervox-Canonical-Write': 'lingervox-local-sync',
-            },
-            body: JSON.stringify(rawLocal),
-          })
+          postCanonicalWorld(rawLocal)
             .then((r) => (r.ok ? r.json() : null))
             .then((saved) => {
               if (active && saved && saved.ok) {
@@ -1067,45 +1098,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   }, []);
 
-  const updateBearerName = useCallback((name: string) => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    setIdentity((prev) => {
-      if (!prev.digitalIdentity) {
-        return {
-          ...prev,
-          digitalIdentity: {
-            identityId: `LVX-BEARER-${Math.floor(Math.random() * 900 + 100)}`,
-            bearer: trimmed,
-            title: 'Bearer',
-            createdAt: new Date().toISOString(),
-            greetingVi: `Chào mừng trở lại, ${trimmed}.`,
-            greetingEn: `Welcome back, ${trimmed}.`,
-            authorities: ['bearer' as const],
-          },
-          hasSeenFirstRecognition: true,
-          lastRecognitionAt: new Date().toISOString(),
-        };
-      }
-      return {
-        ...prev,
-        digitalIdentity: {
-          ...prev.digitalIdentity,
-          bearer: trimmed,
-          greetingVi: `Chào mừng trở lại, ${trimmed}.`,
-          greetingEn: `Welcome back, ${trimmed}.`,
-        },
-        creatorCredential: prev.creatorCredential
-          ? {
-              ...prev.creatorCredential,
-              bearer: trimmed,
-            }
-          : null,
-      };
-    });
-    showToast(strings.t('Đã cập nhật tên người dùng!', 'User name updated!'));
-  }, [showToast, strings]);
-
   const updateProfile = useCallback(
     (updates: {
       bearer?: string;
@@ -1183,38 +1175,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     showToast(strings.t('Đã giải trừ danh tính thành công!', 'Identity cleared successfully!'));
   }, [showToast, strings]);
-
-  const claimGenesisSeal = useCallback(
-    async (source?: string): Promise<{ isValid: boolean; status: string }> => {
-      if (!source || !source.trim()) {
-        return { status: 'malformed', isValid: false };
-      }
-
-      try {
-        const res = await verifyCreatorCredential(source);
-        if (res.isValid && res.credential) {
-          setIdentity((prev) => ({
-            ...prev,
-            digitalIdentity: {
-              identityId: res.credential!.identityId,
-              bearer: res.credential!.bearer,
-              title: res.credential!.title || (strings.isVietnamese ? 'Giám Hộ' : 'Guardian'),
-              createdAt: res.credential!.issuedAt,
-              greetingVi: `Chào mừng trở lại, Đấng Giám Hộ ${res.credential!.bearer}.`,
-              greetingEn: `Welcome back, Guardian ${res.credential!.bearer}.`,
-              authorities: ['bearer', 'creator'],
-            },
-            creatorCredential: res.credential || null,
-          }));
-          showToast(strings.t('Đã kích hoạt Ấn Giám Hộ thành công!', 'Guardian Seal activated successfully!'));
-        }
-        return { isValid: res.isValid, status: res.status };
-      } catch {
-        return { status: 'malformed', isValid: false };
-      }
-    },
-    [showToast, strings]
-  );
 
   const activateGuardianIdentity = useCallback(
     (
@@ -1325,10 +1285,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [identity.digitalIdentity, allAchievements, showToast, strings]
   );
 
-  const unlinkCard = useCallback(() => {
-    setIdentity((prev) => ({ ...prev, card: null }));
-  }, []);
-
   const completeRecognition = useCallback((mode: RecognitionMode) => {
     setIdentity((prev) => {
       let replay = prev.replayGrants;
@@ -1342,48 +1298,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  // Helper: check whether a record/item in Lingervox carries a Star / Constellation / Astral theme
-  const isStarThemedRecord = useCallback(
-    (recordId: string): boolean => {
+  // Điểm chủ đề của một điển tịch, theo nhãn tác giả gắn trong dữ liệu (`themes`), KHÔNG đoán bằng từ khóa.
+  // Chủ đề chính = 1, chủ đề phụ = 0,5. Overlay từ bản cập nhật thế giới được ưu tiên; nếu overlay
+  // không mang nhãn thì dùng nhãn trong file điển tịch gốc.
+  const getRecordThemeWeight = useCallback(
+    (recordId: string, themeId: string): number => {
       const ov = worldUpdates.overlays?.[recordId];
-      if (ov?.deleted || (worldUpdates.deletedRecordIds || []).includes(recordId)) {
-        return false;
-      }
-      const base = recordCatalog[recordId];
-      if (!base && !ov) return false;
-
-      if (/(^|[_-])(sao|tinh|star|astral|stellar|nebula|celestial)([_-]|$)/i.test(recordId)) {
-        return true;
-      }
-
-      const textParts: string[] = [
-        recordId,
-        ov?.title || base?.title || '',
-        ov?.subtitle || base?.subtitle || '',
-        ov?.category || '',
-        ov?.summary || '',
-        base?.typeLabel || '',
-        base?.lead || '',
-        ...(base?.aliases || []),
-      ];
-
-      if (ov?.sections) {
-        for (const sec of ov.sections) {
-          if (sec.deleted || sec.operation === 'delete') continue;
-          textParts.push(sec.title || '');
-          for (const b of sec.blocks || []) {
-            if ('text' in b && b.text) textParts.push(b.text);
-            if ('body' in b && b.body) textParts.push(b.body);
-            if ('value' in b && b.value) textParts.push(b.value);
-          }
-        }
-      }
-
-      const combined = textParts.join(' ');
-      const starThemeRegex =
-        /(ngôi sao|ánh sao|vì sao|trời sao|sao trời|sao băng|sao đêm|sao mai|sao hôm|chòm sao|ngàn sao|dải sao|bụi sao|hạt sao|dệt sao|tinh tú|tinh hải|tinh hà|tinh vân|tinh quang|tinh ảnh|tinh bàn|tinh đồ|tinh thạch|tinh sa|tinh trần|tinh ấn|tinh không|tinh vực|tinh cầu|tinh lệ|tinh cốt|tinh hồn|tinh giới|tinh nguyên|tinh lộ|tinh thần|tinh nguyệt|tinh hỏa|tinh sương|vẫn tinh|hạo tinh|quần tinh|chư tinh|thiên tinh|mệnh tinh|cổ tinh|lạc tinh|chức tinh|ngân hà|starlight|starfall|stellar|astral|constellation|celestial|nebula)/i;
-
-      return starThemeRegex.test(combined);
+      if (ov?.deleted || (worldUpdates.deletedRecordIds || []).includes(recordId)) return 0;
+      const themes =
+        normalizeRecordThemes(ov?.themes) || normalizeRecordThemes(CODEX_RECORDS[recordId]?.themes);
+      return themeWeight(themes, themeId);
     },
     [worldUpdates.overlays, worldUpdates.deletedRecordIds]
   );
@@ -1420,19 +1344,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newlyUnlocked: Achievement[] = [];
 
     const readIds = Object.keys(recordsRuntime.progress || {});
-    const bookmarkedIds = (bookshelfState.bookmarks || []).map((b) => b.itemId);
-    const collectionItemIds = (bookshelfState.collections || []).flatMap((c) => c.itemIds || []);
 
-    // Only items/records explicitly saved to Bookshelf (Dấu trang or Bộ sưu tập in Tàng thư)
-    const savedBookshelfRecordIds = Array.from(
-      new Set([...bookmarkedIds, ...collectionItemIds])
-    ).filter(
-      (id) =>
-        !worldUpdates.overlays?.[id]?.deleted &&
-        !(worldUpdates.deletedRecordIds || []).includes(id)
-    );
-
-    const collectedStarRecordIds = savedBookshelfRecordIds.filter((id) => isStarThemedRecord(id));
+    // Điển tịch mà từng OC (nhân vật Sinh Mệnh) đã liên kết: liên kết đã xác nhận + liên kết trong sự kiện
+    const lifeLinkedRecordIds: string[][] = Object.values(livesCollection.lives || {}).map((life: LifeProfile) => {
+      const ignored = new Set(life.ignoredLinkIds || []);
+      const ids = new Set<string>();
+      for (const item of life.linkedItems || []) {
+        if (item.targetType === 'record' && !ignored.has(item.targetId)) ids.add(item.targetId);
+      }
+      for (const ev of life.events || []) {
+        for (const link of ev.links || []) {
+          if ((link.targetType === 'record' || (!link.targetType && link.targetId?.startsWith('record_'))) && link.targetId) {
+            ids.add(link.targetId);
+          }
+        }
+      }
+      return Array.from(ids);
+    });
 
     const lifeCount = livesCollection.order?.length || 0;
     const hasScriptText = Boolean(scriptDraft.body?.trim());
@@ -1461,37 +1389,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const targetCount = Math.max(1, parseInt(cond.value || '1', 10) || 1);
         if (readIds.length >= targetCount) met = true;
       } else if (cond.type === 'collect_star_records') {
+        // Kẻ Dệt Ánh Sao: MỘT OC liên kết với các điển tịch chủ đề Sao/Tinh tú đủ số điểm yêu cầu.
+        // Chủ đề chính = 1 điểm, chủ đề phụ = 0,5 điểm.
+        // value: "10" | "10:<themeId>" (mặc định tinh-tu) | "10:record_a,record_b" (đời cũ: các mã luôn tính 1 điểm)
         const rawVal = (cond.value || '10').trim();
-        let targetCount = 10;
-        let explicitStarIds: string[] = [];
+        const [countPart, extraPart = ''] = rawVal.includes(':') ? rawVal.split(':') : [rawVal, ''];
+        const targetScore = /^\d+(\.\d+)?$/.test(countPart.trim())
+          ? Math.max(0.5, parseFloat(countPart.trim()))
+          : 10;
+        const extra = extraPart.split(',').map((x) => x.trim()).filter(Boolean);
+        const explicitIds = new Set(extra.filter((x) => x.startsWith('record_')));
+        const themeId = extra.find((x) => !x.startsWith('record_')) || THEME_STAR;
 
-        if (rawVal.includes(':')) {
-          const [countPart, idsPart] = rawVal.split(':');
-          targetCount = Math.max(1, parseInt(countPart.trim(), 10) || 10);
-          explicitStarIds = (idsPart || '')
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-        } else if (/^\d+$/.test(rawVal)) {
-          targetCount = Math.max(1, parseInt(rawVal, 10) || 10);
-        } else {
-          explicitStarIds = rawVal
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-          targetCount = explicitStarIds.length || 10;
-        }
+        const bestScore = lifeLinkedRecordIds.reduce((best, ids) => {
+          const score = ids.reduce((sum, id) => {
+            const w = getRecordThemeWeight(id, themeId);
+            return sum + (w > 0 ? w : explicitIds.has(id) ? 1 : 0);
+          }, 0);
+          return Math.max(best, score);
+        }, 0);
 
-        const matchedStarSet = new Set(collectedStarRecordIds);
-        for (const expId of explicitStarIds) {
-          if (savedBookshelfRecordIds.includes(expId)) {
-            matchedStarSet.add(expId);
-          }
-        }
-
-        if (matchedStarSet.size >= targetCount) {
-          met = true;
-        }
+        if (bestScore >= targetScore) met = true;
       } else if (cond.type === 'create_life') {
         const targetCount = Math.max(1, parseInt(cond.value || '1', 10) || 1);
         if (lifeCount >= targetCount) met = true;
@@ -1558,7 +1476,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     bookshelfState.collections,
     worldUpdates.overlays,
     worldUpdates.deletedRecordIds,
-    isStarThemedRecord,
+    getRecordThemeWeight,
+    livesCollection.lives,
     livesCollection.order,
     scriptDraft.body,
     scriptDraft.confirmedLinks,
@@ -2372,15 +2291,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ].slice(0, 3),
           };
 
+          // Bản cập nhật mới có thể kèm ảnh vừa tải lên kho → cho phép thử tải lại các ảnh từng báo thiếu
+          clearAllMissingCodexImages();
+
           // Persist directly into the app's canonical world data files on the server
-          fetch('/api/world-canonical', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Lingervox-Canonical-Write': 'lingervox-local-sync',
-            },
-            body: JSON.stringify(nextWorldState),
-          })
+          postCanonicalWorld(nextWorldState)
             .then((r) => (r.ok ? r.json() : null))
             .then((saved) => {
               if (saved && saved.frameMap) {
@@ -2520,75 +2435,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPendingOnlineUpdate(null);
   }, [pendingOnlineUpdate]);
 
-  const updateWorldSyncConfig = useCallback(
-    (patch: { remoteEndpointUrl?: string; autoCheckEnabled?: boolean }) => {
-      setWorldUpdates((prev) => ({
-        ...prev,
-        ...patch,
-      }));
-    },
-    []
-  );
-
-  const resetWorldUpdatesToBaseline = useCallback(() => {
-    setWorldUpdates((prev) => {
-      const allCurrentIds = Array.from(
-        new Set([
-          ...Object.keys(richRecordCatalog || {}),
-          ...Object.keys(prev.overlays || {}),
-        ])
-      );
-      const nonBaselineIds = allCurrentIds.filter((id) => !baselineRecordIds.includes(id));
-      const resetOverlays: Record<string, WorldRecordPayload> = {};
-      for (const id of nonBaselineIds) {
-        resetOverlays[id] = {
-          recordId: id,
-          title: '',
-          subtitle: '',
-          summary: '',
-          revision: 1,
-          deleted: true,
-        };
-      }
-      const resetState: WorldUpdateStateData = {
-        ...BASELINE_V2_WORLD_UPDATES,
-        overlays: resetOverlays,
-        deletedRecordIds: nonBaselineIds,
-        remoteEndpointUrl: DEFAULT_REMOTE_MANIFEST_URL,
-        autoCheckEnabled: false,
-      };
-      saveItem(STORAGE_KEYS.WORLD_UPDATES, resetState);
-      fetch('/api/world-canonical', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Lingervox-Canonical-Write': 'lingervox-local-sync',
-        },
-        body: JSON.stringify(resetState),
-      }).catch(() => {});
-
-      if (nonBaselineIds.length > 0) {
-        setRecordsRuntime((prevRt) => {
-          const nextProg = { ...prevRt.progress };
-          for (const id of nonBaselineIds) {
-            delete nextProg[id];
-          }
-          const nextRt = { ...prevRt, progress: nextProg };
-          saveItem(STORAGE_KEYS.RECORDS_RUNTIME, nextRt);
-          return nextRt;
-        });
-      }
-
-      return resetState;
-    });
-    showToast(
-      strings.t(
-        'Đã đặt lại dữ liệu Điển tịch thế giới của ứng dụng về v2 gốc.',
-        'Reset app World Codex data to baseline v2.'
-      )
-    );
-  }, [showToast, strings]);
-
   const restoreWorldBackup = useCallback((): boolean => {
     const backup =
       loadItem<WorldCodexBackup | null>(STORAGE_KEYS.WORLD_BACKUP, null) ||
@@ -2661,14 +2507,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       saveItem(STORAGE_KEYS.WORLD_UPDATES, restored);
-      fetch('/api/world-canonical', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Lingervox-Canonical-Write': 'lingervox-local-sync',
-        },
-        body: JSON.stringify(restored),
-      }).catch(() => {});
+      postCanonicalWorld(restored).catch(() => {});
 
       if (recordsToPurge.length > 0) {
         setRecordsRuntime((prevRt) => {
@@ -2802,12 +2641,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       strings,
       identity,
       createDigitalIdentity,
-      updateBearerName,
       updateProfile,
       activateGuardianIdentity,
       clearIdentity,
-      claimGenesisSeal,
-      unlinkCard,
       completeRecognition,
       redeemCode,
       recordsRuntime,
@@ -2830,7 +2666,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       clearScriptVersions,
       detectedTerms,
       candidatesForTerm,
-      allCandidates,
       livesCollection,
       createLife,
       updateLife,
@@ -2858,8 +2693,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       checkForOnlineWorldUpdate,
       acceptOnlineWorldUpdate,
       dismissOnlineWorldUpdate,
-      updateWorldSyncConfig,
-      resetWorldUpdatesToBaseline,
       lastBackup,
       restoreWorldBackup,
       syncWorldCodexFromCloud,
@@ -2884,12 +2717,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       strings,
       identity,
       createDigitalIdentity,
-      updateBearerName,
       updateProfile,
       activateGuardianIdentity,
       clearIdentity,
-      claimGenesisSeal,
-      unlinkCard,
       completeRecognition,
       redeemCode,
       recordsRuntime,
@@ -2912,7 +2742,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       clearScriptVersions,
       detectedTerms,
       candidatesForTerm,
-      allCandidates,
       livesCollection,
       createLife,
       updateLife,
@@ -2940,8 +2769,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       checkForOnlineWorldUpdate,
       acceptOnlineWorldUpdate,
       dismissOnlineWorldUpdate,
-      updateWorldSyncConfig,
-      resetWorldUpdatesToBaseline,
       lastBackup,
       restoreWorldBackup,
       syncWorldCodexFromCloud,

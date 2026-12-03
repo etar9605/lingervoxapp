@@ -202,6 +202,7 @@
   :root {
     color-scheme: only light;
     --color-paper: #F4EFE6;
+    --color-paper-card: #EAE2D3; /* Nền thẻ: tông giấy trầm, đặc (thay cho nền pha trong suốt) */
     --color-paper-raised: #EFE8DA; /* Warm antique beige parchment, eliminating blinding contrast */
     --color-paper-sunken: #E8DFCF;
     --color-ink: #26221E;
@@ -231,6 +232,7 @@
     color-scheme: dark;
     /* Khói trà cổ trung tính - Neutral Antique Smoked Tea Ash */
     --color-paper: #181817; /* Khói trà mun trung tính, dịu mắt và có chiều sâu */
+    --color-paper-card: #1F1F1D; /* Nền thẻ: tông khói trầm, đặc */
     --color-paper-raised: #222220; /* Thẻ bề mặt khói trà trầm mộc, phẳng mịn và êm ái */
     --color-paper-sunken: #121211; /* Đáy lõm sâu mực mun */
     --color-ink: #D6D2CA; /* Ngà trà mộc mềm mại, triệt tiêu hoàn toàn chói mắt */
@@ -336,6 +338,127 @@
 .dark .vintage-parchment-texture {
   mix-blend-mode: soft-light;
   opacity: 0.25;
+}
+
+
+
+/* ===== Trang giấy viết (xem sự kiện / mô tả đầy đủ) ===== */
+.paper-sheet {
+  --sheet-bg: #F5EEDF;
+  --sheet-line: rgba(122, 96, 62, 0.13);
+  --sheet-margin: rgba(178, 74, 62, 0.28);
+  --sheet-ink: #2A2219;
+  position: relative;
+  color: var(--sheet-ink);
+  background-color: var(--sheet-bg);
+  background-image:
+    linear-gradient(to right, transparent 46px, var(--sheet-margin) 46px, var(--sheet-margin) 47px, transparent 47px);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.04),
+    0 12px 32px -8px rgba(40, 26, 10, 0.35),
+    inset 0 0 60px rgba(150, 110, 60, 0.10);
+}
+.dark .paper-sheet {
+  --sheet-bg: #24221E;
+  --sheet-line: rgba(230, 210, 175, 0.12);
+  --sheet-margin: rgba(200, 110, 95, 0.22);
+  --sheet-ink: #EDE5D6;
+  box-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.6),
+    inset 0 0 60px rgba(0, 0, 0, 0.25);
+}
+.paper-sheet .sheet-text {
+  line-height: 28px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 26px,
+    var(--sheet-line) 26px,
+    var(--sheet-line) 27px,
+    transparent 27px,
+    transparent 28px
+  );
+  min-height: 168px;
+}
+
+/* Băng dán washi */
+.paper-tape {
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #4A3A26;
+  background: rgba(214, 190, 148, 0.75);
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 2px rgba(60, 40, 15, 0.15);
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 97% 96%, 3% 100%, 0 50%);
+}
+.dark .paper-tape {
+  color: #F1E6D2;
+  background: rgba(140, 112, 76, 0.55);
+}
+
+/* Con dấu */
+.paper-stamp {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  transform: rotate(3deg);
+  opacity: 0.85;
+}
+
+/* Thẻ treo (nhãn có lỗ xỏ dây) */
+.paper-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 18px;
+  font-size: 11px;
+  color: var(--sheet-ink, var(--color-ink));
+  background: rgba(232, 220, 196, 0.9);
+  border: 1px solid rgba(140, 110, 70, 0.3);
+  border-radius: 3px 10px 10px 3px;
+}
+.paper-tag::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 9999px;
+  background: var(--sheet-bg, var(--color-paper));
+  box-shadow: inset 0 0 0 1px rgba(140, 110, 70, 0.45);
+}
+.dark .paper-tag {
+  background: rgba(60, 54, 45, 0.9);
+  border-color: rgba(200, 175, 135, 0.22);
+}
+
+/* Giấy ghi chú dán */
+.paper-note {
+  display: inline-block;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3D3020;
+  background: #EFE1B0;
+  transform: rotate(-1deg);
+  box-shadow: 0 3px 8px -2px rgba(60, 40, 10, 0.25);
+}
+.dark .paper-note {
+  color: #F3E8CC;
+  background: #5A4E33;
 }
 
 /* Book Page Flip Transition */
@@ -966,10 +1089,10 @@ html.dark::-webkit-scrollbar-corner,
 /* 4. Double-Rule Grimoire Frame & Card */
 .grimoire-double-frame {
   position: relative;
-  border-radius: 6px !important;
+  border-radius: 0 !important;
   border: 1px solid var(--color-border-strong);
   box-shadow:
-    inset 0 0 0 3px var(--color-paper-raised),
+    inset 0 0 0 3px var(--color-paper-card),
     inset 0 0 0 4px var(--color-border),
     0 2px 10px -2px rgba(55, 38, 18, 0.07);
 }
@@ -977,7 +1100,7 @@ html.dark::-webkit-scrollbar-corner,
 .dark .grimoire-double-frame {
   border-color: rgba(180, 170, 155, 0.26);
   box-shadow:
-    inset 0 0 0 3px var(--color-paper-raised),
+    inset 0 0 0 3px var(--color-paper-card),
     inset 0 0 0 4px rgba(160, 150, 135, 0.13),
     0 4px 14px -2px rgba(0, 0, 0, 0.35);
 }
@@ -1003,12 +1126,50 @@ html.dark::-webkit-scrollbar-corner,
   text-shadow: none !important;
 }
 
+/* Nút điều hướng đang chọn: giữ nền trà sữa, bỏ viền */
+.grimoire-toggle-active.nav-borderless,
+.dark .grimoire-toggle-active.nav-borderless {
+  border-color: transparent !important;
+}
+
 .grimoire-toggle-active:hover {
   filter: brightness(1.02);
 }
 
 .grimoire-toggle-active:active {
   filter: brightness(0.98);
+}
+
+/* Nút chính màu trà sữa — cùng màu với nút đang chọn trong Cài đặt (vd. Chế độ màu sắc: Hệ thống) */
+.btn-milktea {
+  background-color: #D2C4B0;
+  color: #241E17;
+  font-weight: 600;
+  border: 1px solid rgba(125, 96, 64, 0.55);
+  transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+
+.btn-milktea:hover {
+  background-color: #C9B9A2;
+}
+
+.btn-milktea:active {
+  filter: brightness(0.97);
+}
+
+.btn-milktea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dark .btn-milktea {
+  background-color: #2B2520;
+  color: #F0EAE1;
+  border-color: rgba(180, 146, 102, 0.45);
+}
+
+.dark .btn-milktea:hover {
+  background-color: #352E28;
 }
 
 /* 5. Distinct Grimoire Block Styles: InfoCard, Callout, Quote, Flavor */

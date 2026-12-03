@@ -463,8 +463,8 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                   <input
                     type="url"
                     placeholder={strings.t(
-                      'Hoặc dán liên kết ảnh từ web (https://...)',
-                      'Or paste image link (https://...)'
+                      'Dán liên kết ảnh (https://…)',
+                      'Paste image link (https://…)'
                     )}
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
@@ -474,7 +474,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                         handleAddUrl();
                       }
                     }}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
                 <button
@@ -582,7 +582,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -596,7 +596,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
                       placeholder={strings.t('VD: Nữ, Nam...', 'e.g. Female, Male...')}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                     />
                   </div>
                   <div>
@@ -608,7 +608,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
                       placeholder={strings.t('VD: 17', 'e.g. 17')}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                     />
                   </div>
                   <div>
@@ -619,7 +619,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       type="text"
                       value={occupation}
                       onChange={(e) => setOccupation(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                      className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                     />
                   </div>
                 </div>
@@ -651,7 +651,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                   onChange={(e) => setAppearance(e.target.value)}
                   rows={3}
                   placeholder={strings.t('Chưa có mô tả', 'No description yet')}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] placeholder:italic placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-astral)]"
+                  className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] placeholder:italic placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-astral)]"
                 />
               </div>
             )}
@@ -684,7 +684,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={belief}
                     onChange={(e) => setBelief(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -696,7 +696,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={fear}
                     onChange={(e) => setFear(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -708,7 +708,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={ideal}
                     onChange={(e) => setIdeal(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -720,7 +720,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={aspiration}
                     onChange={(e) => setAspiration(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -732,7 +732,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={personality}
                     onChange={(e) => setPersonality(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
               </div>
@@ -766,7 +766,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={strength}
                     onChange={(e) => setStrength(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -778,7 +778,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     value={weakness}
                     onChange={(e) => setWeakness(e.target.value)}
                     rows={2}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -790,7 +790,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     type="text"
                     value={likes}
                     onChange={(e) => setLikes(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -802,7 +802,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     type="text"
                     value={dislikes}
                     onChange={(e) => setDislikes(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
               </div>
@@ -840,7 +840,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       'VD: Hội Pháp Sư Tự Do, Hoàng gia Zerbrechens...',
                       'e.g. Free Mages Guild, Royal House of Zerbrechens...'
                     )}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
 
@@ -853,10 +853,10 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     onChange={(e) => setFaith(e.target.value)}
                     rows={2}
                     placeholder={strings.t(
-                      'Mô tả vị thần, giáo phái hoặc đức tin mà nhân vật thờ phụng...',
-                      'Describe the deity, spiritual order, or faith the character follows...'
+                      'Vị thần, giáo phái, đức tin…',
+                      'Deity, order, faith…'
                     )}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-raised)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-card)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                   />
                 </div>
               </div>
@@ -890,8 +890,8 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                 {relationships.length === 0 ? (
                   <p className="text-xs italic text-[var(--color-ink-muted)]">
                     {strings.t(
-                      'Chưa có mối quan hệ nào được ghi nhận.',
-                      'No relationships added yet.'
+                      'Chưa có.',
+                      'Empty.'
                     )}
                   </p>
                 ) : (
@@ -899,7 +899,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                     {relationships.map((rel) => (
                       <div
                         key={rel.id}
-                        className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5"
+                        className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5"
                       >
                         <div className="flex-1">
                           <label className="block text-[11px] font-semibold text-[var(--color-ink-secondary)] mb-1">
@@ -1000,10 +1000,10 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       value={linkSearchQuery}
                       onChange={(e) => setLinkSearchQuery(e.target.value)}
                       placeholder={strings.t(
-                        'Tìm Điển tịch để gắn vào nhân vật...',
-                        'Search Codex Records to link to this character...'
+                        'Tìm Điển tịch…',
+                        'Search records…'
                       )}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--color-paper-raised)] border border-[var(--color-border)] text-xs text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--color-paper-card)] border border-[var(--color-border)] text-xs text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-astral)]"
                     />
                   </div>
                   {filteredSearchableLinks.length > 0 && (
@@ -1016,7 +1016,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                             handleAcceptSuggestion(item);
                             setLinkSearchQuery('');
                           }}
-                          className="text-left px-2.5 py-1 rounded-lg bg-[var(--color-paper-raised)] hover:bg-[var(--color-hover-bg)] text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] border border-[var(--color-border)] transition-colors cursor-pointer"
+                          className="text-left px-2.5 py-1 rounded-lg bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] border border-[var(--color-border)] transition-colors cursor-pointer"
                         >
                           + {item.label}{' '}
                           <span className="opacity-60">· {item.subtitle}</span>
@@ -1066,7 +1066,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                                 <span className="font-reading font-semibold text-sm text-[var(--color-ink)]">
                                   {sug.label}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-paper-raised)] text-[var(--color-astral)] border border-[var(--color-astral)]/30">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-paper-card)] text-[var(--color-astral)] border border-[var(--color-astral)]/30">
                                   {sug.targetType === 'script'
                                     ? strings.t('Bản thảo', 'Script')
                                     : strings.t('Điển tịch', 'Record')}
@@ -1122,8 +1122,8 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                   {confirmed.length === 0 ? (
                     <p className="text-xs italic text-[var(--color-ink-muted)]">
                       {strings.t(
-                        'Chưa có Điển tịch hoặc Bản thảo nào được liên kết với nhân vật này.',
-                        'No Records or Scripts linked to this character yet.'
+                        'Chưa có liên kết.',
+                        'No links yet.'
                       )}
                     </p>
                   ) : (
@@ -1131,7 +1131,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                       {confirmed.map((item) => (
                         <div
                           key={item.targetId}
-                          className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-raised)] flex items-center justify-between gap-2"
+                          className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-paper-card)] flex items-center justify-between gap-2"
                         >
                           <div className="flex items-center space-x-2.5 min-w-0">
                             <div className="p-1.5 rounded-lg bg-[var(--color-paper-sunken)] text-[var(--color-astral)] shrink-0">
