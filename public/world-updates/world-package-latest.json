@@ -1,11 +1,11 @@
 {
   "format": "lingervox-world-update",
-  "packageId": "wu_snapshot_v1_21501",
-  "title": "Bản Tổng Hợp Điển Tịch v1.21501",
-  "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (56 điển tịch).",
+  "packageId": "wu_snapshot_v2_106",
+  "title": "Bản Tổng Hợp Điển Tịch v2.106",
+  "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (58 điển tịch).",
   "fromVersion": 1,
-  "toVersion": 1.21501,
-  "createdAt": "2026-11-29T18:29:12.428Z",
+  "toVersion": 2.106,
+  "createdAt": "2026-12-03T18:29:40.145Z",
   "changes": [
     {
       "recordId": "record_ao_choang_an_nau",
@@ -24,7 +24,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -67,7 +67,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 3,
         "sections": [
@@ -268,7 +268,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -308,7 +308,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -353,7 +353,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -400,7 +400,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -445,7 +445,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -490,7 +490,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Aberration, Unaligned",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -511,14 +511,32 @@
             "blocks": [
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "17 (+3)",
-                  "DEX": "10 (+0)",
-                  "CON": "13 (+1)",
-                  "INT": "8 (-1)",
-                  "WIS": "10 (+0)",
-                  "CHA": "7 (-2)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "17 (+3)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "13 (+1)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "8 (-1)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "7 (-2)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -532,7 +550,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "**Multiattack.** The Con Ngài Gai makes two attacks by Tua.\n\n**Tua.** *Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 15/30 ft., one target. *Hit:* 6 (1d6 + 3) slashing damage in melee, or 6 (1d6 + 3) slashing damage at range. Target much success Dex save or grappled and Con Ngài Gai can make 2 attack bonus by Tua with any creature in ranged."
+                "text": "**Multiattack.** The shadow stalker makes two attacks by Tua.\n\n**Tua.** *Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 15/30 ft., one target. *Hit:* 6 (1d6 + 3) slashing damage in melee, or 6 (1d6 + 3) slashing damage at range. Target much success Dex save or grappled and Con Ngài Gai can make 2 attack bonus by Tua with any creature in ranged."
               }
             ]
           }
@@ -558,7 +576,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Moon Elf, Neutral",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -579,14 +597,32 @@
             "blocks": [
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "13 (+1)",
-                  "DEX": "14 (+2)",
-                  "CON": "16 (+3)",
-                  "INT": "14 (+2)",
-                  "WIS": "12 (+1)",
-                  "CHA": "13 (+1)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "13 (+1)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "14 (+2)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "16 (+3)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "14 (+2)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "12 (+1)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "13 (+1)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -642,7 +678,7 @@
         ],
         "lead": "Các dancer đã tồn tại từ những buổi bình minh đầu tiên trên dòng thời gian, từ khi có âm nhạc. Một số người chỉ đơn thuần là biểu diễn, một số khác lại là những đấu sĩ điêu luyện và một số khác nữa lại có năng khiếu về những ma thuật cầu kỳ. Dancer nào cũng nhanh nhẹn, uyển chuyển và vô dùng duyên dáng.",
         "lead_en": "Dancers have existed since the very dawn of time, ever since music first came into being. Some are simply performers, others are skilled warriors, and still others possess a talent for intricate magic. Every dancer is agile, graceful, and incredibly charming.",
-        "summary": "",
+        "summary": "Các dancer đã tồn tại từ những buổi bình minh đầu tiên trên dòng thời gian, từ khi có âm nhạc. Một số người chỉ đơn thuần là biểu diễn, một số khác lại là những đấu sĩ điêu luyện và một số khác nữa lại có năng khiếu về những ma thuật cầu kỳ. Dancer nào cũng nhanh nhẹn, uyển chuyển và vô dùng duyên dáng.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -965,7 +1001,7 @@
           },
           {
             "id": "sec_1791807450988_wgswe4",
-            "title": " Uyển Chuyển Như Nước",
+            "title": "Uyển Chuyển Như Nước",
             "title_en": "Fluid Movements",
             "blocks": [
               {
@@ -1151,7 +1187,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1185,7 +1221,7 @@
       "payload": {
         "recordId": "record_dong_tam_khien",
         "title": "Đồng Tâm Khiên",
-        "title_en": "",
+        "title_en": "Shield of Solidarity",
         "subtitle": "Etar's Manuscript",
         "subtitle_en": "",
         "category": "spells",
@@ -1198,7 +1234,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Etar's Manuscript",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1208,11 +1244,13 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "*2nd Level Abjuration. (Vô nhân, Vũ Công, Dòng Hội Huy)*"
+                "text": "*2nd Level Abjuration. (Vô nhân, Vũ Công, Dòng Hội Huy)*",
+                "text_en": "*2nd Level Abjuration. (Voidwalker, Dancer, Stream of Emblem)*"
               },
               {
                 "kind": "paragraph",
-                "text": "**Casting time:** 1 reaction (khi creature trong 30 feet bị trúng đòn)\n**Range:** 30 ft\n**Components:** V\n**Duration:** Instantaneous\n**Description:** Khi một creature trong 30 feet bị trúng đòn tấn công, bạn dùng reaction để chuyển hướng một phần sát thương. Creature đó nhận nửa damage, phần còn lại bạn nhận thay.\n\nNếu creature đó đang dưới 50% HP, bạn chỉ chịu 1/3 của damage ban đầu.\nNếu creature đó đang dưới 25% HP, bạn phải chịu 1/2 của damage ban đầu đồng thời hồi lại cho creature đó số HP bằng Charisma modifier của bạn."
+                "text": "**Casting time:** 1 reaction (khi creature trong 30 feet bị trúng đòn)\n**Range:** 30 ft\n**Components:** V\n**Duration:** Instantaneous\n**Description:** Khi một creature trong 30 feet bị trúng đòn tấn công, bạn dùng reaction để chuyển hướng một phần sát thương. Creature đó nhận nửa damage, phần còn lại bạn nhận thay.\n- Nếu creature đó đang dưới 50% HP, bạn chỉ chịu 1/3 của damage ban đầu.\n- Nếu creature đó đang dưới 25% HP, bạn phải chịu 1/2 của damage ban đầu đồng thời hồi lại cho creature đó số HP bằng Charisma modifier của bạn.",
+                "text_en": "**Casting time:** 1 reaction (when a creature within 30 feet is hit by an attack)\n**Range:** 30 ft\n**Components:** V\n**Duration:** Instantaneous\n**Description:** When a creature within 30 feet is hit by an attack, you use your reaction to redirect some of the damage. The creature takes half the damage, and you take the remaining damage in its place.\n- If the creature is below 50% of its maximum HP, you take only one-third of the original damage.\n- If the creature is below 25% of its maximum HP, you take half of the original damage and restore HP to that creature equal to your Charisma modifier."
               }
             ]
           }
@@ -1238,7 +1276,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Aberration, Chaotic Neutral",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1253,14 +1291,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "20 (+5)",
-                  "DEX": "9 (-1)",
-                  "CON": "18 (+4)",
-                  "INT": "3 (-4)",
-                  "WIS": "8 (-1)",
-                  "CHA": "1 (-5)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "20 (+5)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "9 (-1)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "3 (-4)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "8 (-1)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "1 (-5)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -1308,7 +1364,7 @@
         ],
         "lead": "Nữ hiệp sĩ kiên định của Zerbrechens, người mang danh hiệu Isode và là ngọn đèn soi sáng cuộc đời tăm tối của Ayinviel.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Nữ hiệp sĩ kiên định của Zerbrechens, người mang danh hiệu Isode và là ngọn đèn soi sáng cuộc đời tăm tối của Ayinviel.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -1366,7 +1422,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Gargantuan Elemental, Chaotic Neutral",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1381,14 +1437,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "17 (+3)",
-                  "DEX": "18 (+4)",
-                  "CON": "19 (+3)",
-                  "INT": "14 (+2)",
-                  "WIS": "10 (+0)",
-                  "CHA": "11 (+0)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "17 (+3)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "19 (+3)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "14 (+2)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "11 (+0)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -1465,7 +1539,7 @@
         ],
         "lead": "Văn tự cổ được khắc bằng máu của á thần trên da dê đen cổ đại, trói buộc linh hồn Ayin với vị thần của Sự Thật và Gian Dối.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Văn tự cổ được khắc bằng máu của á thần trên da dê đen cổ đại, trói buộc linh hồn Ayin với vị thần của Sự Thật và Gian Dối.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -1506,7 +1580,7 @@
         ],
         "lead": "Nữ thần của mặt trăng và những khu rừng. Cai quản các ánh sáng trong đêm, sự lãng mạn và là vị thần bảo hộ cho những cô gái dưới 27 tuổi.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Nữ thần của mặt trăng và những khu rừng. Cai quản các ánh sáng trong đêm, sự lãng mạn và là vị thần bảo hộ cho những cô gái dưới 27 tuổi.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1624,28 +1698,24 @@
         ],
         "relationships": [
           {
-            "targetRecordId": "",
+            "targetId": "record_illiadvier",
             "name": "Illiadvier",
-            "relation": "Hảo hữu",
-            "detail": ""
+            "relation": "Hảo hữu"
           },
           {
-            "targetRecordId": "",
+            "targetId": "record_tian_xiao",
             "name": "Tian Xiao",
-            "relation": "Hảo hữu",
-            "detail": ""
+            "relation": "Hảo hữu"
           },
           {
-            "targetRecordId": "",
+            "targetId": "record_rate",
             "name": "Rate",
-            "relation": "???",
-            "detail": ""
+            "relation": "???"
           },
           {
-            "targetRecordId": "",
+            "targetId": "record_tet_enchan",
             "name": "Tet-enchan",
-            "relation": "Đồng niên",
-            "detail": ""
+            "relation": "Đồng niên"
           }
         ],
         "deleted": false
@@ -1671,7 +1741,7 @@
         ],
         "lead": "Mảnh vỡ từ chiếc gương nguyên thủy có khả năng ngưng đọng khoảnh khắc hiện tại hoặc làm chậm nhịp đập của vạn vật xung quanh.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Mảnh vỡ từ chiếc gương nguyên thủy có khả năng ngưng đọng khoảnh khắc hiện tại hoặc làm chậm nhịp đập của vạn vật xung quanh.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -1709,7 +1779,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Etar's Manuscript",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1752,7 +1822,7 @@
         ],
         "lead": "Cổ thần quyền năng đứng giữa ranh giới của chân lý và dối lừa, kẻ chi phối những giao ước bí mật nơi đáy vực thẳm.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Cổ thần quyền năng đứng giữa ranh giới của chân lý và dối lừa, kẻ chi phối những giao ước bí mật nơi đáy vực thẳm.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -1810,7 +1880,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1855,7 +1925,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Huge Elemental, Unaligned",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1870,14 +1940,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "18 (+4)",
-                  "DEX": "14 (+2)",
-                  "CON": "15 (+2)",
-                  "INT": "8 (-1)",
-                  "WIS": "10 (+0)",
-                  "CHA": "10 (+0)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "14 (+2)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "15 (+2)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "8 (-1)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "10 (+0)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -1943,7 +2031,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -1988,7 +2076,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2033,7 +2121,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2058,6 +2146,11 @@
           }
         ],
         "relationships": [],
+        "themes": {
+          "secondary": [
+            "tinh-tu"
+          ]
+        },
         "deleted": false
       }
     },
@@ -2081,7 +2174,7 @@
         ],
         "lead": "Chiếc nhẫn bạc nạm đá opal mặt trăng mà Ayinviel luôn mang theo bên mình, vật phẩm chứa đựng phần ký ức ấm áp duy nhất của hắn.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Chiếc nhẫn bạc nạm đá opal mặt trăng mà Ayinviel luôn mang theo bên mình, vật phẩm chứa đựng phần ký ức ấm áp duy nhất của hắn.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -2117,7 +2210,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2162,7 +2255,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Tiền tệ | Vật liệu",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2203,7 +2296,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2250,7 +2343,7 @@
         ],
         "lead": "Mọi người đều biết đây là một nơi cực kỳ trù phú và giàu có, lưng dựa núi, mặt nhìn sông, còn có hồ Monika xinh đẹp và những vũ công uyển chuyển như nước.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Mọi người đều biết đây là một nơi cực kỳ trù phú và giàu có, lưng dựa núi, mặt nhìn sông, còn có hồ Monika xinh đẹp và những vũ công uyển chuyển như nước.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2416,6 +2509,11 @@
           }
         ],
         "relationships": [],
+        "themes": {
+          "secondary": [
+            "tinh-tu"
+          ]
+        },
         "deleted": false
       }
     },
@@ -2438,7 +2536,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2483,7 +2581,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Moon Elf, Neutral",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2494,7 +2592,7 @@
               {
                 "kind": "image",
                 "text": "Shadow Stalker",
-                "url": "shadow_stalker"
+                "url": "https://etarbox.onrender.com/static/31cfb3.png"
               }
             ]
           },
@@ -2504,14 +2602,32 @@
             "blocks": [
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "10 (+0)",
-                  "DEX": "18 (+4)",
-                  "CON": "17 (+3)",
-                  "INT": "16 (+3)\t",
-                  "WIS": "14 (+2)",
-                  "CHA": "8 (–1)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "17 (+3)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "16 (+3)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "14 (+2)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "8 (–1)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -2591,7 +2707,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Aberration, Chaotic Neutral",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2606,14 +2722,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "18 (+4)\t",
-                  "DEX": "20 (+5)",
-                  "CON": "20 (+5)",
-                  "INT": "18 (+4)\t",
-                  "WIS": "18 (+4)",
-                  "CHA": "20 (+5)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "20 (+5)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "20 (+5)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "20 (+5)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -2646,7 +2780,7 @@
               {
                 "kind": "callout",
                 "title": "Credits",
-                "body": "Ai đó từng có biệt danh discord là Catt"
+                "body": "Một người bạn từng có biệt danh discord là Catt"
               }
             ]
           }
@@ -2672,7 +2806,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Large Monstrosity, Unaligned",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2687,14 +2821,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "22 (+6)",
-                  "DEX": "10 (+0)",
-                  "CON": "20 (+5)",
-                  "INT": "6 (–2)",
-                  "WIS": "11 (+0)",
-                  "CHA": "5 (–3)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "22 (+6)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "20 (+5)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "6 (–2)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "11 (+0)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "5 (–3)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -2743,7 +2895,7 @@
         "aliases": [],
         "lead": "Các vũ công dòng kiếm tự hào về khả năng chiến đấu của họ hơn hầu hết các vũ công khác, xoay người lao tới bằng cơ thể cũng như lưỡi kiếm và đem đến một vũ điệu chết chóc.",
         "lead_en": "Sword-style dancers take greater pride in their combat skills than most other dancers; they spin and charge forward using both their bodies and their swords, performing a deadly dance.",
-        "summary": "",
+        "summary": "Các vũ công dòng kiếm tự hào về khả năng chiến đấu của họ hơn hầu hết các vũ công khác, xoay người lao tới bằng cơ thể cũng như lưỡi kiếm và đem đến một vũ điệu chết chóc.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -2853,7 +3005,7 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Dòng Hội Huy",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3006,7 +3158,7 @@
         "aliases": [],
         "lead": "Không ai biết được những Enchanter mong đợi điều gì. Họ có vô số phép thuật và khả năng. Nghệ thuật khiêu vũ rất phức tạp và tinh tế vì vậy khi đối mặt với một Enchanter, những gì bạn thấy chưa chắc đã là cái bạn nhận được.",
         "lead_en": "No one knows what to expect from an Enchanter. They possess countless spells and abilities. The art of dance is intricate and subtle, so when facing an Enchanter, what you see may not be what you get.",
-        "summary": "",
+        "summary": "Không ai biết được những Enchanter mong đợi điều gì. Họ có vô số phép thuật và khả năng. Nghệ thuật khiêu vũ rất phức tạp và tinh tế vì vậy khi đối mặt với một Enchanter, những gì bạn thấy chưa chắc đã là cái bạn nhận được.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3115,7 +3267,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Dòng Thần Tượng",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3212,7 +3364,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3257,7 +3409,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Plant, Any Neutral Alignment",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3272,14 +3424,32 @@
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "7 (–2)",
-                  "DEX": "16 (+3)",
-                  "CON": "18 (+4)",
-                  "INT": "11 (+0)",
-                  "WIS": "10 (+0)",
-                  "CHA": "14 (+2)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "7 (–2)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "16 (+3)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "11 (+0)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "14 (+2)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -3317,12 +3487,12 @@
         "typeLabel": "OFFICIAL RECORD · CHARACTER",
         "typeLabel_en": "",
         "aliases": [
-          "Ma Nữ Tro Rừng",
-          "Phù Thủy Tro Đỏ"
+          "Tro Đỏ",
+          "Ma Nữ Tro Rừng"
         ],
         "lead": "Một trong những ma pháp sư cổ xưa nhất còn lưu lại nhân thế, người duy nhất có khả năng xoa dịu cơn cuồng nộ của Ayinviel.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Một trong những ma pháp sư cổ xưa nhất còn lưu lại nhân thế, người duy nhất có khả năng xoa dịu cơn cuồng nộ của Ayinviel.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -3364,6 +3534,45 @@
       }
     },
     {
+      "recordId": "record_thap_tro_do",
+      "operation": "update",
+      "payload": {
+        "recordId": "record_thap_tro_do",
+        "title": "Tháp Tro Đỏ",
+        "title_en": "",
+        "subtitle": "Bí Ẩn Vùng Hoang Mạc Cực Bắc",
+        "subtitle_en": "",
+        "category": "places",
+        "categoryName": "",
+        "categoryName_en": "",
+        "typeLabel": "OFFICIAL RECORD · LOCATION",
+        "typeLabel_en": "",
+        "aliases": [
+          "Tháp Phù Thủy",
+          "Crimson Ash Spire"
+        ],
+        "lead": "Ngọn tháp sừng sững giữa biển tro xám, nơi những luồng ma lực cổ xưa bảo vệ những linh hồn bị trục xuất khỏi ánh trăng.",
+        "lead_en": "",
+        "summary": "Ngọn tháp sừng sững giữa biển tro xám, nơi những luồng ma lực cổ xưa bảo vệ những linh hồn bị trục xuất khỏi ánh trăng.",
+        "summary_en": "",
+        "revision": 2,
+        "sections": [
+          {
+            "id": "overview",
+            "title": "Bí ẩn",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Ngọn tháp không có cửa vào trên bộ, chỉ có thể tiếp cận bằng những cánh cổng ma pháp được kiểm soát bởi Tel-charvia."
+              }
+            ]
+          }
+        ],
+        "relationships": [],
+        "deleted": false
+      }
+    },
+    {
       "recordId": "record_thi_nhieu",
       "operation": "update",
       "payload": {
@@ -3380,7 +3589,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Etar's Manuscript",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3423,7 +3632,7 @@
         ],
         "lead": "Tri thức ma pháp tối cao cho phép người thi triển can thiệp vào các nhánh rẽ thời gian và duy trì thực thể đa điểm.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Tri thức ma pháp tối cao cho phép người thi triển can thiệp vào các nhánh rẽ thời gian và duy trì thực thể đa điểm.",
         "summary_en": "",
         "revision": 2,
         "sections": [
@@ -3459,7 +3668,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3504,7 +3713,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3549,7 +3758,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Tờ nháp của Ayin",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3594,7 +3803,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3639,7 +3848,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3680,7 +3889,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vũ Khí Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -3723,18 +3932,17 @@
         ],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Tri thức thế giới",
         "summary_en": "",
         "revision": 1,
         "sections": [
           {
             "id": "sec_1791816565675_mlsmj3",
             "title": "",
-            "title_en": "",
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Một thế giới được kiến thiết bởi Đấng Sáng Tạo Toru. Lấy học viện Vainheim làm trung tâm, ở đây không có quốc gia, không có quận huyện, không có quân chủ. Dưới sự quản lý trực tiếp của Toru Lord, thế giới Vainheim từ một hạt giống sao nhỏ bé chậm rãi trở thành miền đất hứa mà mọi thần linh đều muốn ghé thăm một lần.",
+                "text": "Một thế giới được kiến thiết bởi Đấng Sáng Tạo Toru. Lấy học viện Vainheim làm trung tâm, ở đây không có quốc gia, không có quận huyện, không có quân chủ. Dưới sự quản lý trực tiếp của Toru Lord, thế giới Vainheim từ một hạt giống sao nhỏ bé chậm rãi trở th��nh miền đất hứa mà mọi thần linh đều muốn ghé thăm một lần.",
                 "text_en": "A world crafted by Creator Toru. Centered around the Vainheim Academy, here there are no nations, no provinces, and no monarchs. Under the direct stewardship of Toru Lord, the realm of Vainheim slowly grew from a modest star-seed into a promised land that every deity longed to visit at least once."
               }
             ]
@@ -3742,33 +3950,32 @@
           {
             "id": "sec_1791816569133_3bpa7j",
             "title": "Thời Đại Thần Thánh",
-            "title_en": "The Divine Era",
             "blocks": [
               {
                 "kind": "callout",
                 "title": "Cấp độ: Thế giới",
-                "title_en": "Scope: World Level",
                 "body": "",
-                "body_en": ""
+                "title_en": "Scope: World Level"
               },
               {
                 "kind": "paragraph",
                 "text": "Mặc dù gọi là Học Viện nhưng bản thân Vainheim là một thế giới rộng lớn, chưa từng có bất cứ tài liệu nào nói đến tận cùng của Vainheim là ở đâu. Toàn bộ thế giới đều là nơi học tập.\n\nTrong tất cả những tài liệu được ghi chép, bản đồ thế giới không quá rộng lớn, dường như mỗi khi đến thời điểm nào đó đất liền sẽ được mở rộng. Mặc dù vậy Học viện Vainheim, đại công trình được xây dựng dưới sự ủy thác của Đấng Sáng Tạo vẫn chiếm một nửa diện tích đại lục.\n\nMột năm có ba mùa lớn: Mùa mưa, mùa hoa và mùa lạnh. Phong thủy thổ nhưỡng đều tốt, trong suốt hàng ngàn năm chưa từng có thiên tai.\n\nNhững sinh linh trong thời đại này có số lượng khoảng bảy ngàn, cũng là những sinh linh cuối cùng có cơ hội ít nhất một lần từng được tiếp xúc với Đấng Sáng Tạo.",
                 "text_en": "Though referred to as an Academy, Vainheim is in truth a vast realm, and no surviving records have ever described where its ultimate borders lie. The entirety of the world serves as a seat of learning.\n\nThroughout all documented chronicles, the known world map was never excessively vast; yet at certain ordained epochs, the continent seemed to expand outward. Even so, the Vainheim Academy—the monumental edifice commissioned by the Creator Himself—still encompasses half of the continental landmass.\n\nA single year comprises three great seasons: the Rain Season, the Bloom Season, and the Frost Season. The climate and earth are blessed, having witnessed zero natural catastrophes over thousands of years.\n\nThe living beings of this era numbered approximately seven thousand, who were also the final souls blessed with the privilege of having directly met the Creator."
               }
-            ]
+            ],
+            "title_en": "The Divine Era"
           },
           {
             "id": "sec_1791816614703_v0zf4f",
             "title": "Thời Đại Nhân Loại",
-            "title_en": "The Mortal Era",
             "blocks": [
               {
                 "kind": "paragraph",
                 "text": "Trong bảy ngàn sinh linh từng được tiếp xúc với Toru Lord, mười hai (?) học viên đầu tiên được tự tay Người dìu dắt sau khi tốt nghiệp liền trở thành những vị thần trông coi và quản lý Vainheim.\n\nNền văn minh nhân loại ổn định và chậm rãi phát triển, 9 chủng tộc của nhân loại và thần linh chung sống vô cùng hòa thuận.",
                 "text_en": "Among the seven thousand beings who once encountered Toru Lord, the first twelve (?) disciples—personally tutored by His hand—graduated to become the guardian deities presiding over Vainheim.\n\nMortal civilization flourished steadily and peacefully, with the nine human races and divine guardians coexisting in profound harmony."
               }
-            ]
+            ],
+            "title_en": "The Mortal Era"
           },
           {
             "id": "sec_1791816644179_2xbs8e",
@@ -3880,6 +4087,11 @@
           }
         ],
         "relationships": [],
+        "themes": {
+          "secondary": [
+            "tinh-tu"
+          ]
+        },
         "deleted": false
       }
     },
@@ -3965,7 +4177,7 @@
               {
                 "kind": "callout",
                 "title": "7 - Kiêu ngạo",
-                "body": "Sự kiêu ngạo được một số người coi là gốc rễ của mọi tội ác và đương nhiên là đặc điểm chung nhất mà một ma cà rồng thực sự phải có. Chúa tể ma cà rồng kiêu kỳ và tự cao gần như khuôn mẫu tỏa ra một khí chất vượt trội khi họ coi thường những nhà thám hiểm ngu ngốc dám thách thức họ."
+                "body": "Sự kiêu ngạo được một số người coi là gốc rễ của mọi tội ác và đương nhiên là đặc điểm chung nhất mà một ma cà rồng thực sự phải có. Chúa tể ma cà rồng kiêu kỳ và tự cao gần như khuôn mẫu tỏa ra một khí chất vượt trội khi họ coi th��ờng những nhà thám hiểm ngu ngốc dám thách thức họ."
               },
               {
                 "kind": "callout",
@@ -4102,7 +4314,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Vật Phẩm Ma Thuật",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -4131,6 +4343,45 @@
       }
     },
     {
+      "recordId": "record_vu_nguyet_thanh",
+      "operation": "update",
+      "payload": {
+        "recordId": "record_vu_nguyet_thanh",
+        "title": "Vụ Nguyệt Thành",
+        "title_en": "",
+        "subtitle": "Cố Đô Sương Mù & Các Hiệp Sĩ",
+        "subtitle_en": "",
+        "category": "places",
+        "categoryName": "",
+        "categoryName_en": "",
+        "typeLabel": "OFFICIAL RECORD · LOCATION",
+        "typeLabel_en": "",
+        "aliases": [
+          "Thành Phố Trăng Sương",
+          "Cố Đô Vụ Nguyệt"
+        ],
+        "lead": "Thành phố cổ quanh năm chìm trong màn sương bàng bạc, từng là trung tâm chính trị và quân sự vinh quang của Zerbrechens.",
+        "lead_en": "",
+        "summary": "Thành phố cổ quanh năm chìm trong màn sương bàng bạc, từng là trung tâm chính trị và quân sự vinh quang của Zerbrechens.",
+        "summary_en": "",
+        "revision": 2,
+        "sections": [
+          {
+            "id": "geography",
+            "title": "Địa lý & Lịch sử",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Được dựng xây bên bờ hồ Nguyệt Ảnh, Vụ Nguyệt Thành nổi danh với những ngọn tháp đá trắng và lâu đài của Thập Nhị Hiệp Sĩ."
+              }
+            ]
+          }
+        ],
+        "relationships": [],
+        "deleted": false
+      }
+    },
+    {
       "recordId": "record_winter_rabbit",
       "operation": "update",
       "payload": {
@@ -4147,7 +4398,7 @@
         "aliases": [],
         "lead": "",
         "lead_en": "",
-        "summary": "",
+        "summary": "Medium Beast, Unaligned",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -4158,18 +4409,36 @@
               {
                 "kind": "image",
                 "text": "Winter Rabbit",
-                "url": "winter_rabbit"
+                "url": "https://etarbox.onrender.com/static/1h-rabit.png"
               },
               {
                 "kind": "stats",
-                "stats": {
-                  "STR": "7 (-2)",
-                  "DEX": "10 (+0)\t",
-                  "CON": "9 (-1)",
-                  "INT": "15 (+2)",
-                  "WIS": "18 (+4)",
-                  "CHA": "13 (+1)"
-                }
+                "items": [
+                  {
+                    "label": "STR",
+                    "value": "7 (-2)"
+                  },
+                  {
+                    "label": "DEX",
+                    "value": "10 (+0)"
+                  },
+                  {
+                    "label": "CON",
+                    "value": "9 (-1)"
+                  },
+                  {
+                    "label": "INT",
+                    "value": "15 (+2)"
+                  },
+                  {
+                    "label": "WIS",
+                    "value": "18 (+4)"
+                  },
+                  {
+                    "label": "CHA",
+                    "value": "13 (+1)"
+                  }
+                ]
               },
               {
                 "kind": "paragraph",
@@ -4215,7 +4484,7 @@
         ],
         "lead": "Một chủng tộc cực kì hiếm gặp và rất ít xuất hiện trong các tài liệu thông thường. Còn gọi là Á Lợi Á Tư theo ngôn ngữ phương Đông. Mặc dù thượng tôn sức mạnh thể chất nhưng các Yali-yasi chưa bao giờ là những kẻ võ phu ngu ngốc, mỗi một Yali-yasi đều là một chuyên gia trong lĩnh vực của riêng họ mà ít người nào bì kịp.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Một chủng tộc cực kì hiếm gặp và rất ít xuất hiện trong các tài liệu thông thường. Còn gọi là Á Lợi Á Tư theo ngôn ngữ phương Đông. Mặc dù thượng tôn sức mạnh thể chất nhưng các Yali-yasi chưa bao giờ là những kẻ võ phu ngu ngốc, mỗi một Yali-yasi đều là một chuyên gia trong lĩnh vực của riêng họ mà ít người nào bì kịp.",
         "summary_en": "",
         "revision": 1,
         "sections": [
@@ -4382,6 +4651,11 @@
           }
         ],
         "relationships": [],
+        "themes": {
+          "secondary": [
+            "tinh-tu"
+          ]
+        },
         "deleted": false
       }
     },
@@ -4404,7 +4678,7 @@
         ],
         "lead": "Một đất nước nhỏ dựa vào phong thổ tươi đẹp cùng tôn giáo phát triển mà tự xưng Vương quốc thánh Zerbrechens.",
         "lead_en": "",
-        "summary": "",
+        "summary": "Một đất nước nhỏ dựa vào phong thổ tươi đẹp cùng tôn giáo phát triển mà tự xưng Vương quốc thánh Zerbrechens.",
         "summary_en": "",
         "revision": 1,
         "sections": [
