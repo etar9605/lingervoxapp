@@ -14,6 +14,7 @@
  *  2. Bản ghi Android Application Record (AAR) → chạm thẻ khi chưa mở app thì Android tự mở Lingervox.
  */
 
+import { registerPlugin } from '@capacitor/core';
 import { isNativeApp } from '../utils/nativePlatform';
 import { looksLikeLgvCredential } from './lgvCredential';
 import { isEncryptedLgvBytes, isEncryptedLgvText } from './lgvCipher';
@@ -69,6 +70,11 @@ interface NativeNfcTag {
   isWritable?: boolean | null;
   canMakeReadOnly?: boolean | null;
   ndefMessage?: NativeNdefRecord[] | null;
+}
+
+interface LaunchTagPlugin {
+  take(): Promise<{ tag: NativeNfcTag | null }>;
+  addListener(event: 'tag', fn: (tag: NativeNfcTag) => void): Promise<{ remove: () => Promise<void> }>;
 }
 
 const TNF_WELL_KNOWN = 1;
@@ -373,6 +379,10 @@ export function startBackgroundCredentialListener(handlers: NfcScanHandlers): ()
     else handlers.onError('not-credential');
   };
   nativeBaseHandler = base;
+  // Thẻ đã dùng để mở app (plugin NFC không bắt được thẻ này) và thẻ chạm khi app đang chạy nền
+  const launchTag = registerPlugin<LaunchTagPlugin>('LaunchTag');
+  const tagListener = launchTag.addListener('tag', base).catch(() => null);
+  launchTag.take().then(({ tag }) => tag && base(tag)).catch(() => {});
   void (async () => {
     if (await isNativeNfcDisabled()) return;
     try {
@@ -382,6 +392,7 @@ export function startBackgroundCredentialListener(handlers: NfcScanHandlers): ()
     }
   })();
   return () => {
+    void tagListener.then((l) => l?.remove());
     if (nativeBaseHandler === base) nativeBaseHandler = null;
     maybeStopNativeSession();
   };

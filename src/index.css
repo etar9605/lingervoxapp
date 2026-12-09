@@ -1340,23 +1340,14 @@ body.ritual-desktop-transparent {
   0% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) scaleX(1);
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   32% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-46deg) skewY(2.2deg) scaleX(0.97);
-    border-top-right-radius: 12% 8%;
-    border-bottom-right-radius: 16% 10%;
-    box-shadow: 40px 0 70px rgba(0, 0, 0, 0.6);
   }
   75% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-136deg) skewY(1deg) scaleX(0.99);
-    border-top-right-radius: 6% 4%;
-    border-bottom-right-radius: 8% 5%;
-    box-shadow: 18px 0 38px rgba(0, 0, 0, 0.32);
   }
   100% {
     opacity: 0;
@@ -1368,26 +1359,18 @@ body.ritual-desktop-transparent {
   0%, 10% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   26% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-28deg) skewY(5.8deg) rotateZ(-1.8deg) scaleX(0.93);
-    border-radius: 0% 52% 68% 0% / 0% 32% 45% 0%;
-    box-shadow: 55px 18px 70px rgba(28, 18, 8, 0.42);
   }
   52% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-82deg) skewY(7.5deg) rotateZ(-2.4deg) scaleX(0.9);
-    border-radius: 0% 64% 78% 0% / 0% 38% 52% 0%;
-    box-shadow: 45px 14px 60px rgba(28, 18, 8, 0.36);
   }
   76% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-138deg) skewY(3.2deg) rotateZ(-0.8deg) scaleX(0.96);
-    border-radius: 0% 35% 45% 0% / 0% 20% 28% 0%;
-    box-shadow: 20px 6px 34px rgba(28, 18, 8, 0.2);
   }
   90%, 100% {
     opacity: 0;
@@ -1399,26 +1382,18 @@ body.ritual-desktop-transparent {
   0%, 24% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   42% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-30deg) skewY(6.4deg) rotateZ(-2deg) scaleX(0.92);
-    border-radius: 0% 56% 72% 0% / 0% 34% 48% 0%;
-    box-shadow: 60px 20px 75px rgba(28, 18, 8, 0.4);
   }
   66% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-86deg) skewY(8.2deg) rotateZ(-2.6deg) scaleX(0.89);
-    border-radius: 0% 68% 82% 0% / 0% 42% 55% 0%;
-    box-shadow: 48px 16px 64px rgba(28, 18, 8, 0.34);
   }
   86% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.4deg) rotateZ(-0.9deg) scaleX(0.96);
-    border-radius: 0% 36% 48% 0% / 0% 22% 30% 0%;
-    box-shadow: 20px 6px 32px rgba(28, 18, 8, 0.18);
   }
   96%, 100% {
     opacity: 0;
@@ -1432,26 +1407,18 @@ body.ritual-desktop-transparent {
   0%, 38% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   56% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-32deg) skewY(6.8deg) rotateZ(-2.2deg) scaleX(0.91);
-    border-radius: 0% 60% 76% 0% / 0% 36% 50% 0%;
-    box-shadow: 65px 22px 85px rgba(22, 14, 5, 0.46);
   }
   78% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-88deg) skewY(8.6deg) rotateZ(-2.8deg) scaleX(0.885);
-    border-radius: 0% 72% 85% 0% / 0% 44% 58% 0%;
-    box-shadow: 52px 16px 68px rgba(22, 14, 5, 0.38);
   }
   92% {
     opacity: 0.95;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.5deg) rotateZ(-1deg) scaleX(0.96);
-    border-radius: 0% 38% 50% 0% / 0% 24% 32% 0%;
-    box-shadow: 24px 8px 38px rgba(22, 14, 5, 0.2);
   }
   100% {
     opacity: 0;
@@ -1625,22 +1592,22 @@ body.ritual-desktop-transparent {
 
 .animate-grimoire-cover-open-rtl {
   animation: grimoireCoverOpenRTL 0.88s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-1 {
   animation: grimoireLeafFlip1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-2 {
   animation: grimoireLeafFlip2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-3 {
   animation: grimoireLeafFlip3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-home-reveal {
@@ -1715,3 +1682,25 @@ body.ritual-desktop-transparent {
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
 }
+
+/* Bóng đổ của trang đang lật: vẽ 1 lần trên lớp riêng, chỉ đổi opacity (animate box-shadow/border-radius
+   bắt vẽ lại cả tờ giấy to hơn màn hình ở mỗi khung hình nên rất giật trên điện thoại) */
+.animate-grimoire-leaf-flip-1::after,
+.animate-grimoire-leaf-flip-2::after,
+.animate-grimoire-leaf-flip-3::after,
+.animate-grimoire-greeting-flip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 55px 18px 72px rgba(28, 18, 8, 0.42);
+  opacity: 0;
+  will-change: opacity;
+}
+.animate-grimoire-leaf-flip-1::after { animation: grimoireLeafShadow1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-leaf-flip-2::after { animation: grimoireLeafShadow2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-leaf-flip-3::after { animation: grimoireLeafShadow3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-greeting-flip::after { animation: grimoireLeafShadow1 2.1s cubic-bezier(0.3, 0.1, 0.22, 1) both; animation-delay: inherit; }
+@keyframes grimoireLeafShadow1 { 0%, 10% { opacity: 0; } 26% { opacity: 1; } 52% { opacity: 0.85; } 76% { opacity: 0.45; } 90%, 100% { opacity: 0; } }
+@keyframes grimoireLeafShadow2 { 0%, 24% { opacity: 0; } 42% { opacity: 1; } 66% { opacity: 0.85; } 86% { opacity: 0.42; } 96%, 100% { opacity: 0; } }
+@keyframes grimoireLeafShadow3 { 0%, 38% { opacity: 0; } 56% { opacity: 1; } 78% { opacity: 0.85; } 92% { opacity: 0.45; } 100% { opacity: 0; } }
