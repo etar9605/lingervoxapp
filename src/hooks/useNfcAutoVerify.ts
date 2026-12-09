@@ -37,6 +37,7 @@ export function useNfcAutoVerify() {
           if (result.ok) {
             const p = result.parsed;
             lastNfcVerification.current = { bearer: p.bearer, at: Date.now() };
+            window.dispatchEvent(new CustomEvent('lingervox:nfc-verified'));
             // activateGuardianIdentity tự hiện thông báo xác thực thành công
             activateGuardianIdentity(p.bearer, p.deityTitle || 'Ma Thần', `nfc-${serialNumber || 'card'}`, {
               authorityLevel: result.verifiedAuthorityLevel,

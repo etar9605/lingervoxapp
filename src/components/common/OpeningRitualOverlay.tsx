@@ -9,26 +9,34 @@ type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 // Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
 const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
 const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
-/** Thời gian 2 trang chào chiếm trước khi 3 trang cũ bắt đầu lật (ms). */
-const GREETING_DELAY_MS = 7600;
+/** Thời điểm 3 trang cũ bắt đầu lật khi có 2 trang chào (khớp nhịp lật của trang chào 2). */
+const GREETING_DELAY_MS = 5800;
 
 function localDayKey(d = new Date()): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-/** Có trang chào không: vừa xác thực bằng thẻ trong lần mở app này và hôm nay chưa chào. */
-function takeNfcGreeting(): { returning: boolean; name: string } | null {
+/** Kiểm tra xem có trang chào chờ hiển thị không (không ghi localStorage để có thể dựng sẵn lớp dưới bìa). */
+function peekNfcGreeting(): { returning: boolean; name: string } | null {
   const v = lastNfcVerification.current;
   if (!v || !v.bearer || Date.now() - v.at > 60_000) return null;
   try {
     const today = localDayKey();
     if (localStorage.getItem(GREETING_DAY_KEY) === today) return null;
     const returning = localStorage.getItem(GREETING_SEEN_KEY) === '1';
-    localStorage.setItem(GREETING_DAY_KEY, today);
-    localStorage.setItem(GREETING_SEEN_KEY, '1');
     return { returning, name: v.bearer };
   } catch {
     return null;
+  }
+}
+
+/** Ghi nhận đã hiển thị trang chào trong hôm nay. */
+function markNfcGreetingShown(): void {
+  try {
+    localStorage.setItem(GREETING_DAY_KEY, localDayKey());
+    localStorage.setItem(GREETING_SEEN_KEY, '1');
+  } catch {
+    // ignore storage errors
   }
 }
 // Tên sách trên bìa nằm sẵn trong video nên mỗi ngôn ngữ một bản (scripts/record-opening-video.cjs)
@@ -687,8 +695,24 @@ export const OpeningRitualOverlay: React.FC = () => {
   const useVideo = !isTransparentDesktop && !isCaptureMode && !videoFailed;
   const videoEndRef = useRef<(() => void) | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [greeting, setGreeting] = useState<{ returning: boolean; name: string } | null>(null);
-  const leafDelay = greeting ? GREETING_DELAY_MS : 0;
+  const [greeting, setGreeting] = useState<{ returning: boolean; name: string } | null>(() => peekNfcGreeting());
+  // Giai đoạn dọn lớp GPU: ẩn bìa & từng trang chào ngay khi lật xong, chỉ kích hoạt 3 trang sau đúng nhịp
+  const [coverDone, setCoverDone] = useState(false);
+  const [greeting1Done, setGreeting1Done] = useState(false);
+  const [greeting2Done, setGreeting2Done] = useState(false);
+  const [mountExtraLeaves, setMountExtraLeaves] = useState(false);
+  const [leavesActive, setLeavesActive] = useState(false);
+
+  // Bắt sự kiện xác thực NFC trong lúc video pháp trận đang phát để dựng sẵn 2 trang chào trước khi bìa mở
+  useEffect(() => {
+    const syncGreeting = () => {
+      if (phase === 'opening' || phase === 'done') return;
+      const g = peekNfcGreeting();
+      if (g) setGreeting(g);
+    };
+    window.addEventListener('lingervox:nfc-verified', syncGreeting);
+    return () => window.removeEventListener('lingervox:nfc-verified', syncGreeting);
+  }, [phase]);
 
   // 68 Galactic Stars in pale blue-violet-white palette matching the app's astral galaxy concept
   const stars = useMemo<StarParticle[]>(() => {
@@ -746,6 +770,12 @@ export const OpeningRitualOverlay: React.FC = () => {
   useEffect(() => {
     const handleReplay = () => {
       setPhase('ritual');
+      setCoverDone(false);
+      setGreeting1Done(false);
+      setGreeting2Done(false);
+      setMountExtraLeaves(false);
+      setLeavesActive(false);
+      setGreeting(peekNfcGreeting());
       setRunKey((k) => k + 1);
     };
     window.addEventListener('lingervox:replay-opening-ritual', handleReplay);
@@ -805,7 +835,9 @@ export const OpeningRitualOverlay: React.FC = () => {
       worldDataReady,
     ]).then(() => {
       if (cancelled) return;
-      setGreeting(takeNfcGreeting());
+      const nextGreeting = peekNfcGreeting();
+      setGreeting(nextGreeting);
+      if (nextGreeting) markNfcGreetingShown();
       setPhase(useVideo ? 'opening' : 'converging');
     });
 
@@ -823,21 +855,42 @@ export const OpeningRitualOverlay: React.FC = () => {
     return () => clearTimeout(openTimer);
   }, [phase]);
 
+  // Step 3: Điều phối vòng đời các lớp trang khi mở sách để GPU di động chỉ xử lý 1–2 lớp cùng lúc
   useEffect(() => {
     if (phase !== 'opening') return;
-    // Có trang chào thì trang chủ chỉ bắt đầu hiện khi 3 trang cũ bắt đầu lật
-    const t = setTimeout(() => window.dispatchEvent(new CustomEvent('lingervox:book-opening-start')), leafDelay);
-    return () => clearTimeout(t);
-  }, [phase, leafDelay]);
+    const timers: number[] = [];
 
-  // Step 3: Complete the book-opening phase after the 3D leather cover & 3 curved pages finish flipping open
-  useEffect(() => {
-    if (phase !== 'opening') return;
-    const doneTimer = setTimeout(() => {
-      setPhase('done');
-    }, 1760 + leafDelay);
-    return () => clearTimeout(doneTimer);
-  }, [phase, leafDelay]);
+    if (!greeting) {
+      setMountExtraLeaves(true);
+      setLeavesActive(true);
+      window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
+      timers.push(window.setTimeout(() => setCoverDone(true), 950));
+      timers.push(window.setTimeout(() => setPhase('done'), 1760));
+    } else {
+      // Ẩn bìa ngay sau khi lật xong (880ms) → giải phóng lớp toàn màn hình
+      timers.push(window.setTimeout(() => setCoverDone(true), 960));
+      // Trang chào 1 lật từ 2750ms (1.35s → xong 4100ms): gỡ bỏ & dựng sẵn Leaf 2–3 dưới Leaf 1
+      timers.push(
+        window.setTimeout(() => {
+          setGreeting1Done(true);
+          setMountExtraLeaves(true);
+        }, 4180)
+      );
+      // Trang chào 2 lật từ 5500ms (1.35s): tại 5800ms nối mượt sang 3 trang cũ + hiện trang chủ
+      timers.push(
+        window.setTimeout(() => {
+          setLeavesActive(true);
+          window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
+        }, GREETING_DELAY_MS)
+      );
+      timers.push(window.setTimeout(() => setGreeting2Done(true), 6920));
+      timers.push(window.setTimeout(() => setPhase('done'), GREETING_DELAY_MS + 1760));
+    }
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [phase, greeting]);
 
   const handleSkipToBookOpen = useCallback(() => {
     if (phase !== 'ritual') return;
@@ -1249,71 +1302,76 @@ export const OpeningRitualOverlay: React.FC = () => {
            ================================================================================= */}
         {(isDissolvingOrOpening || useVideo) && (
           <>
-            {/* LEAF 3 (Page 3 — Directly covers Page 4 [the real Living Page] until 38% of 'opening', then curls open) */}
-            <div
-              className={`
-                absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-10
-                border-r-2 border-[#C4AC82]/80
-                bg-gradient-to-r from-[#DDD0B8] via-[#F4EFE6] to-[#E9DEC9]
-                dark:from-[#141413] dark:via-[#1B1B19] dark:to-[#171715]
-                px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                ${phase === 'opening' ? 'animate-grimoire-leaf-flip-3' : ''}
-              `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
-            >
-              <div className="grimoire-page-spine-shadow" />
-              <div className="grimoire-page-curl-highlight" />
-              <CurvedPageLeadingRoll />
+            {/* LEAF 3 & LEAF 2: khi có trang chào chỉ dựng sau khi trang chào 1 lật xong để không chiếm bộ nhớ GPU sớm */}
+            {(!greeting || mountExtraLeaves) && (
+              <>
+                {/* LEAF 3 (Page 3 — Directly covers Page 4 [the real Living Page] until 38% of leaves turn, then curls open) */}
+                <div
+                  className={`
+                    absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-10
+                    border-r-2 border-[#C4AC82]/80
+                    bg-gradient-to-r from-[#DDD0B8] via-[#F4EFE6] to-[#E9DEC9]
+                    dark:from-[#141413] dark:via-[#1B1B19] dark:to-[#171715]
+                    px-6 sm:px-14 py-[18vh] flex flex-col justify-between
+                    ${leavesActive ? 'animate-grimoire-leaf-flip-3' : ''}
+                  `}
+                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
+                >
+                  <div className="grimoire-page-spine-shadow" />
+                  <div className="grimoire-page-curl-highlight" />
+                  <CurvedPageLeadingRoll />
 
-              <div className="max-w-2xl mx-auto w-full my-auto space-y-5 opacity-40">
-                <div className="text-center font-codex italic text-sm tracking-[0.3em] text-[#8A7255]">
-                  ✦ LIBER III ✦
+                  <div className="max-w-2xl mx-auto w-full my-auto space-y-5 opacity-40">
+                    <div className="text-center font-codex italic text-sm tracking-[0.3em] text-[#8A7255]">
+                      ✦ LIBER III ✦
+                    </div>
+                    <div className="h-px w-3/4 bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent mx-auto" />
+                    <div className="space-y-3 pt-4">
+                      <div className="h-2.5 w-11/12 rounded-full bg-[#8A7255]/25 mx-auto" />
+                      <div className="h-2.5 w-4/5 rounded-full bg-[#8A7255]/20 mx-auto" />
+                      <div className="h-2.5 w-10/12 rounded-full bg-[#8A7255]/22 mx-auto" />
+                    </div>
+                  </div>
+                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/45">
+                    • ◇ •
+                  </div>
                 </div>
-                <div className="h-px w-3/4 bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent mx-auto" />
-                <div className="space-y-3 pt-4">
-                  <div className="h-2.5 w-11/12 rounded-full bg-[#8A7255]/25 mx-auto" />
-                  <div className="h-2.5 w-4/5 rounded-full bg-[#8A7255]/20 mx-auto" />
-                  <div className="h-2.5 w-10/12 rounded-full bg-[#8A7255]/22 mx-auto" />
-                </div>
-              </div>
-              <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/45">
-                • ◇ •
-              </div>
-            </div>
 
-            {/* LEAF 2 (Page 2 — Deeply arched flexible parchment leaf) */}
-            <div
-              className={`
-                absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-20
-                border-r-2 border-[#BEA478]/85
-                bg-gradient-to-r from-[#D8C8AE] via-[#EFE7D8] to-[#E4D6BE]
-                dark:from-[#131311] dark:via-[#191917] dark:to-[#151513]
-                px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                ${phase === 'opening' ? 'animate-grimoire-leaf-flip-2' : ''}
-              `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
-            >
-              <div className="grimoire-page-spine-shadow" />
-              <div className="grimoire-page-curl-highlight" />
-              <CurvedPageLeadingRoll />
+                {/* LEAF 2 (Page 2 — Deeply arched flexible parchment leaf) */}
+                <div
+                  className={`
+                    absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-20
+                    border-r-2 border-[#BEA478]/85
+                    bg-gradient-to-r from-[#D8C8AE] via-[#EFE7D8] to-[#E4D6BE]
+                    dark:from-[#131311] dark:via-[#191917] dark:to-[#151513]
+                    px-6 sm:px-14 py-[18vh] flex flex-col justify-between
+                    ${leavesActive ? 'animate-grimoire-leaf-flip-2' : ''}
+                  `}
+                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
+                >
+                  <div className="grimoire-page-spine-shadow" />
+                  <div className="grimoire-page-curl-highlight" />
+                  <CurvedPageLeadingRoll />
 
-              <div className="max-w-xl mx-auto w-full my-auto space-y-5 opacity-45">
-                <div className="w-24 h-24 rounded-full border border-[#8A7255]/35 mx-auto flex items-center justify-center">
-                  <span className="font-codex text-xl text-[#8A7255]/50">◇</span>
+                  <div className="max-w-xl mx-auto w-full my-auto space-y-5 opacity-45">
+                    <div className="w-24 h-24 rounded-full border border-[#8A7255]/35 mx-auto flex items-center justify-center">
+                      <span className="font-codex text-xl text-[#8A7255]/50">◇</span>
+                    </div>
+                    <div className="h-px w-2/3 bg-gradient-to-r from-transparent via-[#8A7255]/45 to-transparent mx-auto" />
+                    <div className="space-y-2.5 pt-2">
+                      <div className="h-2 w-full rounded-full bg-[#8A7255]/25" />
+                      <div className="h-2 w-5/6 rounded-full bg-[#8A7255]/20 mx-auto" />
+                      <div className="h-2 w-4/6 rounded-full bg-[#8A7255]/25 mx-auto" />
+                    </div>
+                  </div>
+                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50">
+                    • ◇ •
+                  </div>
                 </div>
-                <div className="h-px w-2/3 bg-gradient-to-r from-transparent via-[#8A7255]/45 to-transparent mx-auto" />
-                <div className="space-y-2.5 pt-2">
-                  <div className="h-2 w-full rounded-full bg-[#8A7255]/25" />
-                  <div className="h-2 w-5/6 rounded-full bg-[#8A7255]/20 mx-auto" />
-                  <div className="h-2 w-4/6 rounded-full bg-[#8A7255]/25 mx-auto" />
-                </div>
-              </div>
-              <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50">
-                • ◇ •
-              </div>
-            </div>
+              </>
+            )}
 
-            {/* LEAF 1 (Page 1 / Flyleaf — Deeply arched flexible parchment leaf) */}
+            {/* LEAF 1 (Page 1 / Flyleaf — luôn làm nền tĩnh dưới trang chào 2, chỉ kích hoạt lật khi leavesActive) */}
             <div
               className={`
                 absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-30
@@ -1321,9 +1379,9 @@ export const OpeningRitualOverlay: React.FC = () => {
                 bg-gradient-to-r from-[#D2C0A3] via-[#E8DEC9] to-[#DDD0B6]
                 dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
                 px-6 sm:px-14 py-[18vh] flex items-center justify-center
-                ${phase === 'opening' ? 'animate-grimoire-leaf-flip-1' : ''}
+                ${leavesActive ? 'animate-grimoire-leaf-flip-1' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1337,63 +1395,130 @@ export const OpeningRitualOverlay: React.FC = () => {
               </div>
             </div>
 
-            {/* 2 TRANG CHÀO MA THẦN (mở app bằng thẻ NFC, 1 lần/ngày): nằm trên 3 trang cũ, lật chậm cho kịp đọc */}
-            {greeting && phase === 'opening' && (
+            {/* 2 TRANG CHÀO MA THẦN (mở app bằng thẻ NFC, 1 lần/ngày):
+                Dựng sẵn dưới bìa (không giật khung hình đầu), đồng bộ font font-codex & họa tiết vòng tròn/đường kẻ cổ điển với 3 trang sau */}
+            {greeting && (
               <>
-                {[
-                  {
-                    z: 'z-[32]',
-                    flipDelay: 6400,
-                    textDelay: 4300,
-                    content: (
-                      <div className="text-center font-codex italic text-[#8A7255] space-y-6">
-                        <div className="text-sm tracking-[0.3em] opacity-70">• ◇ •</div>
-                        <div className="text-5xl sm:text-6xl font-grimoire-title not-italic tracking-wide text-[#6E5536] dark:text-[#C8AE88]">
-                          {greeting.name}
-                        </div>
-                        <div className="h-px w-40 mx-auto bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent" />
-                      </div>
-                    ),
-                  },
-                  {
-                    z: 'z-[34]',
-                    flipDelay: 3300,
-                    textDelay: 700,
-                    content: (
-                      <div className="text-center font-codex italic text-[#8A7255] space-y-5">
-                        <div className="text-sm tracking-[0.3em] opacity-70">✦</div>
-                        <div className="text-2xl sm:text-3xl tracking-[0.12em] leading-relaxed text-[#6E5536] dark:text-[#C8AE88]">
-                          {greeting.returning
-                            ? strings.t('Chào mừng quay lại,', 'Welcome back,')
-                            : strings.t('Chào mừng đã đến,', 'Welcome,')}
-                          <br />
-                          <span className="text-4xl sm:text-5xl font-grimoire-title not-italic tracking-wide">Ma Thần</span>
-                        </div>
-                        <div className="text-xs tracking-[0.25em] opacity-60">• ◇ •</div>
-                      </div>
-                    ),
-                  },
-                ].map((pg) => (
+                {!greeting2Done && (
                   <div
-                    key={pg.z}
                     className={`
-                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] ${pg.z}
-                      border-r-2 border-[#B29568]/90
-                      bg-gradient-to-r from-[#D2C0A3] via-[#E8DEC9] to-[#DDD0B6]
+                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-[32]
+                      border-r-2 border-[#B09366]/90
+                      bg-gradient-to-r from-[#CFC0A2] via-[#E7DDC8] to-[#DBCEB4]
                       dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
-                      px-6 sm:px-14 py-[18vh] flex items-center justify-center
-                      animate-grimoire-greeting-flip
+                      px-6 sm:px-14 py-[18vh] flex flex-col justify-between
+                      ${phase === 'opening' ? 'animate-grimoire-greeting-flip' : ''}
                     `}
-                    style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${pg.flipDelay}ms` }}
+                    style={{
+                      transformOrigin: 'left center',
+                      backfaceVisibility: 'hidden',
+                      contain: 'layout style paint',
+                      animationDelay: phase === 'opening' ? '5500ms' : undefined,
+                    }}
                   >
                     <div className="grimoire-page-spine-shadow" />
                     <div className="grimoire-page-curl-highlight" />
                     <CurvedPageLeadingRoll />
-                    <div className="animate-grimoire-greeting-text" style={{ animationDelay: `${pg.textDelay}ms` }}>
-                      {pg.content}
+
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
+                      {strings.t('✦ KÝ DANH ✦', '✦ SIGNATORY ✦')}
+                    </div>
+
+                    <div
+                      className={`relative max-w-xl mx-auto w-full my-auto flex flex-col items-center justify-center text-center ${
+                        phase === 'opening' ? 'animate-grimoire-greeting-text' : 'opacity-0'
+                      }`}
+                      style={{ animationDelay: phase === 'opening' ? '3200ms' : undefined }}
+                    >
+                      {/* Vòng tròn đồng tâm nối nhịp thị giác với vòng EX LIBRIS ở trang 1 bên dưới */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute w-48 h-48 sm:w-56 sm:h-56 rounded-full border border-[#8A7255]/25 dark:border-[#BFA886]/20 flex items-center justify-center"
+                      >
+                        <div className="w-[88%] h-[88%] rounded-full border border-[#8A7255]/14 dark:border-[#BFA886]/12" />
+                      </div>
+
+                      <div className="relative z-10 space-y-4 px-4 w-full">
+                        <div className="font-codex text-base text-[#8A7255]/65 dark:text-[#C8AE88]/70">
+                          ✦
+                        </div>
+                        <div className="h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto" />
+                        <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#E2CFAF] break-words max-w-[80vw] mx-auto">
+                          {greeting.name}
+                        </div>
+                        <div className="h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto" />
+                      </div>
+                    </div>
+
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
+                      • ◇ •
                     </div>
                   </div>
-                ))}
+                )}
+
+                {!greeting1Done && (
+                  <div
+                    className={`
+                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-[34]
+                      border-r-2 border-[#AC8E61]/90
+                      bg-gradient-to-r from-[#CCBA9C] via-[#E5DAC4] to-[#D9CBB0]
+                      dark:from-[#11100F] dark:via-[#161513] dark:to-[#131211]
+                      px-6 sm:px-14 py-[18vh] flex flex-col justify-between
+                      ${phase === 'opening' ? 'animate-grimoire-greeting-flip' : ''}
+                    `}
+                    style={{
+                      transformOrigin: 'left center',
+                      backfaceVisibility: 'hidden',
+                      contain: 'layout style paint',
+                      animationDelay: phase === 'opening' ? '2750ms' : undefined,
+                    }}
+                  >
+                    <div className="grimoire-page-spine-shadow" />
+                    <div className="grimoire-page-curl-highlight" />
+                    <CurvedPageLeadingRoll />
+
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
+                      {strings.t('✦ BẢN THẢO DU NGỮ ✦', '✦ LINGERVOX CODEX ✦')}
+                    </div>
+
+                    <div
+                      className={`max-w-xl mx-auto w-full my-auto text-center space-y-5 ${
+                        phase === 'opening' ? 'animate-grimoire-greeting-text' : 'opacity-0'
+                      }`}
+                      style={{ animationDelay: phase === 'opening' ? '420ms' : undefined }}
+                    >
+                      <div className="w-20 h-20 rounded-full border border-[#8A7255]/35 dark:border-[#BFA886]/28 mx-auto relative flex items-center justify-center">
+                        <div className="absolute inset-1.5 rounded-full border border-[#8A7255]/20 dark:border-[#BFA886]/16" />
+                        <span className="font-codex text-lg text-[#8A7255]/70 dark:text-[#C8AE88]/75">
+                          ✦
+                        </span>
+                      </div>
+
+                      <div className="h-px w-48 sm:w-64 bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent mx-auto" />
+
+                      <div className="space-y-1.5">
+                        <div className="font-codex italic text-xl sm:text-2xl tracking-[0.14em] leading-relaxed text-[#7A6144] dark:text-[#BCA585]">
+                          {greeting.returning
+                            ? strings.t('Chào mừng quay lại,', 'Welcome back,')
+                            : strings.t('Chào mừng đã đến,', 'Welcome,')}
+                        </div>
+                        <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.12em] text-[#5B452B] dark:text-[#DCC7A6]">
+                          Ma Thần
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto">
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#C8AE88]/60">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/45" />
+                      </div>
+                    </div>
+
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
+                      • ◇ •
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </>
@@ -1402,6 +1527,7 @@ export const OpeningRitualOverlay: React.FC = () => {
         {/* =================================================================================
             TOP CONTINUOUS PLANE: COSMIC RITUAL -> BLIND-TOOLED BLACK LEATHER BOOK COVER
            ================================================================================= */}
+        {!coverDone && (
         <div
           className={`
             absolute inset-0 w-full h-full z-40 flex items-center justify-center overflow-hidden
@@ -2013,6 +2139,7 @@ export const OpeningRitualOverlay: React.FC = () => {
           </>
           )}
         </div>
+        )}
       </div>
     </div>
   );
