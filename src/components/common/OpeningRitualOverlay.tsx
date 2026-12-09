@@ -5,7 +5,6 @@ import { getFrameUrl } from '../../data/frames';
 
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 
-const OPENING_VIDEO_URL = '/assets/ritual/opening.mp4';
 
 // Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
 const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
@@ -32,8 +31,12 @@ function takeNfcGreeting(): { returning: boolean; name: string } | null {
     return null;
   }
 }
-const OPENING_VIDEO_FIRST_FRAME = '/assets/ritual/opening-first.webp';
-const OPENING_VIDEO_LAST_FRAME = '/assets/ritual/opening-last.webp';
+// Tên sách trên bìa nằm sẵn trong video nên mỗi ngôn ngữ một bản (scripts/record-opening-video.cjs)
+const openingVideo = (suffix: string) => ({
+  url: `/assets/ritual/opening${suffix}.mp4`,
+  first: `/assets/ritual/opening${suffix}-first.webp`,
+  last: `/assets/ritual/opening${suffix}-last.webp`,
+});
 
 const BLACK_LEATHER_REF_URL =
   '/assets/aistudio/elegant-black-texture-of-a-book-cover_9937044__1__2342bf3e.jpg';
@@ -672,6 +675,7 @@ export const OpeningRitualOverlay: React.FC = () => {
   const [runKey, setRunKey] = useState<number>(0);
   const [isTransparentDesktop] = useState<boolean>(() => detectDesktopTransparentMode());
   const logoUrl = getFrameUrl('logoapp');
+  const video = openingVideo(strings.t('', '-en'));
 
   // Điện thoại: phát video dựng sẵn của pháp trận (mượt hơn nhiều so với vẽ trực tiếp).
   // ?ritualCapture dùng khi dựng lại video (scripts/record-opening-video.cjs) để vẽ bản gốc.
@@ -1408,7 +1412,7 @@ export const OpeningRitualOverlay: React.FC = () => {
           {useVideo ? (
             phase === 'opening' ? (
               <img
-                src={OPENING_VIDEO_LAST_FRAME}
+                src={video.last}
                 alt=""
                 className="absolute inset-0 w-full h-full object-cover"
                 draggable={false}
@@ -1417,8 +1421,8 @@ export const OpeningRitualOverlay: React.FC = () => {
               <video
                 key={runKey}
                 ref={videoRef}
-                src={OPENING_VIDEO_URL}
-                poster={OPENING_VIDEO_FIRST_FRAME}
+                src={video.url}
+                poster={video.first}
                 className="absolute inset-0 w-full h-full object-cover"
                 autoPlay
                 muted
