@@ -201,10 +201,10 @@
 
   :root {
     color-scheme: only light;
-    --color-paper: #F4EFE6;
-    --color-paper-card: #EAE2D3; /* Nền thẻ: tông giấy trầm, đặc (thay cho nền pha trong suốt) */
-    --color-paper-raised: #EFE8DA; /* Warm antique beige parchment, eliminating blinding contrast */
-    --color-paper-sunken: #E8DFCF;
+    --color-paper: #F5EFE7;
+    --color-paper-card: #ECE1D4; /* Nền thẻ: tông giấy kem ấm, đặc (cân ấm đỏ để không bị ánh xanh rêu) */
+    --color-paper-raised: #F0E7DC; /* Warm antique parchment, eliminating blinding contrast */
+    --color-paper-sunken: #E9DDD0;
     --color-ink: #26221E;
     --color-ink-secondary: #5C5449;
     --color-ink-muted: #8C8070;
@@ -222,7 +222,7 @@
     --color-border-strong: rgba(150, 130, 105, 0.48);
 
     /* Softer vintage parchment hover states */
-    --color-hover-bg: #EAE2D2;
+    --color-hover-bg: #EBE0D2;
     --color-hover-tint: rgba(214, 185, 135, 0.14);
     --color-hover-border: #C4A575;
     --color-hover-glow: rgba(196, 165, 117, 0.18);
@@ -230,11 +230,11 @@
 
   .dark {
     color-scheme: dark;
-    /* Khói trà cổ trung tính - Neutral Antique Smoked Tea Ash */
-    --color-paper: #181817; /* Khói trà mun trung tính, dịu mắt và có chiều sâu */
-    --color-paper-card: #1F1F1D; /* Nền thẻ: tông khói trầm, đặc */
-    --color-paper-raised: #222220; /* Thẻ bề mặt khói trà trầm mộc, phẳng mịn và êm ái */
-    --color-paper-sunken: #121211; /* Đáy lõm sâu mực mun */
+    /* Khói trà cổ ấm - Warm Antique Smoked Tea Ash (cân tông ấm 30° thay cho 60° ô liu) */
+    --color-paper: #191817; /* Khói trà mun ấm, dịu mắt và có chiều sâu */
+    --color-paper-card: #211F1D; /* Nền thẻ: tông khói trầm, đặc */
+    --color-paper-raised: #242220; /* Thẻ bề mặt khói trà trầm mộc, phẳng mịn và êm ái */
+    --color-paper-sunken: #131211; /* Đáy lõm sâu mực mun */
     --color-ink: #D6D2CA; /* Ngà trà mộc mềm mại, triệt tiêu hoàn toàn chói mắt */
     --color-ink-secondary: #9E9A91; /* Khói sương trung tính */
     --color-ink-muted: #736F67; /* Trầm khói */
@@ -254,7 +254,7 @@
     --color-border-strong: rgba(180, 172, 160, 0.28);
 
     /* Dark mode hover states - chuyển tiếp khói trà dịu mắt */
-    --color-hover-bg: #292926;
+    --color-hover-bg: #2B2825;
     --color-hover-tint: rgba(190, 180, 165, 0.08);
     --color-hover-border: #6E685E;
     --color-hover-glow: rgba(0, 0, 0, 0.35);
@@ -304,28 +304,28 @@
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: transparent url('/assets/backgrounds/paper-light.webp') center / cover no-repeat;
-  opacity: 0.68;
+  background: transparent url('/assets/backgrounds/paper-light.webp?v=2') center / cover no-repeat;
+  opacity: 0.56;
 }
 
 .dark .vintage-parchment-texture {
-  background-image: url('/assets/backgrounds/paper-dark.webp');
-  opacity: 0.68;
+  background-image: url('/assets/backgrounds/paper-dark.webp?v=2');
+  opacity: 0.56;
 }
 
 /* Màn hình dọc: dùng bản xoay dọc để vết loang vẫn nằm ở các góc */
 @media (orientation: portrait) {
   .vintage-parchment-texture {
-    background-image: url('/assets/backgrounds/paper-light-portrait.webp');
+    background-image: url('/assets/backgrounds/paper-light-portrait.webp?v=2');
   }
   .dark .vintage-parchment-texture {
-    background-image: url('/assets/backgrounds/paper-dark-portrait.webp');
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=2');
   }
 }
 
 /* ===== Trang giấy viết (xem sự kiện / mô tả đầy đủ) ===== */
 .paper-sheet {
-  --sheet-bg: #F5EEDF;
+  --sheet-bg: #F6EEE3;
   --sheet-line: rgba(122, 96, 62, 0.13);
   --sheet-margin: rgba(178, 74, 62, 0.28);
   --sheet-ink: #2A2219;
@@ -790,7 +790,7 @@ div::-webkit-scrollbar-track,
 div::-webkit-scrollbar-track-piece,
 .codex-scroll::-webkit-scrollbar-track,
 .codex-scroll::-webkit-scrollbar-track-piece {
-  background-color: #E8DFCF;
+  background-color: #E9DDD0;
 }
 
 ::-webkit-scrollbar-thumb,
@@ -809,7 +809,7 @@ div::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-corner,
 div::-webkit-scrollbar-corner,
 .codex-scroll::-webkit-scrollbar-corner {
-  background-color: #E8DFCF;
+  background-color: #E9DDD0;
 }
 
 html.dark::-webkit-scrollbar-track,
@@ -820,7 +820,7 @@ html.dark::-webkit-scrollbar-track-piece,
 .dark div::-webkit-scrollbar-track-piece,
 .dark .codex-scroll::-webkit-scrollbar-track,
 .dark .codex-scroll::-webkit-scrollbar-track-piece {
-  background-color: #181817;
+  background-color: #191817;
 }
 
 html.dark::-webkit-scrollbar-thumb,
@@ -842,7 +842,7 @@ html.dark::-webkit-scrollbar-corner,
 .dark ::-webkit-scrollbar-corner,
 .dark div::-webkit-scrollbar-corner,
 .dark .codex-scroll::-webkit-scrollbar-corner {
-  background-color: #181817;
+  background-color: #191817;
 }
 
 /* Harmonious Antique Dark Mode Buttons (Eliminates glaring bright yellow blocks in dark mode) */
@@ -1169,7 +1169,7 @@ html.dark::-webkit-scrollbar-corner,
   position: relative;
   border-radius: 6px !important;
   border: 1px solid var(--color-border-strong);
-  background: linear-gradient(180deg, rgba(239, 232, 218, 0.85) 0%, rgba(232, 223, 207, 0.55) 100%);
+  background: linear-gradient(180deg, rgba(240, 231, 220, 0.85) 0%, rgba(233, 221, 208, 0.55) 100%);
   box-shadow:
     inset 0 0 0 3px var(--color-paper),
     inset 0 0 0 4px var(--color-border),
@@ -1178,7 +1178,7 @@ html.dark::-webkit-scrollbar-corner,
 
 .dark .grimoire-infocard {
   border-color: rgba(178, 159, 136, 0.28);
-  background: linear-gradient(180deg, rgba(38, 37, 34, 0.92) 0%, rgba(28, 28, 26, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(39, 37, 34, 0.92) 0%, rgba(30, 28, 26, 0.85) 100%);
   box-shadow:
     inset 0 0 0 3px var(--color-paper),
     inset 0 0 0 4px rgba(160, 148, 132, 0.14),
@@ -1683,13 +1683,35 @@ body.ritual-desktop-transparent {
   animation: grimoireGreetingFlip 1.35s cubic-bezier(0.32, 0.08, 0.22, 1) both;
   will-change: transform, opacity;
 }
-.animate-grimoire-greeting-text {
-  animation: grimoireGreetingTextIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+
+/* Hiệu ứng mực viết từng chữ siêu nhẹ: chỉ dùng opacity + translate3d, không reflow, xong trước khi trang lật */
+.animate-grimoire-ink-char {
+  display: inline-block;
+  animation: grimoireInkChar 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes grimoireGreetingTextIn {
-  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+@keyframes grimoireInkChar {
+  0% {
+    opacity: 0;
+    transform: translate3d(-1.5px, 2.5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-grimoire-rule-draw {
+  animation: grimoireRuleDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes grimoireRuleDraw {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
 /* Bóng đổ mép phải của trang đang lật: dùng dải gradient nhẹ 64px thay vì box-shadow blur 72px toàn màn hình → mượt 60fps trên điện thoại */
