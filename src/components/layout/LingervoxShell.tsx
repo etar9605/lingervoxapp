@@ -148,26 +148,22 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
   }, [routeKey]);
 
   // Book Page Flip Transition
-  const [isPageFlipping, setIsPageFlipping] = useState(false);
-  const [pageFlipDirection, setPageFlipDirection] = useState<'forward' | 'backward'>('forward');
-  const prevRouteKeyRef = useRef<string>('');
+  // Bật hiệu ứng ngay trong lần render đổi trang (không đợi useEffect): trước đây trang mới hiện ra 1 khung hình
+  // rồi mới bắt đầu lật → cảm giác trễ và giật.
+  const [flipState, setFlipState] = useState<{ key: string; direction: 'forward' | 'backward' } | null>(null);
+  const [lastRouteKey, setLastRouteKey] = useState(routeKey);
+  if (lastRouteKey !== routeKey) {
+    setLastRouteKey(routeKey);
+    setFlipState(isBookFlipEnabled ? { key: routeKey, direction: navigationDirection || 'forward' } : null);
+  }
+  const isPageFlipping = flipState?.key === routeKey;
+  const pageFlipDirection = flipState?.direction || 'forward';
 
   useEffect(() => {
-    const previousKey = prevRouteKeyRef.current;
-    prevRouteKeyRef.current = routeKey;
-    if (previousKey && previousKey !== routeKey) {
-      if (isBookFlipEnabled) {
-        setPageFlipDirection(navigationDirection || 'forward');
-        setIsPageFlipping(true);
-        const timer = setTimeout(() => {
-          setIsPageFlipping(false);
-        }, 440);
-        return () => clearTimeout(timer);
-      } else {
-        setIsPageFlipping(false);
-      }
-    }
-  }, [routeKey, navigationDirection, isBookFlipEnabled]);
+    if (!flipState) return;
+    const timer = setTimeout(() => setFlipState(null), 440);
+    return () => clearTimeout(timer);
+  }, [flipState]);
 
   // Restore window scroll ONCE when navigating backward to a previous standard page
   const lastRestoredShellKeyRef = useRef<string>('');

@@ -1,3 +1,4 @@
+import { Collapse } from '../common/PageKit';
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
@@ -354,7 +355,7 @@ export const RecordsIndexView: React.FC = () => {
               </button>
 
               {/* Collapsible Content */}
-              {isOpen && (
+              <Collapse open={isOpen}>
                 <div className="px-5 pb-5 pt-1 space-y-2.5">
                   <AstralDivider verticalPadding="pb-1.5" />
                   {recordsInCat.length === 0 ? (
@@ -396,7 +397,7 @@ export const RecordsIndexView: React.FC = () => {
                     })
                   )}
                 </div>
-              )}
+              </Collapse>
             </div>
           );
         })}

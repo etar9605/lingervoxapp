@@ -24,7 +24,7 @@ import { LifeEditorModal } from './LifeEditorModal';
 import { TextPreview } from './PaperSheet';
 import { EventEditorModal } from './EventEditorModal';
 import { AstralDivider } from '../layout/AstralDivider';
-import {
+import { Collapse,
   PageHeader,
   LabelAction,
   ListFrame,
@@ -522,7 +522,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {facts.length > 0 && (
         <section className="mt-10">
           <SectionTitle {...sec('profile')}>{strings.t('Hồ sơ', 'Profile')}</SectionTitle>
-          {sec('profile').open && (
+          <Collapse open={sec('profile').open}>
             <div className="pl-4">
           <div className="space-y-3">
             {facts.map((f, i) => (
@@ -530,7 +530,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
             ))}
           </div>
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -538,7 +538,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {life.appearance && life.appearance.trim() && (
         <section className="mt-10">
           <SectionTitle {...sec('appearance')}>{strings.t('Ngoại hình', 'Appearance')}</SectionTitle>
-          {sec('appearance').open && (
+          <Collapse open={sec('appearance').open}>
             <div className="pl-4">
               <TextPreview
                 title={`${life.name} · ${strings.t('Ngoại hình', 'Appearance')}`}
@@ -547,7 +547,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
                 className="font-reading text-[15px] leading-relaxed text-[var(--color-ink-secondary)]"
               />
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -555,7 +555,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {life.faction && life.faction.trim() && (
         <section className="mt-10">
           <SectionTitle {...sec('faction')}>{strings.t('Phe phái', 'Faction')}</SectionTitle>
-          {sec('faction').open && (
+          <Collapse open={sec('faction').open}>
             <div className="pl-4">
               <TextPreview
                 title={`${life.name} · ${strings.t('Phe phái', 'Faction')}`}
@@ -564,7 +564,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
                 className="font-reading text-[15px] leading-relaxed text-[var(--color-ink-secondary)]"
               />
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -572,7 +572,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {life.faith && life.faith.trim() && (
         <section className="mt-10">
           <SectionTitle {...sec('faith')}>{strings.t('Tín ngưỡng', 'Faith')}</SectionTitle>
-          {sec('faith').open && (
+          <Collapse open={sec('faith').open}>
             <div className="pl-4">
               <TextPreview
                 title={`${life.name} · ${strings.t('Tín ngưỡng', 'Faith')}`}
@@ -581,7 +581,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
                 className="font-reading text-[15px] leading-relaxed text-[var(--color-ink-secondary)]"
               />
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -589,7 +589,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {(life.relationships || []).length > 0 && (
         <section className="mt-10">
           <SectionTitle {...sec('relations')} count={(life.relationships || []).length}>{strings.t('Quan hệ', 'Relationships')}</SectionTitle>
-          {sec('relations').open && (
+          <Collapse open={sec('relations').open}>
             <div className="pl-4">
           <div className="space-y-3">
             {(life.relationships || []).map((rel) => (
@@ -601,7 +601,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
             ))}
           </div>
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -609,7 +609,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {(confirmedLinks.length > 0 || linkSuggestions.length > 0) && (
         <section className="mt-10">
           <SectionTitle {...sec('links')} count={confirmedLinks.length}>{strings.t('Liên kết', 'Links')}</SectionTitle>
-          {sec('links').open && (
+          <Collapse open={sec('links').open}>
             <div className="pl-4">
 
           {linkSuggestions.length > 0 && (
@@ -683,7 +683,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
             </div>
           )}
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -691,7 +691,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
       {images.length > 0 && (
         <section className="mt-10">
           <SectionTitle {...sec('images')} count={images.length}>{strings.t('Hình ảnh', 'Images')}</SectionTitle>
-          {sec('images').open && (
+          <Collapse open={sec('images').open}>
             <div className="pl-4">
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
             {images.map((img, idx) => {
@@ -731,7 +731,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
             })}
           </div>
             </div>
-          )}
+          </Collapse>
         </section>
       )}
 
@@ -776,7 +776,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
         >
           {strings.t('Dòng đời', 'Life')}
         </SectionTitle>
-          {sec('timeline').open && (
+          <Collapse open={sec('timeline').open}>
             <div className="pl-4">
 
         {structureMode === 'timeline' ? (
@@ -849,7 +849,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
           </ListFrame>
         )}
             </div>
-          )}
+          </Collapse>
         </section>
 
       {/* Xem ảnh */}

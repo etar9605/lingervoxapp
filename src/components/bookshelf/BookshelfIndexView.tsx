@@ -27,7 +27,7 @@ import {
   extractSectionsWithText,
   findBestMatchingSection,
 } from '../../utils/searchIndex';
-import {
+import { Collapse,
   ListFrame,
   SectionLabel,
   LabelAction,
@@ -352,7 +352,7 @@ export const BookshelfIndexView: React.FC = () => {
           />
         </button>
 
-        {isOpen && (
+        <Collapse open={isOpen}>
           <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-4">
             {items.length === 0 ? (
               <div className="px-4 py-4 text-xs text-[var(--color-ink-muted)] font-reading flex items-center justify-between gap-3">
@@ -389,7 +389,7 @@ export const BookshelfIndexView: React.FC = () => {
               ))
             )}
           </div>
-        )}
+        </Collapse>
       </div>
     );
   };

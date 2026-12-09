@@ -1710,3 +1710,15 @@ body.ritual-desktop-transparent {
   );
 }
 
+
+/* Ảnh minh họa trên thẻ điển tịch: mờ đều ở mép trái và mép dưới (trước đây mask elip để lộ đường cắt phẳng ở góc dưới trái) */
+.codex-card-art-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 52%),
+    linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.4) 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 52%),
+    linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.4) 78%, transparent 100%);
+  mask-composite: intersect;
+}
