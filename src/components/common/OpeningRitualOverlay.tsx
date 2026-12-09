@@ -495,7 +495,7 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
     <svg
       viewBox="0 0 320 320"
       className="w-full h-full pointer-events-none overflow-visible"
-      style={{ overflow: 'visible' }}
+      style={{ overflow: 'visible', willChange: 'transform' }}
       aria-hidden="true"
     >
       <defs>
@@ -536,26 +536,32 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
           </React.Fragment>
         ))}
 
-        <filter id="cometBreathingGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        {/* Quầng đầu sao chổi bằng gradient: đầu sao di chuyển mỗi khung hình, feGaussianBlur ở đây rất tốn */}
+        <radialGradient id="cometHeadHalo">
+          <stop offset="0%" stopColor="#DCE8FF" stopOpacity="0.55" />
+          <stop offset="45%" stopColor="#DCE8FF" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#DCE8FF" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="cometStarHalo">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.7" />
+          <stop offset="40%" stopColor="#FFFFFF" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </radialGradient>
 
         {/* Pure diffused mist filter for the tail aura — NO SourceGraphic so it never forms a white border */}
         <filter id="cometAuraMist" x="-80%" y="-80%" width="260%" height="260%">
           <feGaussianBlur stdDeviation="3.6" />
         </filter>
 
-        <filter id="stardustMoteGlow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="1.35" result="moteBlur" />
-          <feMerge>
-            <feMergeNode in="moteBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
+        {/* Quầng sáng hạt bụi bằng gradient (thay feGaussianBlur trên cả nhóm, vốn phải tính lại mỗi khung hình) */}
+        {DUST_COLORS.map((c, i) => (
+          <radialGradient key={c} id={`stardustMoteGlow-${i}`}>
+            <stop offset="0%" stopColor={c} stopOpacity="1" />
+            <stop offset="40%" stopColor={c} stopOpacity="0.7" />
+            <stop offset="65%" stopColor={c} stopOpacity="0.2" />
+            <stop offset="100%" stopColor={c} stopOpacity="0" />
+          </radialGradient>
+        ))}
       </defs>
 
       {/* STAGE 1 OF GRAND ARRAY (INNER MAGIC CIRCLE):
@@ -650,10 +656,11 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
       {[0, 1].map((idx) => (
         <React.Fragment key={idx}>
           {/* Dispersing sparkling stardust wake */}
-          <g ref={dustContainerRefs[idx]} filter="url(#stardustMoteGlow)">
+          <g ref={dustContainerRefs[idx]}>
             {Array.from({ length: MOTES_PER_COMET }, (_, mIdx) => {
               const isDiamond = mIdx % 4 === 0;
-              const color = DUST_COLORS[(mIdx + idx) % DUST_COLORS.length];
+              const colorIdx = (mIdx + idx) % DUST_COLORS.length;
+              const color = DUST_COLORS[colorIdx];
               const r = mIdx % 4 === 0 ? 1.85 : mIdx % 2 === 0 ? 1.35 : 0.95;
               return isDiamond ? (
                 <path
@@ -663,7 +670,7 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
                   opacity="0"
                 />
               ) : (
-                <circle key={mIdx} cx="0" cy="0" r={r} fill={color} opacity="0" />
+                <circle key={mIdx} cx="0" cy="0" r={r + 1.8} fill={`url(#stardustMoteGlow-${colorIdx})`} opacity="0" />
               );
             })}
           </g>
@@ -687,14 +694,8 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
 
             {/* 3. Leading 4-point star head & halo */}
             <g ref={headGroupRefs[idx]}>
-              <circle
-                cx="0"
-                cy="0"
-                r={idx === 0 ? '6.4' : '5.2'}
-                fill="#DCE8FF"
-                opacity="0.38"
-                filter="url(#cometBreathingGlow)"
-              />
+              <circle cx="0" cy="0" r={idx === 0 ? '11.4' : '10.2'} fill="url(#cometHeadHalo)" />
+              <circle cx="0" cy="0" r={idx === 0 ? '6' : '5'} fill="url(#cometStarHalo)" />
               <path
                 d={
                   idx === 0
@@ -702,7 +703,6 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
                     : 'M 0 -6.2 L 1.6 -1.6 L 6.2 0 L 1.6 1.6 L 0 6.2 L -1.6 1.6 L -6.2 0 L -1.6 -1.6 Z'
                 }
                 fill="#FFFFFF"
-                filter="url(#cometBreathingGlow)"
               />
             </g>
           </g>
@@ -1368,7 +1368,7 @@ export const OpeningRitualOverlay: React.FC = () => {
         >
           {/* A. Cosmic Night Base */}
           <div
-            className="absolute inset-0 transition-opacity duration-1200 ease-in-out"
+            className="absolute inset-0 transition-opacity duration-1200 ease-in-out will-change-transform"
             style={{
               background: isTransparentDesktop
                 ? isDissolvingOrOpening
@@ -1454,7 +1454,7 @@ export const OpeningRitualOverlay: React.FC = () => {
               Matte charcoal-black calfskin with blind-debossed floral/scroll arabesques,
               natural leather wrinkles, Reference 1 texture overlay, and distressed double gold-leaf border! */}
           <div
-            className={`absolute inset-0 pointer-events-none transition-opacity duration-1200 ease-in-out ${
+            className={`absolute inset-0 pointer-events-none transition-opacity duration-1200 ease-in-out will-change-transform ${
               isDissolvingOrOpening ? 'opacity-100' : 'opacity-0'
             }`}
           >

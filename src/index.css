@@ -473,22 +473,14 @@
   0% {
     opacity: 0.2;
     transform: perspective(2400px) rotateY(18deg) scale(0.98);
-    transform-origin: left center;
-    filter: brightness(0.93) contrast(1.02);
-    box-shadow: 24px 0 35px -8px rgba(45, 25, 10, 0.35);
   }
   35% {
     opacity: 0.88;
     transform: perspective(2400px) rotateY(5deg) scale(0.995);
-    filter: brightness(0.98);
-    box-shadow: 12px 0 20px -6px rgba(45, 25, 10, 0.2);
   }
   100% {
     opacity: 1;
     transform: perspective(2400px) rotateY(0deg) scale(1);
-    transform-origin: left center;
-    filter: brightness(1);
-    box-shadow: none;
   }
 }
 
@@ -496,22 +488,14 @@
   0% {
     opacity: 0.2;
     transform: perspective(2400px) rotateY(-18deg) scale(0.98);
-    transform-origin: right center;
-    filter: brightness(0.93) contrast(1.02);
-    box-shadow: -24px 0 35px -8px rgba(45, 25, 10, 0.35);
   }
   35% {
     opacity: 0.88;
     transform: perspective(2400px) rotateY(-5deg) scale(0.995);
-    filter: brightness(0.98);
-    box-shadow: -12px 0 20px -6px rgba(45, 25, 10, 0.2);
   }
   100% {
     opacity: 1;
     transform: perspective(2400px) rotateY(0deg) scale(1);
-    transform-origin: right center;
-    filter: brightness(1);
-    box-shadow: none;
   }
 }
 
@@ -547,12 +531,55 @@
 
 .animate-book-flip-forward {
   animation: bookPageFlipForward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  transform-origin: left center;
   will-change: transform, opacity;
+  position: relative;
 }
 
 .animate-book-flip-backward {
   animation: bookPageFlipBackward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  transform-origin: right center;
   will-change: transform, opacity;
+  position: relative;
+}
+
+/* Hiệu năng: animate box-shadow / filter trên cả trang buộc vẽ lại toàn trang mỗi khung hình.
+   Bóng gáy và độ tối nằm ở lớp riêng, chỉ animate opacity (GPU) — trông như cũ.
+   Lớp đen 7% = brightness(0.93). */
+.animate-book-flip-forward::before,
+.animate-book-flip-backward::before,
+.animate-book-flip-forward::after,
+.animate-book-flip-backward::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+  animation: bookFlipLayerFade 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+.animate-book-flip-forward::before {
+  z-index: -1;
+  box-shadow: 24px 0 35px -8px rgba(45, 25, 10, 0.35);
+}
+.animate-book-flip-backward::before {
+  z-index: -1;
+  box-shadow: -24px 0 35px -8px rgba(45, 25, 10, 0.35);
+}
+.animate-book-flip-forward::after,
+.animate-book-flip-backward::after {
+  z-index: 60;
+  background: #000;
+  animation-name: bookFlipDimFade;
+}
+@keyframes bookFlipLayerFade {
+  0% { opacity: 1; }
+  35% { opacity: 0.57; }
+  100% { opacity: 0; }
+}
+@keyframes bookFlipDimFade {
+  0% { opacity: 0.07; }
+  35% { opacity: 0.02; }
+  100% { opacity: 0; }
 }
 
 .book-curl-sheen-forward {
@@ -1456,17 +1483,20 @@ body.ritual-desktop-transparent {
 /* Page 4 (The actual Living Page of the app) settles flat as Leaf 3 lifts off of it */
 @keyframes grimoireHomeRevealRTL {
   0%, 38% {
-    filter: brightness(0.82);
     transform: scale(0.992);
   }
   72% {
-    filter: brightness(0.96);
     transform: scale(0.998);
   }
   100% {
-    filter: brightness(1);
     transform: scale(1);
   }
+}
+
+@keyframes grimoireHomeRevealDim {
+  0%, 38% { opacity: 0.18; }
+  72% { opacity: 0.04; }
+  100% { opacity: 0; }
 }
 
 .animate-ritual-spin-slow {
@@ -1636,7 +1666,19 @@ body.ritual-desktop-transparent {
 
 .animate-grimoire-home-reveal {
   animation: grimoireHomeRevealRTL 1.72s ease-out forwards;
-  will-change: transform, filter;
+  will-change: transform;
+  position: relative;
+}
+/* Lớp đen 18% = brightness(0.82), animate opacity thay vì filter để khỏi vẽ lại cả trang */
+.animate-grimoire-home-reveal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #000;
+  will-change: opacity;
+  animation: grimoireHomeRevealDim 1.72s ease-out forwards;
 }
 
 .grimoire-page-spine-shadow {

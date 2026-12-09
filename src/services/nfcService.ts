@@ -44,7 +44,9 @@ export type NfcScanError =
   | 'read-only'
   | 'no-uid'
   | 'write-gesture'
-  | 'write-failed';
+  | 'write-failed'
+  | 'lock-unverified'
+  | 'lock-unsupported';
 
 export interface NfcCredentialRead {
   /** Chứng chỉ mã hóa dạng nhị phân, hoặc dạng chữ (LVX-ENC1:... / chữ thường đời cũ). */
@@ -643,6 +645,104 @@ export async function eraseNfcCard(signal: AbortSignal): Promise<string> {
         const name = String(err?.name || '');
         if (name === 'NotAllowedError') return finish(() => reject('write-gesture' as NfcScanError));
         if (name === 'NotSupportedError') return finish(() => reject('read-only' as NfcScanError));
+        finish(() => reject('write-failed' as NfcScanError));
+      } finally {
+        busy = false;
+      }
+    };
+    reader.onreadingerror = () => {};
+  });
+}
+
+// ─── Khóa thẻ chỉ-đọc (có kiểm tra trước) ───────────────────────────────────
+
+/**
+ * Chờ chạm thẻ, đọc lại chứng chỉ trên thẻ, chỉ khóa chỉ-đọc khi `verify` xác nhận hợp lệ (đúng số seri).
+ * Khóa là vĩnh viễn (phần cứng NTAG), nên không bao giờ khóa thẻ chưa kiểm tra. Trả về số seri thẻ.
+ */
+export async function lockVerifiedNfcCard(
+  verify: (read: NfcCredentialRead) => Promise<boolean>,
+  signal: AbortSignal
+): Promise<string> {
+  const support = await getNfcSupport();
+  if (!support.available) throw 'unsupported' as NfcScanError;
+
+  if (support.mode === 'native') {
+    const plugin = getNativeNfcPlugin();
+    if (await isNativeNfcDisabled()) throw 'disabled' as NfcScanError;
+    return await new Promise<string>((resolve, reject) => {
+      let pop: (() => void) | null = null;
+      let settled = false;
+      let busy = false;
+      const finish = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        pop?.();
+        fn();
+      };
+      signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+      pushNativeHandler(async (tag) => {
+        if (settled || busy) return;
+        busy = true;
+        try {
+          if (tag.isWritable === false) return finish(() => reject('read-only' as NfcScanError));
+          const read = credentialFromNativeTag(tag);
+          if (!read) return finish(() => reject('not-credential' as NfcScanError));
+          if (!(await verify(read))) return finish(() => reject('lock-unverified' as NfcScanError));
+          if (tag.canMakeReadOnly === false) return finish(() => reject('lock-unsupported' as NfcScanError));
+          await plugin.makeReadOnly();
+          finish(() => resolve(read.serialNumber));
+        } catch {
+          finish(() => reject('write-failed' as NfcScanError));
+        } finally {
+          busy = false;
+        }
+      })
+        .then((p) => {
+          pop = p;
+          if (settled) p();
+        })
+        .catch(() => finish(() => reject('write-failed' as NfcScanError)));
+    });
+  }
+
+  // Web NFC
+  const NDEFReaderCtor = (window as any).NDEFReader;
+  const reader = new NDEFReaderCtor();
+  if (!('makeReadOnly' in reader)) throw 'lock-unsupported' as NfcScanError;
+  const scanAbort = new AbortController();
+  const stopScan = () => scanAbort.abort();
+  signal.addEventListener('abort', stopScan);
+  try {
+    await reader.scan({ signal: scanAbort.signal });
+  } catch (err) {
+    signal.removeEventListener('abort', stopScan);
+    throw mapWebNfcError(err);
+  }
+  return await new Promise<string>((resolve, reject) => {
+    let settled = false;
+    let busy = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', stopScan);
+      stopScan();
+      fn();
+    };
+    signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+    reader.onreading = async (event: any) => {
+      if (settled || busy) return;
+      busy = true;
+      try {
+        const content = pickCredential(readWebRecords(event?.message?.records || []));
+        if (!content) return finish(() => reject('not-credential' as NfcScanError));
+        const read = { content, serialNumber: normalizeCardUid(event?.serialNumber) };
+        if (!(await verify(read))) return finish(() => reject('lock-unverified' as NfcScanError));
+        await reader.makeReadOnly();
+        finish(() => resolve(read.serialNumber));
+      } catch (err: any) {
+        const name = String(err?.name || '');
+        if (name === 'NotAllowedError') return finish(() => reject('write-gesture' as NfcScanError));
         finish(() => reject('write-failed' as NfcScanError));
       } finally {
         busy = false;

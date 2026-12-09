@@ -12,6 +12,7 @@ import {
   estimateNdefBytes,
   getNfcSupport,
   isNativeNfcDisabled,
+  lockVerifiedNfcCard,
   NfcScanError,
   NfcSupport,
   openNativeNfcSettings,
@@ -220,6 +221,9 @@ export const RecognitionView: React.FC = () => {
   const [eraseMessage, setEraseMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const eraseAbortRef = useRef<AbortController | null>(null);
 
+  const [lockState, setLockState] = useState<'idle' | 'waiting'>('idle');
+  const [lockMessage, setLockMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
   const refreshNfcSupport = useCallback(async () => {
     const support = await getNfcSupport();
     setNfcSupport(support);
@@ -278,6 +282,10 @@ export const RecognitionView: React.FC = () => {
           return strings.t('Trình duyệt yêu cầu thao tác lại: bấm "Ghi lên thẻ" rồi chạm thẻ ngay (hoặc cứ giữ thẻ áp vào máy khi bấm).', 'The browser needs a fresh tap: press "Write to card" and tap the card right away (or keep it on the phone while pressing).');
         case 'read-only':
           return strings.t('Thẻ này đã bị khóa chỉ-đọc, không ghi được nữa.', 'This card is locked read-only and cannot be written.');
+        case 'lock-unverified':
+          return strings.t('Thẻ không qua kiểm tra (chứng chỉ lỗi hoặc sai số seri) nên KHÔNG khóa. Hãy xóa và ghi lại thẻ.', 'The card failed verification (bad credential or wrong serial), so it was NOT locked. Erase and rewrite it.');
+        case 'lock-unsupported':
+          return strings.t('Thẻ hoặc thiết bị này không hỗ trợ khóa chỉ-đọc.', 'This card or device does not support read-only locking.');
         case 'write-failed':
           return strings.t('Ghi thẻ thất bại. Hãy giữ thẻ áp sát lưng máy cho tới khi xong, và dùng thẻ NTAG215/216.', 'Writing failed. Hold the card steady against the phone until done, and use an NTAG215/216 card.');
         case 'unsupported':
@@ -473,6 +481,32 @@ export const RecognitionView: React.FC = () => {
     }
   };
 
+  // ─── Khóa thẻ (chỉ Sáng Thế Thần): đọc lại + kiểm tra rồi mới khóa ─────────
+  const handleLockCard = async () => {
+    stopScan();
+    setLockMessage(null);
+    setLockState('waiting');
+    const controller = new AbortController();
+    eraseAbortRef.current = controller;
+    try {
+      const uid = await lockVerifiedNfcCard(async ({ content, serialNumber }) => {
+        const r = await checkLgvContent(content, { source: 'nfc', cardUid: serialNumber });
+        return r.ok;
+      }, controller.signal);
+      setLockMessage({
+        ok: true,
+        text:
+          strings.t('Thẻ hợp lệ và đã khóa chỉ-đọc', 'Card verified and locked read-only') + (uid ? ` [${uid}].` : '.'),
+      });
+    } catch (err) {
+      if (err !== 'cancelled') setLockMessage({ ok: false, text: nfcErrorText(err as NfcScanError) });
+    } finally {
+      setLockState('idle');
+      eraseAbortRef.current = null;
+    }
+  };
+
+  const cardBusy = writeState === 'waiting' || eraseState === 'waiting' || lockState === 'waiting';
   const nfcReady = nfcSupport?.available === true;
 
   return (
@@ -719,7 +753,7 @@ export const RecognitionView: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleEraseCard}
-                        disabled={writeState === 'waiting' || scanState === 'verifying'}
+                        disabled={cardBusy || scanState === 'verifying'}
                         className={secondaryBtn}
                       >
                         <Eraser className="w-4 h-4" />
@@ -735,6 +769,51 @@ export const RecognitionView: React.FC = () => {
                     }`}
                   >
                     {eraseMessage.text}
+                  </p>
+                )}
+              </div>
+
+              <SectionLabel>{strings.t('Khóa thẻ', 'Lock card')}</SectionLabel>
+              <div className={`${plainBlock} space-y-3`}>
+                <p className="text-xs text-[var(--color-ink-secondary)] font-reading">
+                  {strings.t(
+                    'Khóa chỉ-đọc là vĩnh viễn: không xóa, không ghi lại được nữa. App đọc lại thẻ và chỉ khóa khi chứng chỉ hợp lệ, đúng số seri thẻ.',
+                    'Read-only locking is permanent: the card can never be erased or rewritten. The app re-reads the card and only locks it if the credential is valid for that card.'
+                  )}
+                </p>
+                {nfcReady && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {lockState === 'waiting' ? (
+                      <>
+                        <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold">
+                          <Radio className="w-4 h-4 animate-pulse" />
+                          {strings.t('Chạm thẻ cần khóa vào lưng máy…', 'Tap the card to lock on the back of the phone…')}
+                        </span>
+                        <button type="button" onClick={cancelWrite} className={secondaryBtn}>
+                          <X className="w-3.5 h-3.5" />
+                          {strings.t('Huỷ', 'Cancel')}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleLockCard}
+                        disabled={cardBusy || scanState === 'verifying'}
+                        className={secondaryBtn}
+                      >
+                        <Lock className="w-4 h-4" />
+                        <span>{strings.t('Kiểm tra rồi khóa thẻ', 'Verify and lock card')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+                {lockMessage && (
+                  <p
+                    className={`text-xs font-reading ${
+                      lockMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                    }`}
+                  >
+                    {lockMessage.text}
                   </p>
                 )}
               </div>
