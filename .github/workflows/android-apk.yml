@@ -20,8 +20,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
+      # Runner ubuntu-latest có sẵn Android SDK; Gradle tự tải bản platform còn thiếu
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
