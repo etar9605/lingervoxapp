@@ -1,8 +1,39 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import { lastNfcVerification } from '../../hooks/useNfcAutoVerify';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
 
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
+
+const OPENING_VIDEO_URL = '/assets/ritual/opening.mp4';
+
+// Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
+const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
+const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
+/** Thời gian 2 trang chào chiếm trước khi 3 trang cũ bắt đầu lật (ms). */
+const GREETING_DELAY_MS = 7600;
+
+function localDayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+/** Có trang chào không: vừa xác thực bằng thẻ trong lần mở app này và hôm nay chưa chào. */
+function takeNfcGreeting(): { returning: boolean; name: string } | null {
+  const v = lastNfcVerification.current;
+  if (!v || !v.bearer || Date.now() - v.at > 60_000) return null;
+  try {
+    const today = localDayKey();
+    if (localStorage.getItem(GREETING_DAY_KEY) === today) return null;
+    const returning = localStorage.getItem(GREETING_SEEN_KEY) === '1';
+    localStorage.setItem(GREETING_DAY_KEY, today);
+    localStorage.setItem(GREETING_SEEN_KEY, '1');
+    return { returning, name: v.bearer };
+  } catch {
+    return null;
+  }
+}
+const OPENING_VIDEO_FIRST_FRAME = '/assets/ritual/opening-first.webp';
+const OPENING_VIDEO_LAST_FRAME = '/assets/ritual/opening-last.webp';
 
 const BLACK_LEATHER_REF_URL =
   '/assets/aistudio/elegant-black-texture-of-a-book-cover_9937044__1__2342bf3e.jpg';
@@ -642,6 +673,19 @@ export const OpeningRitualOverlay: React.FC = () => {
   const [isTransparentDesktop] = useState<boolean>(() => detectDesktopTransparentMode());
   const logoUrl = getFrameUrl('logoapp');
 
+  // Điện thoại: phát video dựng sẵn của pháp trận (mượt hơn nhiều so với vẽ trực tiếp).
+  // ?ritualCapture dùng khi dựng lại video (scripts/record-opening-video.cjs) để vẽ bản gốc.
+  const [videoFailed, setVideoFailed] = useState(false);
+  const isCaptureMode = useMemo(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('ritualCapture'),
+    []
+  );
+  const useVideo = !isTransparentDesktop && !isCaptureMode && !videoFailed;
+  const videoEndRef = useRef<(() => void) | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [greeting, setGreeting] = useState<{ returning: boolean; name: string } | null>(null);
+  const leafDelay = greeting ? GREETING_DELAY_MS : 0;
+
   // 68 Galactic Stars in pale blue-violet-white palette matching the app's astral galaxy concept
   const stars = useMemo<StarParticle[]>(() => {
     const palette = [
@@ -711,6 +755,12 @@ export const OpeningRitualOverlay: React.FC = () => {
     let cancelled = false;
 
     const minRitualTimer = new Promise<void>((resolve) => {
+      if (useVideo) {
+        // Video gồm cả pháp trận + bìa da hiện ra (4.48s); hết video thì mở sách. Phòng video kẹt: tối đa 9s.
+        videoEndRef.current = resolve;
+        setTimeout(resolve, 9000);
+        return;
+      }
       // 0.80s entry + 2.28s orbit = 3.08s: transitions to 'converging' at the exact moment
       // the comets reach their tangent exit points!
       setTimeout(resolve, 3080);
@@ -751,39 +801,45 @@ export const OpeningRitualOverlay: React.FC = () => {
       worldDataReady,
     ]).then(() => {
       if (cancelled) return;
-      setPhase('converging');
+      setGreeting(takeNfcGreeting());
+      setPhase(useVideo ? 'opening' : 'converging');
     });
 
     return () => {
       cancelled = true;
+      videoEndRef.current = null;
     };
-  }, [runKey, logoUrl]);
+  }, [runKey, logoUrl, useVideo]);
 
   // Step 2: During 'converging' (1400ms), the rotating rings & starfield dissolve (1.20s–1.35s)
   // in exact sync with the two comets flying off-screen (~1.28s) as the leather book cover solidifies.
   useEffect(() => {
     if (phase !== 'converging') return;
-    const openTimer = setTimeout(() => {
-      setPhase('opening');
-      window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
-    }, 1400);
+    const openTimer = setTimeout(() => setPhase('opening'), 1400);
     return () => clearTimeout(openTimer);
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'opening') return;
+    // Có trang chào thì trang chủ chỉ bắt đầu hiện khi 3 trang cũ bắt đầu lật
+    const t = setTimeout(() => window.dispatchEvent(new CustomEvent('lingervox:book-opening-start')), leafDelay);
+    return () => clearTimeout(t);
+  }, [phase, leafDelay]);
 
   // Step 3: Complete the book-opening phase after the 3D leather cover & 3 curved pages finish flipping open
   useEffect(() => {
     if (phase !== 'opening') return;
     const doneTimer = setTimeout(() => {
       setPhase('done');
-    }, 1760);
+    }, 1760 + leafDelay);
     return () => clearTimeout(doneTimer);
-  }, [phase]);
+  }, [phase, leafDelay]);
 
   const handleSkipToBookOpen = useCallback(() => {
-    if (phase === 'ritual') {
-      setPhase('converging');
-    }
-  }, [phase]);
+    if (phase !== 'ritual') return;
+    if (useVideo) videoEndRef.current?.();
+    else setPhase('converging');
+  }, [phase, useVideo]);
 
   if (phase === 'done') return null;
 
@@ -1187,7 +1243,7 @@ export const OpeningRitualOverlay: React.FC = () => {
         {/* =================================================================================
             UNDERLYING PARCHMENT LEAVES (Mounted during 'converging' & 'opening' beneath the Cover)
            ================================================================================= */}
-        {isDissolvingOrOpening && (
+        {(isDissolvingOrOpening || useVideo) && (
           <>
             {/* LEAF 3 (Page 3 — Directly covers Page 4 [the real Living Page] until 38% of 'opening', then curls open) */}
             <div
@@ -1199,7 +1255,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-3' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1231,7 +1287,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-2' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1263,7 +1319,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex items-center justify-center
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-1' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1276,6 +1332,66 @@ export const OpeningRitualOverlay: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {/* 2 TRANG CHÀO MA THẦN (mở app bằng thẻ NFC, 1 lần/ngày): nằm trên 3 trang cũ, lật chậm cho kịp đọc */}
+            {greeting && phase === 'opening' && (
+              <>
+                {[
+                  {
+                    z: 'z-[32]',
+                    flipDelay: 6400,
+                    textDelay: 4300,
+                    content: (
+                      <div className="text-center font-codex italic text-[#8A7255] space-y-6">
+                        <div className="text-sm tracking-[0.3em] opacity-70">• ◇ •</div>
+                        <div className="text-5xl sm:text-6xl font-grimoire-title not-italic tracking-wide text-[#6E5536] dark:text-[#C8AE88]">
+                          {greeting.name}
+                        </div>
+                        <div className="h-px w-40 mx-auto bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent" />
+                      </div>
+                    ),
+                  },
+                  {
+                    z: 'z-[34]',
+                    flipDelay: 3300,
+                    textDelay: 700,
+                    content: (
+                      <div className="text-center font-codex italic text-[#8A7255] space-y-5">
+                        <div className="text-sm tracking-[0.3em] opacity-70">✦</div>
+                        <div className="text-2xl sm:text-3xl tracking-[0.12em] leading-relaxed text-[#6E5536] dark:text-[#C8AE88]">
+                          {greeting.returning
+                            ? strings.t('Chào mừng quay lại,', 'Welcome back,')
+                            : strings.t('Chào mừng đã đến,', 'Welcome,')}
+                          <br />
+                          <span className="text-4xl sm:text-5xl font-grimoire-title not-italic tracking-wide">Ma Thần</span>
+                        </div>
+                        <div className="text-xs tracking-[0.25em] opacity-60">• ◇ •</div>
+                      </div>
+                    ),
+                  },
+                ].map((pg) => (
+                  <div
+                    key={pg.z}
+                    className={`
+                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] ${pg.z}
+                      border-r-2 border-[#B29568]/90
+                      bg-gradient-to-r from-[#D2C0A3] via-[#E8DEC9] to-[#DDD0B6]
+                      dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
+                      px-6 sm:px-14 py-[18vh] flex items-center justify-center
+                      animate-grimoire-greeting-flip
+                    `}
+                    style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${pg.flipDelay}ms` }}
+                  >
+                    <div className="grimoire-page-spine-shadow" />
+                    <div className="grimoire-page-curl-highlight" />
+                    <CurvedPageLeadingRoll />
+                    <div className="animate-grimoire-greeting-text" style={{ animationDelay: `${pg.textDelay}ms` }}>
+                      {pg.content}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
           </>
         )}
 
@@ -1289,6 +1405,35 @@ export const OpeningRitualOverlay: React.FC = () => {
           `}
           style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
         >
+          {useVideo ? (
+            phase === 'opening' ? (
+              <img
+                src={OPENING_VIDEO_LAST_FRAME}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                draggable={false}
+              />
+            ) : (
+              <video
+                key={runKey}
+                ref={videoRef}
+                src={OPENING_VIDEO_URL}
+                poster={OPENING_VIDEO_FIRST_FRAME}
+                className="absolute inset-0 w-full h-full object-cover"
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                onEnded={() => videoEndRef.current?.()}
+                onError={() => setVideoFailed(true)}
+                onLoadedData={(e) => {
+                  e.currentTarget.play().catch(() => setVideoFailed(true));
+                }}
+              />
+            )
+          ) : (
+          <>
           {/* A. Cosmic Night Base */}
           <div
             className="absolute inset-0 transition-opacity duration-1200 ease-in-out will-change-transform"
@@ -1861,6 +2006,8 @@ export const OpeningRitualOverlay: React.FC = () => {
               </div>
             </div>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

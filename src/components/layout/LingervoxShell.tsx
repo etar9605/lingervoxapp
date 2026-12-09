@@ -216,7 +216,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
 
   return (
     <div
-      className={`flex flex-col md:flex-row bg-[var(--color-paper)] text-[var(--color-ink)] selection:bg-[var(--color-astral)]/20 selection:text-[var(--color-ink)] transition-colors duration-200 relative ${
+      className={`flex flex-col md:flex-row bg-[var(--color-paper)] text-[var(--color-ink)] selection:bg-[var(--color-astral)]/20 selection:text-[var(--color-ink)] transition-colors duration-200 relative isolate ${
         isReaderMode ? 'h-screen overflow-hidden' : 'min-h-screen overflow-x-hidden'
       }`}
     >
