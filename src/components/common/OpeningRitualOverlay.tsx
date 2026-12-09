@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { lastNfcVerification } from '../../hooks/useNfcAutoVerify';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
+import { GrimoireCornerFiligree } from '../layout/CodexFrame';
 
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 
@@ -100,18 +101,37 @@ interface StarParticle {
 }
 
 /**
- * Renders the 3D rolled/curled parchment lip along the leading right edge of a turning leaf
- * so the page edge looks softly curved and flexible rather than stiff.
+ * Tờ giấy ố mở đầu: dùng cùng nền giấy loang như nền app + 1 khung mảnh có 4 góc trang trí như panel trong app,
+ * không vẽ thêm bóng đổ hay vệt sáng (để cả chế độ sáng và tối đều giữ nguyên sắc giấy tự nhiên).
  */
-const CurvedPageLeadingRoll: React.FC = () => (
-  <div className="absolute inset-y-0 right-0 w-24 sm:w-40 pointer-events-none overflow-hidden">
-    <div
-      className="w-full h-full"
-      style={{
-        background:
-          'linear-gradient(90deg, transparent 0%, rgba(255,252,245,0.45) 35%, rgba(255,254,250,0.78) 62%, rgba(165,135,92,0.28) 86%, rgba(85,58,28,0.48) 100%)',
-      }}
-    />
+const OpeningParchmentLeaf: React.FC<{
+  zClass: string;
+  flipClass?: string;
+  animationDelay?: string;
+  contentClassName?: string;
+  children: React.ReactNode;
+}> = ({ zClass, flipClass = '', animationDelay, contentClassName = '', children }) => (
+  <div
+    className={`absolute left-0 -top-[14vh] w-[104vw] h-[128vh] ${zClass} bg-[var(--color-paper)] border-r border-[var(--color-border-strong)] ${flipClass}`}
+    style={{
+      transformOrigin: 'left center',
+      backfaceVisibility: 'hidden',
+      contain: 'layout style',
+      animationDelay,
+    }}
+  >
+    <div className="opening-leaf-paper-texture" aria-hidden="true" />
+    <div className="absolute left-0 top-[14vh] w-[100vw] h-[100vh] px-4 sm:px-7 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(1.75rem+env(safe-area-inset-top,0px))] sm:pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))]">
+      <div className="relative w-full h-full border border-[var(--color-border-strong)]">
+        <GrimoireCornerFiligree position="tl" />
+        <GrimoireCornerFiligree position="tr" />
+        <GrimoireCornerFiligree position="bl" />
+        <GrimoireCornerFiligree position="br" />
+        <div className={`relative z-10 w-full h-full px-5 sm:px-10 py-6 sm:py-10 ${contentClassName}`}>
+          {children}
+        </div>
+      </div>
+    </div>
   </div>
 );
 
@@ -902,12 +922,23 @@ export const OpeningRitualOverlay: React.FC = () => {
       .then(() => {})
       .catch(() => {});
 
+    const isDarkNow =
+      typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+    const isPortraitNow =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(orientation: portrait)')?.matches;
+    const activePaperUrl = `/assets/backgrounds/paper-${isDarkNow ? 'dark' : 'light'}${
+      isPortraitNow ? '-portrait' : ''
+    }.webp?v=2`;
+
     Promise.all([
       minRitualTimer,
       fontsReady,
       preloadImg(logoUrl),
       preloadImg(BLACK_LEATHER_REF_URL),
       preloadImg(GOLD_LEAF_FOIL_URL),
+      preloadImg(activePaperUrl),
+      preloadImg('/assets/aistudio/grimoire-corner.webp'),
       worldDataReady,
     ]).then(() => {
       if (cancelled) return;
@@ -1382,94 +1413,64 @@ export const OpeningRitualOverlay: React.FC = () => {
             {(!greeting || mountExtraLeaves) && (
               <>
                 {/* LEAF 3 (Page 3 — Directly covers Page 4 [the real Living Page] until 38% of leaves turn, then curls open) */}
-                <div
-                  className={`
-                    absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-10
-                    border-r-2 border-[#C4AC82]/80
-                    bg-gradient-to-r from-[#DDD0B8] via-[#F4EFE6] to-[#E9DEC9]
-                    dark:from-[#141413] dark:via-[#1B1B19] dark:to-[#171715]
-                    px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                    ${leavesActive ? 'animate-grimoire-leaf-flip-3' : ''}
-                  `}
-                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
+                <OpeningParchmentLeaf
+                  zClass="z-10"
+                  flipClass={leavesActive ? 'animate-grimoire-leaf-flip-3' : ''}
+                  contentClassName="flex flex-col justify-between"
                 >
-                  <div className="grimoire-page-spine-shadow" />
-                  <div className="grimoire-page-curl-highlight" />
-                  <CurvedPageLeadingRoll />
-
-                  <div className="max-w-2xl mx-auto w-full my-auto space-y-5 opacity-40">
-                    <div className="text-center font-codex italic text-sm tracking-[0.3em] text-[#8A7255]">
+                  <div className="max-w-2xl mx-auto w-full my-auto space-y-5 opacity-45">
+                    <div className="text-center font-codex italic text-sm tracking-[0.3em] text-[var(--color-astral)]">
                       ✦ LIBER III ✦
                     </div>
-                    <div className="h-px w-3/4 bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent mx-auto" />
+                    <div className="h-px w-3/4 bg-gradient-to-r from-transparent via-[var(--color-astral)]/50 to-transparent mx-auto" />
                     <div className="space-y-3 pt-4">
-                      <div className="h-2.5 w-11/12 rounded-full bg-[#8A7255]/25 mx-auto" />
-                      <div className="h-2.5 w-4/5 rounded-full bg-[#8A7255]/20 mx-auto" />
-                      <div className="h-2.5 w-10/12 rounded-full bg-[#8A7255]/22 mx-auto" />
+                      <div className="h-2.5 w-11/12 rounded-full bg-[var(--color-astral)]/22 mx-auto" />
+                      <div className="h-2.5 w-4/5 rounded-full bg-[var(--color-astral)]/18 mx-auto" />
+                      <div className="h-2.5 w-10/12 rounded-full bg-[var(--color-astral)]/20 mx-auto" />
                     </div>
                   </div>
-                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/45">
+                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[var(--color-astral)]/50">
                     • ◇ •
                   </div>
-                </div>
+                </OpeningParchmentLeaf>
 
                 {/* LEAF 2 (Page 2 — Deeply arched flexible parchment leaf) */}
-                <div
-                  className={`
-                    absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-20
-                    border-r-2 border-[#BEA478]/85
-                    bg-gradient-to-r from-[#D8C8AE] via-[#EFE7D8] to-[#E4D6BE]
-                    dark:from-[#131311] dark:via-[#191917] dark:to-[#151513]
-                    px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                    ${leavesActive ? 'animate-grimoire-leaf-flip-2' : ''}
-                  `}
-                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
+                <OpeningParchmentLeaf
+                  zClass="z-20"
+                  flipClass={leavesActive ? 'animate-grimoire-leaf-flip-2' : ''}
+                  contentClassName="flex flex-col justify-between"
                 >
-                  <div className="grimoire-page-spine-shadow" />
-                  <div className="grimoire-page-curl-highlight" />
-                  <CurvedPageLeadingRoll />
-
-                  <div className="max-w-xl mx-auto w-full my-auto space-y-5 opacity-45">
-                    <div className="w-24 h-24 rounded-full border border-[#8A7255]/35 mx-auto flex items-center justify-center">
-                      <span className="font-codex text-xl text-[#8A7255]/50">◇</span>
+                  <div className="max-w-xl mx-auto w-full my-auto space-y-5 opacity-50">
+                    <div className="w-24 h-24 rounded-full border border-[var(--color-border-strong)] mx-auto flex items-center justify-center">
+                      <span className="font-codex text-xl text-[var(--color-astral)]/60">◇</span>
                     </div>
-                    <div className="h-px w-2/3 bg-gradient-to-r from-transparent via-[#8A7255]/45 to-transparent mx-auto" />
+                    <div className="h-px w-2/3 bg-gradient-to-r from-transparent via-[var(--color-astral)]/45 to-transparent mx-auto" />
                     <div className="space-y-2.5 pt-2">
-                      <div className="h-2 w-full rounded-full bg-[#8A7255]/25" />
-                      <div className="h-2 w-5/6 rounded-full bg-[#8A7255]/20 mx-auto" />
-                      <div className="h-2 w-4/6 rounded-full bg-[#8A7255]/25 mx-auto" />
+                      <div className="h-2 w-full rounded-full bg-[var(--color-astral)]/22" />
+                      <div className="h-2 w-5/6 rounded-full bg-[var(--color-astral)]/18 mx-auto" />
+                      <div className="h-2 w-4/6 rounded-full bg-[var(--color-astral)]/22 mx-auto" />
                     </div>
                   </div>
-                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50">
+                  <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[var(--color-astral)]/50">
                     • ◇ •
                   </div>
-                </div>
+                </OpeningParchmentLeaf>
               </>
             )}
 
             {/* LEAF 1 (Page 1 / Flyleaf — luôn làm nền tĩnh dưới trang chào 2, chỉ kích hoạt lật khi leavesActive) */}
-            <div
-              className={`
-                absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-30
-                border-r-2 border-[#B29568]/90
-                bg-gradient-to-r from-[#D2C0A3] via-[#E8DEC9] to-[#DDD0B6]
-                dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
-                px-6 sm:px-14 py-[18vh] flex items-center justify-center
-                ${leavesActive ? 'animate-grimoire-leaf-flip-1' : ''}
-              `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
+            <OpeningParchmentLeaf
+              zClass="z-30"
+              flipClass={leavesActive ? 'animate-grimoire-leaf-flip-1' : ''}
+              contentClassName="flex items-center justify-center"
             >
-              <div className="grimoire-page-spine-shadow" />
-              <div className="grimoire-page-curl-highlight" />
-              <CurvedPageLeadingRoll />
-
-              <div className="w-48 h-48 rounded-full border border-[#8A7255]/30 flex flex-col items-center justify-center gap-2">
-                <span className="font-codex text-2xl text-[#8A7255]/45">✦</span>
-                <span className="font-codex italic text-xs tracking-[0.28em] text-[#8A7255]/55">
+              <div className="w-48 h-48 rounded-full border border-[var(--color-border-strong)] flex flex-col items-center justify-center gap-2">
+                <span className="font-codex text-2xl text-[var(--color-astral)]/55">✦</span>
+                <span className="font-codex italic text-xs tracking-[0.28em] text-[var(--color-astral)]/65">
                   EX LIBRIS
                 </span>
               </div>
-            </div>
+            </OpeningParchmentLeaf>
 
             {/* 2 TRANG CHÀO DANH VỊ (mở app bằng thẻ NFC, 1 lần/ngày):
                 Chỉ dùng họa tiết hình thoi nhỏ & đường kẻ mảnh cổ điển, viết mực từng chữ mượt trên GPU */}
@@ -1484,26 +1485,12 @@ export const OpeningRitualOverlay: React.FC = () => {
               return (
               <React.Fragment key={`nfc-greeting-${runKey}`}>
                 {!greeting2Done && (
-                  <div
-                    className={`
-                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-[32]
-                      border-r-2 border-[#B09366]/90
-                      bg-gradient-to-r from-[#CFC0A2] via-[#E7DDC8] to-[#DBCEB4]
-                      dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
-                      px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                      ${isWriting ? 'animate-grimoire-greeting-flip' : ''}
-                    `}
-                    style={{
-                      transformOrigin: 'left center',
-                      backfaceVisibility: 'hidden',
-                      contain: 'layout style',
-                      animationDelay: isWriting ? `${GREETING_PAGE2_FLIP_MS}ms` : undefined,
-                    }}
+                  <OpeningParchmentLeaf
+                    zClass="z-[32]"
+                    flipClass={isWriting ? 'animate-grimoire-greeting-flip' : ''}
+                    animationDelay={isWriting ? `${GREETING_PAGE2_FLIP_MS}ms` : undefined}
+                    contentClassName="flex flex-col justify-between"
                   >
-                    <div className="grimoire-page-spine-shadow" />
-                    <div className="grimoire-page-curl-highlight" />
-                    <CurvedPageLeadingRoll />
-
                     <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
                       {strings.t('◇ KÝ DANH LƯU BẢN ◇', '◇ INSCRIBED SEAL ◇')}
                     </div>
@@ -1622,30 +1609,16 @@ export const OpeningRitualOverlay: React.FC = () => {
                     <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
                       • ◇ •
                     </div>
-                  </div>
+                  </OpeningParchmentLeaf>
                 )}
 
                 {!greeting1Done && (
-                  <div
-                    className={`
-                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] z-[34]
-                      border-r-2 border-[#AC8E61]/90
-                      bg-gradient-to-r from-[#CCBA9C] via-[#E5DAC4] to-[#D9CBB0]
-                      dark:from-[#11100F] dark:via-[#161513] dark:to-[#131211]
-                      px-6 sm:px-14 py-[18vh] flex flex-col justify-between
-                      ${isWriting ? 'animate-grimoire-greeting-flip' : ''}
-                    `}
-                    style={{
-                      transformOrigin: 'left center',
-                      backfaceVisibility: 'hidden',
-                      contain: 'layout style',
-                      animationDelay: isWriting ? `${GREETING_PAGE1_FLIP_MS}ms` : undefined,
-                    }}
+                  <OpeningParchmentLeaf
+                    zClass="z-[34]"
+                    flipClass={isWriting ? 'animate-grimoire-greeting-flip' : ''}
+                    animationDelay={isWriting ? `${GREETING_PAGE1_FLIP_MS}ms` : undefined}
+                    contentClassName="flex flex-col justify-between"
                   >
-                    <div className="grimoire-page-spine-shadow" />
-                    <div className="grimoire-page-curl-highlight" />
-                    <CurvedPageLeadingRoll />
-
                     <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
                       {strings.t('◇ BẢN THẢO DU NGỮ ◇', '◇ LINGERVOX CODEX ◇')}
                     </div>
@@ -1710,7 +1683,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
                       • ◇ •
                     </div>
-                  </div>
+                  </OpeningParchmentLeaf>
                 )}
               </React.Fragment>
               );

@@ -776,14 +776,12 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
         }`}
       >
         {/* Book curl sheen during page flip */}
-        {!isReaderMode && (isPageFlipping || isOpeningReveal) && (
+        {!isReaderMode && isPageFlipping && !isOpeningReveal && (
           <div
             className={
-              isOpeningReveal
-                ? 'book-curl-sheen-forward'
-                : pageFlipDirection === 'backward'
-                  ? 'book-curl-sheen-backward'
-                  : 'book-curl-sheen-forward'
+              pageFlipDirection === 'backward'
+                ? 'book-curl-sheen-backward'
+                : 'book-curl-sheen-forward'
             }
             aria-hidden="true"
           />
