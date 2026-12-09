@@ -4,7 +4,6 @@ import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
 import { AstralDivider } from './AstralDivider';
 import {
-  Compass,
   BookOpen,
   Feather,
   BookMarked,
@@ -17,6 +16,7 @@ import {
   MoreVertical,
 } from 'lucide-react';
 import { FourPointStarIcon } from '../common/FourPointStarIcon';
+import { CrescentMoonIcon } from '../common/CrescentMoonIcon';
 
 interface LingervoxShellProps {
   children: React.ReactNode;
@@ -292,7 +292,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                 <span className="font-reading font-bold text-base tracking-wider text-[var(--color-ink)] block leading-tight group-hover:text-[var(--color-astral)] transition-colors">
                   {strings.t('BẢN THẢO DU NGỮ', 'LINGERVOX')}
                 </span>
-                <span className="text-xs sm:text-sm italic font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
+                <span className="text-[11px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
                   {strings.t('Ma Đạo Thư', 'Grimoire')}
                 </span>
               </div>
@@ -312,7 +312,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
               }`}
             >
-              <Compass className="w-4 h-4 shrink-0" />
+              <CrescentMoonIcon className="w-4 h-4 shrink-0" />
               {!isSidebarCollapsed && <span>{strings.home || 'Trang đầu'}</span>}
             </button>
 
@@ -488,7 +488,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               <span className="font-reading font-bold text-sm tracking-wider text-[var(--color-ink)] block leading-tight">
                 {strings.t('BẢN THẢO DU NGỮ', 'LINGERVOX')}
               </span>
-              <span className="text-xs italic font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
+              <span className="text-[10.5px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
                 {strings.t('Ma Đạo Thư', 'Grimoire')}
               </span>
             </div>
@@ -579,7 +579,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                       : 'border-transparent text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)]'
                   }`}
                 >
-                  <Compass className="w-4 h-4 shrink-0" />
+                  <CrescentMoonIcon className="w-4 h-4 shrink-0" />
                   <span>{strings.home || 'Trang đầu'}</span>
                 </button>
 
@@ -716,7 +716,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
               }`}
             >
-              <Compass className="w-5 h-5" />
+              <CrescentMoonIcon className="w-5 h-5" />
               <span className="text-[10px] mt-0.5 leading-tight">{strings.home || 'Trang đầu'}</span>
             </button>
 

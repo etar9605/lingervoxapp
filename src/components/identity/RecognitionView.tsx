@@ -510,7 +510,7 @@ export const RecognitionView: React.FC = () => {
   const nfcReady = nfcSupport?.available === true;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in space-y-8">
+    <div className="max-w-3xl mx-auto px-5 pt-6 pb-28 animate-fade-in space-y-8">
       <PageHeader backLabel={strings.t('Danh tính', 'Identity')} onBack={goBack} title={strings.t('Xác Thực Ký Danh', 'Verify Identity')} />
 
       <div className="flex p-1 gap-1 rounded-xl bg-[var(--color-paper-sunken)] border border-[var(--color-border)] max-w-sm">
@@ -552,274 +552,300 @@ export const RecognitionView: React.FC = () => {
 
       {/* Tab 2: NFC */}
       {activeTab === 'nfc' && (
-        <>
-          <div className={`${plainBlock} py-8 text-center space-y-5`}>
-            <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
-              {scanState === 'scanning' && (
-                <>
-                  <span className="absolute inset-0 rounded-full border-2 border-[var(--color-astral)]/40 animate-ping" />
-                  <span className="absolute inset-3 rounded-full border border-[var(--color-astral)]/30 animate-pulse" />
-                </>
-              )}
-              <div
-                className={`relative w-20 h-20 rounded-full flex items-center justify-center text-[var(--color-astral)] border border-[var(--color-border)] ${
-                  scanState === 'idle' ? 'opacity-80' : ''
-                }`}
-              >
-                <Radio className={`w-10 h-10 ${scanState === 'verifying' ? 'animate-pulse' : ''}`} />
-              </div>
-            </div>
-
-            <div className="max-w-md mx-auto">
-              <h3 className="text-base font-reading font-semibold text-[var(--color-ink)]">
-                {scanState === 'scanning'
-                  ? strings.t('Đang chờ chạm thẻ…', 'Waiting for card…')
-                  : scanState === 'verifying'
-                    ? strings.t('Đang xác thực ấn ký…', 'Verifying seal…')
-                    : strings.t('Chạm thẻ vào lưng máy', 'Tap card on the back')}
-              </h3>
-            </div>
-
-            {nfcSupport === null ? (
-              <p className="text-xs text-[var(--color-ink-muted)]">{strings.t('Đang kiểm tra NFC…', 'Checking NFC…')}</p>
-            ) : !nfcSupport.available ? (
-              <div className="max-w-md mx-auto text-xs text-[var(--color-ink-secondary)] font-reading">
-                {unsupportedText(nfcSupport.reason)}
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {scanState === 'scanning' ? (
-                  <button
-                    type="button"
-                    onClick={stopScan}
-                    className={`${secondaryBtn} px-5 py-2.5`}
-                  >
-                    <X className="w-4 h-4" />
-                    <span>{strings.t('Dừng quét', 'Stop scanning')}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleStartScan}
-                    disabled={scanState === 'verifying' || writeState === 'waiting' || eraseState === 'waiting'}
-                    className={`${primaryBtn} px-5 py-2.5`}
-                  >
-                    <Radio className="w-4 h-4" />
-                    <span>{strings.t('Bắt đầu quét', 'Start scanning')}</span>
-                  </button>
+        <div className="space-y-8">
+          <section>
+            <SectionLabel>{strings.t('Quét thẻ', 'Scan card')}</SectionLabel>
+            <div className={`${plainBlock} py-7 px-3 text-center space-y-4`}>
+              <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+                {scanState === 'scanning' && (
+                  <>
+                    <span className="absolute inset-0 rounded-full border-2 border-[var(--color-astral)]/40 animate-ping" />
+                    <span className="absolute inset-3 rounded-full border border-[var(--color-astral)]/30 animate-pulse" />
+                  </>
                 )}
-                {nfcDisabled && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await openNativeNfcSettings();
-                      setTimeout(() => void refreshNfcSupport(), 1500);
-                    }}
-                    className={`${secondaryBtn} px-4 py-2.5`}
-                  >
-                    <Settings className="w-4 h-4" />
-                    <span>{strings.t('Mở cài đặt NFC', 'Open NFC settings')}</span>
-                  </button>
-                )}
+                <div
+                  className={`relative w-20 h-20 rounded-full flex items-center justify-center text-[var(--color-astral)] border border-[var(--color-border)] ${
+                    scanState === 'idle' ? 'opacity-80' : ''
+                  }`}
+                >
+                  <Radio className={`w-10 h-10 ${scanState === 'verifying' ? 'animate-pulse' : ''}`} />
+                </div>
               </div>
-            )}
 
-            {scanHint && (
-              <p className="max-w-md mx-auto text-xs text-amber-700 dark:text-amber-300 font-reading">{scanHint}</p>
-            )}
-          </div>
+              <div className="max-w-md mx-auto">
+                <h3 className="text-base font-reading font-semibold text-[var(--color-ink)] leading-snug">
+                  {scanState === 'scanning'
+                    ? strings.t('Đang chờ chạm thẻ…', 'Waiting for card…')
+                    : scanState === 'verifying'
+                      ? strings.t('Đang xác thực ấn ký…', 'Verifying seal…')
+                      : strings.t('Chạm thẻ vào lưng máy', 'Tap card on the back')}
+                </h3>
+              </div>
 
-          {/* Ghi thẻ — chỉ dành cho Sáng Thế Thần */}
-          {isCreator && (
-            <section>
-              <input type="file" ref={writeFileInputRef} accept=".lgv" onChange={handlePickWriteFile} className="hidden" />
-              <SectionLabel>{strings.t('Ghi thẻ', 'Write card')}</SectionLabel>
-              <div className={`${plainBlock} space-y-3`}>
-
-              {!nfcReady ? (
-                <p className="text-xs text-[var(--color-ink-muted)] font-reading">
-                  {strings.t('Thiết bị này không ghi được thẻ.', 'This device cannot write cards.')}
+              {nfcSupport === null ? (
+                <p className="text-xs text-[var(--color-ink-muted)] leading-relaxed">
+                  {strings.t('Đang kiểm tra NFC…', 'Checking NFC…')}
+                </p>
+              ) : !nfcSupport.available ? (
+                <p className="max-w-md mx-auto text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed">
+                  {unsupportedText(nfcSupport.reason)}
                 </p>
               ) : (
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => writeFileInputRef.current?.click()}
-                    disabled={writeState === 'waiting'}
-                    className={secondaryBtn}
-                  >
-                    <Upload className="w-4 h-4" />
-                    <span>{writeCandidate ? strings.t('Chọn tệp khác', 'Choose another file') : strings.t('Chọn tệp .lgv', 'Choose .lgv file')}</span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  {scanState === 'scanning' ? (
+                    <button
+                      type="button"
+                      onClick={stopScan}
+                      className={`${secondaryBtn} px-5 py-2.5`}
+                    >
+                      <X className="w-4 h-4" />
+                      <span>{strings.t('Dừng quét', 'Stop scanning')}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleStartScan}
+                      disabled={scanState === 'verifying' || writeState === 'waiting' || eraseState === 'waiting'}
+                      className={`${primaryBtn} px-5 py-2.5`}
+                    >
+                      <Radio className="w-4 h-4" />
+                      <span>{strings.t('Bắt đầu quét', 'Start scanning')}</span>
+                    </button>
+                  )}
+                  {nfcDisabled && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await openNativeNfcSettings();
+                        setTimeout(() => void refreshNfcSupport(), 1500);
+                      }}
+                      className={`${secondaryBtn} px-4 py-2.5`}
+                    >
+                      <Settings className="w-4 h-4" />
+                      <span>{strings.t('Mở cài đặt NFC', 'Open NFC settings')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
-                  {writeCandidate && (
-                    <div className="text-xs font-reading space-y-0.5">
-                      <div className="font-semibold text-[var(--color-ink)]">
-                        {writeCandidate.parsed.deityTitle} — {writeCandidate.parsed.bearer} ({writeCandidate.verifiedLevel})
+              {scanHint && (
+                <p className="max-w-md mx-auto text-xs text-amber-700 dark:text-amber-300 font-reading leading-relaxed">
+                  {scanHint}
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* Quản lý thẻ — chỉ dành cho Sáng Thế Thần */}
+          {isCreator && (
+            <>
+              {/* Ghi thẻ */}
+              <section>
+                <input type="file" ref={writeFileInputRef} accept=".lgv" onChange={handlePickWriteFile} className="hidden" />
+                <SectionLabel>{strings.t('Ghi thẻ', 'Write card')}</SectionLabel>
+                <div className={`${plainBlock} py-5 space-y-4`}>
+                  {!nfcReady ? (
+                    <p className="text-xs text-[var(--color-ink-muted)] font-reading leading-relaxed">
+                      {strings.t('Thiết bị này không ghi được thẻ.', 'This device cannot write cards.')}
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed">
+                        {strings.t(
+                          'Chọn tệp chứng chỉ .lgv hợp lệ rồi chạm thẻ NFC trắng vào lưng máy để ghi kèm số seri thẻ.',
+                          'Choose a valid .lgv credential file, then tap a blank NFC card on the back of the phone to write it bound to the card serial.'
+                        )}
+                      </p>
+
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => writeFileInputRef.current?.click()}
+                          disabled={writeState === 'waiting'}
+                          className={secondaryBtn}
+                        >
+                          <Upload className="w-4 h-4" />
+                          <span>{writeCandidate ? strings.t('Chọn tệp khác', 'Choose another file') : strings.t('Chọn tệp .lgv', 'Choose .lgv file')}</span>
+                        </button>
                       </div>
-                      <div className="text-[var(--color-ink-secondary)]">
-                        {strings.t('Tệp', 'File')}: {writeCandidate.fileName} · {strings.t('Cần khoảng', 'Needs about')} {writeCandidate.bytes} byte
-                        {writeCandidate.bytes > 492
-                          ? strings.t(' (cần thẻ NTAG216)', ' (needs an NTAG216 card)')
-                          : writeCandidate.bytes > 132
-                            ? strings.t(' (thẻ NTAG215 trở lên)', ' (NTAG215 or larger)')
-                            : ''}
-                      </div>
+
+                      {writeCandidate && (
+                        <div className="p-3.5 rounded-xl bg-[var(--color-paper-sunken)]/70 border border-[var(--color-border)] text-xs font-reading space-y-1.5">
+                          <div className="font-semibold text-[var(--color-ink)] leading-snug">
+                            {writeCandidate.parsed.deityTitle} — {writeCandidate.parsed.bearer} ({writeCandidate.verifiedLevel})
+                          </div>
+                          <div className="text-[var(--color-ink-secondary)] leading-relaxed">
+                            {strings.t('Tệp', 'File')}: {writeCandidate.fileName} · {strings.t('Cần khoảng', 'Needs about')} {writeCandidate.bytes} byte
+                            {writeCandidate.bytes > 492
+                              ? strings.t(' (cần thẻ NTAG216)', ' (needs an NTAG216 card)')
+                              : writeCandidate.bytes > 132
+                                ? strings.t(' (thẻ NTAG215 trở lên)', ' (NTAG215 or larger)')
+                                : ''}
+                          </div>
+                        </div>
+                      )}
+
+                      {writeCandidate && (
+                        <label className="flex items-start gap-2.5 text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={lockAfterWrite}
+                            onChange={(e) => setLockAfterWrite(e.target.checked)}
+                            disabled={writeState === 'waiting'}
+                            className="mt-0.5 shrink-0"
+                          />
+                          <span className="inline-flex items-start gap-1.5">
+                            <Lock className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--color-ink-muted)]" />
+                            <span>
+                              {strings.t('Khoá chỉ-đọc sau khi ghi (không thể hoàn tác)', 'Lock read-only after writing (irreversible)')}
+                            </span>
+                          </span>
+                        </label>
+                      )}
+
+                      {writeCandidate && (
+                        <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                          {writeState === 'waiting' ? (
+                            <>
+                              <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold leading-snug">
+                                <Radio className="w-4 h-4 animate-pulse shrink-0" />
+                                <span>{strings.t('Chạm thẻ trắng vào lưng máy để ghi…', 'Tap a blank card on the back of the phone…')}</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={cancelWrite}
+                                className={secondaryBtn}
+                              >
+                                <X className="w-3.5 h-3.5" />
+                                <span>{strings.t('Huỷ', 'Cancel')}</span>
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={handleWriteCard}
+                              disabled={scanState === 'verifying' || eraseState === 'waiting'}
+                              className={primaryBtn}
+                            >
+                              <PenLine className="w-4 h-4" />
+                              <span>{writeState === 'done' ? strings.t('Ghi thêm thẻ khác', 'Write another card') : strings.t('Ghi lên thẻ', 'Write to card')}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  {writeCandidate && (
-                    <label className="flex items-start gap-2 text-xs text-[var(--color-ink-secondary)] font-reading cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={lockAfterWrite}
-                        onChange={(e) => setLockAfterWrite(e.target.checked)}
-                        disabled={writeState === 'waiting'}
-                        className="mt-0.5"
-                      />
-                      <span>
-                        <Lock className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
-                        {strings.t('Khoá chỉ-đọc sau khi ghi (không thể hoàn tác)', 'Lock read-only after writing (irreversible)')}
-                      </span>
-                    </label>
+                  {writeMessage && (
+                    <p
+                      className={`text-xs font-reading leading-relaxed ${
+                        writeMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {writeMessage.text}
+                    </p>
                   )}
+                </div>
+              </section>
 
-                  {writeCandidate && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {writeState === 'waiting' ? (
+              {/* Xóa thẻ */}
+              <section>
+                <SectionLabel>{strings.t('Xóa thẻ', 'Erase card')}</SectionLabel>
+                <div className={`${plainBlock} py-5 space-y-4`}>
+                  <p className="text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed">
+                    {strings.t(
+                      'Ghi sai thì xóa sạch thẻ để ghi lại. Thẻ đã khóa chỉ-đọc thì không xóa được.',
+                      'Wrote the wrong data? Erase the card to write it again. Read-only locked cards cannot be erased.'
+                    )}
+                  </p>
+                  {nfcReady && (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {eraseState === 'waiting' ? (
                         <>
-                          <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold">
-                            <Radio className="w-4 h-4 animate-pulse" />
-                            {strings.t('Chạm thẻ trắng vào lưng máy để ghi…', 'Tap a blank card on the back of the phone…')}
+                          <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold leading-snug">
+                            <Radio className="w-4 h-4 animate-pulse shrink-0" />
+                            <span>{strings.t('Chạm thẻ cần xóa vào lưng máy…', 'Tap the card to erase on the back of the phone…')}</span>
                           </span>
-                          <button
-                            type="button"
-                            onClick={cancelWrite}
-                            className={secondaryBtn}
-                          >
+                          <button type="button" onClick={cancelWrite} className={secondaryBtn}>
                             <X className="w-3.5 h-3.5" />
-                            {strings.t('Huỷ', 'Cancel')}
+                            <span>{strings.t('Huỷ', 'Cancel')}</span>
                           </button>
                         </>
                       ) : (
                         <button
                           type="button"
-                          onClick={handleWriteCard}
-                          disabled={scanState === 'verifying' || eraseState === 'waiting'}
-                          className={primaryBtn}
+                          onClick={handleEraseCard}
+                          disabled={cardBusy || scanState === 'verifying'}
+                          className={secondaryBtn}
                         >
-                          <PenLine className="w-4 h-4" />
-                          <span>{writeState === 'done' ? strings.t('Ghi thêm thẻ khác', 'Write another card') : strings.t('Ghi lên thẻ', 'Write to card')}</span>
+                          <Eraser className="w-4 h-4" />
+                          <span>{strings.t('Xóa thẻ', 'Erase card')}</span>
                         </button>
                       )}
                     </div>
                   )}
+                  {eraseMessage && (
+                    <p
+                      className={`text-xs font-reading leading-relaxed ${
+                        eraseMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {eraseMessage.text}
+                    </p>
+                  )}
                 </div>
-              )}
+              </section>
 
-              {writeMessage && (
-                <p
-                  className={`text-xs font-reading ${
-                    writeMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
-                  }`}
-                >
-                  {writeMessage.text}
-                </p>
-              )}
-              </div>
-
-              <SectionLabel>{strings.t('Xóa thẻ', 'Erase card')}</SectionLabel>
-              <div className={`${plainBlock} space-y-3`}>
-                <p className="text-xs text-[var(--color-ink-secondary)] font-reading">
-                  {strings.t(
-                    'Ghi sai thì xóa sạch thẻ để ghi lại. Thẻ đã khóa chỉ-đọc thì không xóa được.',
-                    'Wrote the wrong data? Erase the card to write it again. Read-only locked cards cannot be erased.'
-                  )}
-                </p>
-                {nfcReady && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {eraseState === 'waiting' ? (
-                      <>
-                        <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold">
-                          <Radio className="w-4 h-4 animate-pulse" />
-                          {strings.t('Chạm thẻ cần xóa vào lưng máy…', 'Tap the card to erase on the back of the phone…')}
-                        </span>
-                        <button type="button" onClick={cancelWrite} className={secondaryBtn}>
-                          <X className="w-3.5 h-3.5" />
-                          {strings.t('Huỷ', 'Cancel')}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleEraseCard}
-                        disabled={cardBusy || scanState === 'verifying'}
-                        className={secondaryBtn}
-                      >
-                        <Eraser className="w-4 h-4" />
-                        <span>{strings.t('Xóa thẻ', 'Erase card')}</span>
-                      </button>
+              {/* Khóa thẻ */}
+              <section>
+                <SectionLabel>{strings.t('Khóa thẻ', 'Lock card')}</SectionLabel>
+                <div className={`${plainBlock} py-5 space-y-4`}>
+                  <p className="text-xs text-[var(--color-ink-secondary)] font-reading leading-relaxed">
+                    {strings.t(
+                      'Khóa chỉ-đọc là vĩnh viễn: không xóa, không ghi lại được nữa. App đọc lại thẻ và chỉ khóa khi chứng chỉ hợp lệ, đúng số seri thẻ.',
+                      'Read-only locking is permanent: the card can never be erased or rewritten. The app re-reads the card and only locks it if the credential is valid for that card.'
                     )}
-                  </div>
-                )}
-                {eraseMessage && (
-                  <p
-                    className={`text-xs font-reading ${
-                      eraseMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
-                    }`}
-                  >
-                    {eraseMessage.text}
                   </p>
-                )}
-              </div>
-
-              <SectionLabel>{strings.t('Khóa thẻ', 'Lock card')}</SectionLabel>
-              <div className={`${plainBlock} space-y-3`}>
-                <p className="text-xs text-[var(--color-ink-secondary)] font-reading">
-                  {strings.t(
-                    'Khóa chỉ-đọc là vĩnh viễn: không xóa, không ghi lại được nữa. App đọc lại thẻ và chỉ khóa khi chứng chỉ hợp lệ, đúng số seri thẻ.',
-                    'Read-only locking is permanent: the card can never be erased or rewritten. The app re-reads the card and only locks it if the credential is valid for that card.'
-                  )}
-                </p>
-                {nfcReady && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {lockState === 'waiting' ? (
-                      <>
-                        <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold">
-                          <Radio className="w-4 h-4 animate-pulse" />
-                          {strings.t('Chạm thẻ cần khóa vào lưng máy…', 'Tap the card to lock on the back of the phone…')}
-                        </span>
-                        <button type="button" onClick={cancelWrite} className={secondaryBtn}>
-                          <X className="w-3.5 h-3.5" />
-                          {strings.t('Huỷ', 'Cancel')}
+                  {nfcReady && (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {lockState === 'waiting' ? (
+                        <>
+                          <span className="inline-flex items-center gap-2 text-xs text-[var(--color-astral)] font-semibold leading-snug">
+                            <Radio className="w-4 h-4 animate-pulse shrink-0" />
+                            <span>{strings.t('Chạm thẻ cần khóa vào lưng máy…', 'Tap the card to lock on the back of the phone…')}</span>
+                          </span>
+                          <button type="button" onClick={cancelWrite} className={secondaryBtn}>
+                            <X className="w-3.5 h-3.5" />
+                            <span>{strings.t('Huỷ', 'Cancel')}</span>
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleLockCard}
+                          disabled={cardBusy || scanState === 'verifying'}
+                          className={secondaryBtn}
+                        >
+                          <Lock className="w-4 h-4" />
+                          <span>{strings.t('Kiểm tra rồi khóa thẻ', 'Verify and lock card')}</span>
                         </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleLockCard}
-                        disabled={cardBusy || scanState === 'verifying'}
-                        className={secondaryBtn}
-                      >
-                        <Lock className="w-4 h-4" />
-                        <span>{strings.t('Kiểm tra rồi khóa thẻ', 'Verify and lock card')}</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-                {lockMessage && (
-                  <p
-                    className={`text-xs font-reading ${
-                      lockMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
-                    }`}
-                  >
-                    {lockMessage.text}
-                  </p>
-                )}
-              </div>
-            </section>
+                      )}
+                    </div>
+                  )}
+                  {lockMessage && (
+                    <p
+                      className={`text-xs font-reading leading-relaxed ${
+                        lockMessage.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {lockMessage.text}
+                    </p>
+                  )}
+                </div>
+              </section>
+            </>
           )}
-        </>
+        </div>
       )}
 
       {/* Verification Result Display */}
@@ -836,15 +862,15 @@ export const RecognitionView: React.FC = () => {
           ) : (
             <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
           )}
-          <div className="space-y-1">
-            <div className="font-bold text-sm">
+          <div className="space-y-1.5 min-w-0">
+            <div className="font-bold text-sm leading-snug">
               {verificationResult.status === 'valid'
                 ? strings.t('Chứng thực Thành Công', 'Authentication Succeeded')
                 : strings.t('Chứng thực Thất Bại', 'Authentication Failed')}
             </div>
-            <p className="text-xs font-reading">{verificationResult.details}</p>
+            <p className="text-xs font-reading leading-relaxed">{verificationResult.details}</p>
             {verificationResult.bearer && (
-              <p className="text-xs font-mono font-bold pt-1 text-[var(--color-astral)]">
+              <p className="text-xs font-mono font-bold pt-0.5 leading-snug text-[var(--color-astral)]">
                 {strings.t('Danh vị', 'Identity')}: {verificationResult.bearer}
               </p>
             )}

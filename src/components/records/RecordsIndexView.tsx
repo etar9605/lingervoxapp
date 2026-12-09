@@ -171,24 +171,24 @@ export const RecordsIndexView: React.FC = () => {
   const getCategoryIcon = (iconName: string) => {
     switch (iconName) {
       case 'user':
-        return <User className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <User className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'mapPin':
-        return <MapPin className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <MapPin className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'box':
-        return <Box className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Box className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'sparkles':
-        return <Sparkles className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Sparkles className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'skull':
-        return <Skull className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Skull className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'users':
-        return <Users className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Users className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'wand':
-        return <Wand2 className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Wand2 className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'swords':
-        return <Swords className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <Swords className="w-5 h-5 text-[var(--color-astral)]" />;
       case 'book':
       default:
-        return <BookOpen className="w-4 h-4 text-[var(--color-astral)]" />;
+        return <BookOpen className="w-5 h-5 text-[var(--color-astral)]" />;
     }
   };
 
@@ -322,8 +322,8 @@ export const RecordsIndexView: React.FC = () => {
                 onClick={() => toggleCategory(cat.id)}
                 className="w-full flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-[var(--color-hover-bg)] transition-colors text-left select-none"
               >
-                <div className="flex items-center space-x-3 min-w-0 flex-1 pr-3">
-                  <div className="p-2 rounded-lg bg-[var(--color-paper-sunken)] border border-[var(--color-border)]/50 flex items-center justify-center shrink-0">
+                <div className="flex items-center space-x-3.5 min-w-0 flex-1 pr-3">
+                  <div className="flex items-center justify-center shrink-0">
                     {getCategoryIcon(cat.iconName)}
                   </div>
                   <div className="min-w-0 flex-1">
