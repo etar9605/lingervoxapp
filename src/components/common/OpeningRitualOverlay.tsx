@@ -1391,7 +1391,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                     ${leavesActive ? 'animate-grimoire-leaf-flip-3' : ''}
                   `}
-                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
+                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
                 >
                   <div className="grimoire-page-spine-shadow" />
                   <div className="grimoire-page-curl-highlight" />
@@ -1423,7 +1423,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                     ${leavesActive ? 'animate-grimoire-leaf-flip-2' : ''}
                   `}
-                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
+                  style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
                 >
                   <div className="grimoire-page-spine-shadow" />
                   <div className="grimoire-page-curl-highlight" />
@@ -1457,7 +1457,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex items-center justify-center
                 ${leavesActive ? 'animate-grimoire-leaf-flip-1' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style paint' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', contain: 'layout style' }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1496,7 +1496,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     style={{
                       transformOrigin: 'left center',
                       backfaceVisibility: 'hidden',
-                      contain: 'layout style paint',
+                      contain: 'layout style',
                       animationDelay: isWriting ? `${GREETING_PAGE2_FLIP_MS}ms` : undefined,
                     }}
                   >
@@ -1638,7 +1638,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     style={{
                       transformOrigin: 'left center',
                       backfaceVisibility: 'hidden',
-                      contain: 'layout style paint',
+                      contain: 'layout style',
                       animationDelay: isWriting ? `${GREETING_PAGE1_FLIP_MS}ms` : undefined,
                     }}
                   >
