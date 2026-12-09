@@ -17,7 +17,7 @@ import { bookshelfCatalog } from '../../data/bookshelfCatalog';
 import { recordCatalog } from '../../data/recordCatalog';
 import { BookshelfCollection, BookshelfItem } from '../../types';
 import { resolveRecordWallpaper } from './BookshelfIndexView';
-import {
+import { Collapse,
   PageHeader,
   EmptyNote,
   Thumb,
@@ -353,7 +353,7 @@ export const CollectionListView: React.FC = () => {
                 )}
 
                 {/* Danh sách mục */}
-                {isExpanded && (
+                <Collapse open={isExpanded}>
                   <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-4">
                     {items.length === 0 ? (
                       <div className="px-4 py-4 text-xs text-[var(--color-ink-muted)] flex items-center justify-between">
@@ -414,7 +414,7 @@ export const CollectionListView: React.FC = () => {
                       ))
                     )}
                   </div>
-                )}
+                </Collapse>
               </div>
             );
           })}

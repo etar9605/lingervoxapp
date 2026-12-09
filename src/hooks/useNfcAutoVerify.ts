@@ -3,6 +3,9 @@ import { useApp } from '../context/AppContext';
 import { checkLgvContent } from '../services/lgvCredential';
 import { startBackgroundCredentialListener } from '../services/nfcService';
 
+/** Lần xác thực bằng thẻ NFC gần nhất trong phiên này (màn mở sách đọc để hiện trang chào Ma Thần). */
+export const lastNfcVerification: { current: { bearer: string; at: number } | null } = { current: null };
+
 /**
  * Chạm thẻ ký danh là tự xác thực, ở bất kỳ màn hình nào (chỉ trong APK Android).
  * - App đang mở: chạm thẻ → xác thực ngay, hiện thông báo, giữ nguyên màn hình đang xem.
@@ -33,6 +36,7 @@ export function useNfcAutoVerify() {
           const result = await checkLgvContent(content, { source: 'nfc', cardUid: serialNumber });
           if (result.ok) {
             const p = result.parsed;
+            lastNfcVerification.current = { bearer: p.bearer, at: Date.now() };
             // activateGuardianIdentity tự hiện thông báo xác thực thành công
             activateGuardianIdentity(p.bearer, p.deityTitle || 'Ma Thần', `nfc-${serialNumber || 'card'}`, {
               authorityLevel: result.verifiedAuthorityLevel,

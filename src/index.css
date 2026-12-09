@@ -297,50 +297,29 @@
   }
 }
 
-/* Vintage aged moldy parchment texture overlay that scrolls naturally with the page */
+/* Nền giấy loang chung của app: 1 ảnh tĩnh nhẹ, cố định theo màn hình, nằm dưới nội dung.
+   (Thay lớp phủ mốc cũ: 15 gradient + SVG nhiễu + mix-blend-mode phủ lên toàn bộ nội dung — rất tốn khi cuộn/lật trang.) */
 .vintage-parchment-texture {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
+  position: fixed;
+  inset: 0;
   pointer-events: none;
-  z-index: 10;
-  background-image:
-    /* Deep antique corners */
-    radial-gradient(circle at 0% 0%, rgba(95, 60, 25, 0.42) 0%, rgba(110, 72, 32, 0.2) 28%, transparent 55%),
-    radial-gradient(circle at 100% 0%, rgba(95, 60, 25, 0.38) 0%, rgba(110, 72, 32, 0.18) 28%, transparent 55%),
-    radial-gradient(circle at 0% 100%, rgba(90, 55, 22, 0.45) 0%, rgba(105, 68, 30, 0.22) 32%, transparent 60%),
-    radial-gradient(circle at 100% 100%, rgba(90, 55, 22, 0.42) 0%, rgba(105, 68, 30, 0.2) 32%, transparent 60%),
-    /* Edge antique aging / vignette */
-    radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(110, 72, 32, 0.18) 78%, rgba(85, 50, 20, 0.38) 100%),
-    linear-gradient(to right, rgba(92, 58, 26, 0.22) 0%, transparent 12%, transparent 88%, rgba(92, 58, 26, 0.22) 100%),
-    linear-gradient(to bottom, rgba(92, 58, 26, 0.24) 0%, transparent 10%, transparent 90%, rgba(92, 58, 26, 0.28) 100%),
-    /* Foxing and antique mold / damp spots */
-    radial-gradient(circle at 14% 18%, rgba(112, 82, 42, 0.3) 0%, rgba(125, 95, 52, 0.1) 45px, transparent 110px),
-    radial-gradient(circle at 86% 14%, rgba(100, 70, 32, 0.28) 0%, rgba(115, 80, 40, 0.08) 50px, transparent 120px),
-    radial-gradient(circle at 74% 78%, rgba(118, 85, 45, 0.26) 0%, rgba(130, 95, 55, 0.08) 45px, transparent 100px),
-    radial-gradient(circle at 20% 84%, rgba(105, 75, 38, 0.28) 0%, rgba(120, 85, 45, 0.08) 38px, transparent 90px),
-    radial-gradient(circle at 48% 36%, rgba(125, 90, 48, 0.18) 0%, transparent 75px),
-    radial-gradient(ellipse at 92% 54%, rgba(105, 72, 34, 0.24) 0%, transparent 85px),
-    radial-gradient(circle at 5% 60%, rgba(115, 80, 40, 0.25) 0%, transparent 90px),
-    /* Organic paper fibers & fine grain noise */
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 360 360' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperFiberGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' result='noise1' stitchTiles='stitch'/%3E%3CfeTurbulence type='turbulence' baseFrequency='0.65' numOctaves='3' result='noise2' stitchTiles='stitch'/%3E%3CfeComposite in='noise1' in2='noise2' operator='arithmetic' k1='0' k2='0.5' k3='0.5' k4='0'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.22  0 0 0 0 0.65 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperFiberGrain)'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 800px 800px, 950px 950px, 750px 750px, 900px 900px, 1100px 1100px, 850px 850px, 920px 920px, 320px 320px;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat;
-  mix-blend-mode: multiply;
-  opacity: 0.32;
+  z-index: -1;
+  background: var(--color-paper) url('/assets/backgrounds/paper-light.webp') center / cover no-repeat;
 }
 
 .dark .vintage-parchment-texture {
-  mix-blend-mode: soft-light;
-  opacity: 0.25;
+  background-image: url('/assets/backgrounds/paper-dark.webp');
 }
 
-
+/* Màn hình dọc: dùng bản xoay dọc để vết loang vẫn nằm ở các góc */
+@media (orientation: portrait) {
+  .vintage-parchment-texture {
+    background-image: url('/assets/backgrounds/paper-light-portrait.webp');
+  }
+  .dark .vintage-parchment-texture {
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp');
+  }
+}
 
 /* ===== Trang giấy viết (xem sự kiện / mô tả đầy đủ) ===== */
 .paper-sheet {
@@ -473,22 +452,14 @@
   0% {
     opacity: 0.2;
     transform: perspective(2400px) rotateY(18deg) scale(0.98);
-    transform-origin: left center;
-    filter: brightness(0.93) contrast(1.02);
-    box-shadow: 24px 0 35px -8px rgba(45, 25, 10, 0.35);
   }
   35% {
     opacity: 0.88;
     transform: perspective(2400px) rotateY(5deg) scale(0.995);
-    filter: brightness(0.98);
-    box-shadow: 12px 0 20px -6px rgba(45, 25, 10, 0.2);
   }
   100% {
     opacity: 1;
     transform: perspective(2400px) rotateY(0deg) scale(1);
-    transform-origin: left center;
-    filter: brightness(1);
-    box-shadow: none;
   }
 }
 
@@ -496,22 +467,14 @@
   0% {
     opacity: 0.2;
     transform: perspective(2400px) rotateY(-18deg) scale(0.98);
-    transform-origin: right center;
-    filter: brightness(0.93) contrast(1.02);
-    box-shadow: -24px 0 35px -8px rgba(45, 25, 10, 0.35);
   }
   35% {
     opacity: 0.88;
     transform: perspective(2400px) rotateY(-5deg) scale(0.995);
-    filter: brightness(0.98);
-    box-shadow: -12px 0 20px -6px rgba(45, 25, 10, 0.2);
   }
   100% {
     opacity: 1;
     transform: perspective(2400px) rotateY(0deg) scale(1);
-    transform-origin: right center;
-    filter: brightness(1);
-    box-shadow: none;
   }
 }
 
@@ -547,12 +510,55 @@
 
 .animate-book-flip-forward {
   animation: bookPageFlipForward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  transform-origin: left center;
   will-change: transform, opacity;
+  position: relative;
 }
 
 .animate-book-flip-backward {
   animation: bookPageFlipBackward 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  transform-origin: right center;
   will-change: transform, opacity;
+  position: relative;
+}
+
+/* Hiệu năng: animate box-shadow / filter trên cả trang buộc vẽ lại toàn trang mỗi khung hình.
+   Bóng gáy và độ tối nằm ở lớp riêng, chỉ animate opacity (GPU) — trông như cũ.
+   Lớp đen 7% = brightness(0.93). */
+.animate-book-flip-forward::before,
+.animate-book-flip-backward::before,
+.animate-book-flip-forward::after,
+.animate-book-flip-backward::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: opacity;
+  animation: bookFlipLayerFade 0.44s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+.animate-book-flip-forward::before {
+  z-index: -1;
+  box-shadow: 24px 0 35px -8px rgba(45, 25, 10, 0.35);
+}
+.animate-book-flip-backward::before {
+  z-index: -1;
+  box-shadow: -24px 0 35px -8px rgba(45, 25, 10, 0.35);
+}
+.animate-book-flip-forward::after,
+.animate-book-flip-backward::after {
+  z-index: 60;
+  background: #000;
+  animation-name: bookFlipDimFade;
+}
+@keyframes bookFlipLayerFade {
+  0% { opacity: 1; }
+  35% { opacity: 0.57; }
+  100% { opacity: 0; }
+}
+@keyframes bookFlipDimFade {
+  0% { opacity: 0.07; }
+  35% { opacity: 0.02; }
+  100% { opacity: 0; }
 }
 
 .book-curl-sheen-forward {
@@ -835,22 +841,6 @@ html.dark::-webkit-scrollbar-corner,
 .dark div::-webkit-scrollbar-corner,
 .dark .codex-scroll::-webkit-scrollbar-corner {
   background-color: #181817;
-}
-
-/* Toast Notification Slide Down from Top */
-@keyframes toastSlideDownFromTop {
-  0% {
-    transform: translate(-50%, -130%) scale(0.96);
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-toast-slide-down {
-  animation: toastSlideDownFromTop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Harmonious Antique Dark Mode Buttons (Eliminates glaring bright yellow blocks in dark mode) */
@@ -1328,29 +1318,20 @@ body.ritual-desktop-transparent {
 }
 
 /* Deeply Curved Right-to-Left 3D Book Cover & Page Flip Keyframes
-   Uses oversized vertical sheets (-top-14vh, h-128vh) + sweeping elliptical border-radius (up to 65% 75% / 38% 48%)
-   + skewY + rotateZ + scaleX so the top, bottom, and right edges bend in a dramatic, soft paper arch as they peel open! */
+   Oversized vertical sheets (-top-14vh, h-128vh) + skewY + rotateZ + scaleX make the leaf bend as it peels open.
+   Chỉ animate transform/opacity; bóng đổ nằm ở ::after (xem cuối file). */
 @keyframes grimoireCoverOpenRTL {
   0% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) scaleX(1);
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   32% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-46deg) skewY(2.2deg) scaleX(0.97);
-    border-top-right-radius: 12% 8%;
-    border-bottom-right-radius: 16% 10%;
-    box-shadow: 40px 0 70px rgba(0, 0, 0, 0.6);
   }
   75% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-136deg) skewY(1deg) scaleX(0.99);
-    border-top-right-radius: 6% 4%;
-    border-bottom-right-radius: 8% 5%;
-    box-shadow: 18px 0 38px rgba(0, 0, 0, 0.32);
   }
   100% {
     opacity: 0;
@@ -1362,26 +1343,18 @@ body.ritual-desktop-transparent {
   0%, 10% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   26% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-28deg) skewY(5.8deg) rotateZ(-1.8deg) scaleX(0.93);
-    border-radius: 0% 52% 68% 0% / 0% 32% 45% 0%;
-    box-shadow: 55px 18px 70px rgba(28, 18, 8, 0.42);
   }
   52% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-82deg) skewY(7.5deg) rotateZ(-2.4deg) scaleX(0.9);
-    border-radius: 0% 64% 78% 0% / 0% 38% 52% 0%;
-    box-shadow: 45px 14px 60px rgba(28, 18, 8, 0.36);
   }
   76% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-138deg) skewY(3.2deg) rotateZ(-0.8deg) scaleX(0.96);
-    border-radius: 0% 35% 45% 0% / 0% 20% 28% 0%;
-    box-shadow: 20px 6px 34px rgba(28, 18, 8, 0.2);
   }
   90%, 100% {
     opacity: 0;
@@ -1393,26 +1366,18 @@ body.ritual-desktop-transparent {
   0%, 24% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   42% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-30deg) skewY(6.4deg) rotateZ(-2deg) scaleX(0.92);
-    border-radius: 0% 56% 72% 0% / 0% 34% 48% 0%;
-    box-shadow: 60px 20px 75px rgba(28, 18, 8, 0.4);
   }
   66% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-86deg) skewY(8.2deg) rotateZ(-2.6deg) scaleX(0.89);
-    border-radius: 0% 68% 82% 0% / 0% 42% 55% 0%;
-    box-shadow: 48px 16px 64px rgba(28, 18, 8, 0.34);
   }
   86% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.4deg) rotateZ(-0.9deg) scaleX(0.96);
-    border-radius: 0% 36% 48% 0% / 0% 22% 30% 0%;
-    box-shadow: 20px 6px 32px rgba(28, 18, 8, 0.18);
   }
   96%, 100% {
     opacity: 0;
@@ -1426,26 +1391,18 @@ body.ritual-desktop-transparent {
   0%, 38% {
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
-    border-radius: 0% 0% 0% 0% / 0% 0% 0% 0%;
-    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   }
   56% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-32deg) skewY(6.8deg) rotateZ(-2.2deg) scaleX(0.91);
-    border-radius: 0% 60% 76% 0% / 0% 36% 50% 0%;
-    box-shadow: 65px 22px 85px rgba(22, 14, 5, 0.46);
   }
   78% {
     opacity: 1;
     transform: perspective(2200px) rotateY(-88deg) skewY(8.6deg) rotateZ(-2.8deg) scaleX(0.885);
-    border-radius: 0% 72% 85% 0% / 0% 44% 58% 0%;
-    box-shadow: 52px 16px 68px rgba(22, 14, 5, 0.38);
   }
   92% {
     opacity: 0.95;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.5deg) rotateZ(-1deg) scaleX(0.96);
-    border-radius: 0% 38% 50% 0% / 0% 24% 32% 0%;
-    box-shadow: 24px 8px 38px rgba(22, 14, 5, 0.2);
   }
   100% {
     opacity: 0;
@@ -1456,17 +1413,20 @@ body.ritual-desktop-transparent {
 /* Page 4 (The actual Living Page of the app) settles flat as Leaf 3 lifts off of it */
 @keyframes grimoireHomeRevealRTL {
   0%, 38% {
-    filter: brightness(0.82);
     transform: scale(0.992);
   }
   72% {
-    filter: brightness(0.96);
     transform: scale(0.998);
   }
   100% {
-    filter: brightness(1);
     transform: scale(1);
   }
+}
+
+@keyframes grimoireHomeRevealDim {
+  0%, 38% { opacity: 0.18; }
+  72% { opacity: 0.04; }
+  100% { opacity: 0; }
 }
 
 .animate-ritual-spin-slow {
@@ -1616,27 +1576,39 @@ body.ritual-desktop-transparent {
 
 .animate-grimoire-cover-open-rtl {
   animation: grimoireCoverOpenRTL 0.88s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-1 {
   animation: grimoireLeafFlip1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-2 {
   animation: grimoireLeafFlip2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-3 {
   animation: grimoireLeafFlip3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards;
-  will-change: transform, opacity, border-radius;
+  will-change: transform, opacity;
 }
 
 .animate-grimoire-home-reveal {
   animation: grimoireHomeRevealRTL 1.72s ease-out forwards;
-  will-change: transform, filter;
+  will-change: transform;
+  position: relative;
+}
+/* Lớp đen 18% = brightness(0.82), animate opacity thay vì filter để khỏi vẽ lại cả trang */
+.animate-grimoire-home-reveal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #000;
+  will-change: opacity;
+  animation: grimoireHomeRevealDim 1.72s ease-out forwards;
 }
 
 .grimoire-page-spine-shadow {
@@ -1668,3 +1640,51 @@ body.ritual-desktop-transparent {
   );
 }
 
+
+/* Ảnh minh họa trên thẻ điển tịch: mờ đều ở mép trái và mép dưới (trước đây mask elip để lộ đường cắt phẳng ở góc dưới trái) */
+.codex-card-art-mask {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 52%),
+    linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.4) 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 52%),
+    linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.4) 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Trang chào Ma Thần: lật chậm (cùng kiểu cong như trang 1), chữ hiện từ từ */
+.animate-grimoire-greeting-flip {
+  animation: grimoireLeafFlip1 2.1s cubic-bezier(0.3, 0.1, 0.22, 1) both;
+  will-change: transform, opacity;
+}
+.animate-grimoire-greeting-text {
+  animation: grimoireGreetingTextIn 1.6s ease-out both;
+  will-change: opacity, transform;
+}
+@keyframes grimoireGreetingTextIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Bóng đổ của trang đang lật: vẽ 1 lần trên lớp riêng, chỉ đổi opacity (animate box-shadow/border-radius
+   bắt vẽ lại cả tờ giấy to hơn màn hình ở mỗi khung hình nên rất giật trên điện thoại) */
+.animate-grimoire-leaf-flip-1::after,
+.animate-grimoire-leaf-flip-2::after,
+.animate-grimoire-leaf-flip-3::after,
+.animate-grimoire-greeting-flip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 55px 18px 72px rgba(28, 18, 8, 0.42);
+  opacity: 0;
+  will-change: opacity;
+}
+.animate-grimoire-leaf-flip-1::after { animation: grimoireLeafShadow1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-leaf-flip-2::after { animation: grimoireLeafShadow2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-leaf-flip-3::after { animation: grimoireLeafShadow3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards; animation-delay: inherit; }
+.animate-grimoire-greeting-flip::after { animation: grimoireLeafShadow1 2.1s cubic-bezier(0.3, 0.1, 0.22, 1) both; animation-delay: inherit; }
+@keyframes grimoireLeafShadow1 { 0%, 10% { opacity: 0; } 26% { opacity: 1; } 52% { opacity: 0.85; } 76% { opacity: 0.45; } 90%, 100% { opacity: 0; } }
+@keyframes grimoireLeafShadow2 { 0%, 24% { opacity: 0; } 42% { opacity: 1; } 66% { opacity: 0.85; } 86% { opacity: 0.42; } 96%, 100% { opacity: 0; } }
+@keyframes grimoireLeafShadow3 { 0%, 38% { opacity: 0; } 56% { opacity: 1; } 78% { opacity: 0.85; } 92% { opacity: 0.45; } 100% { opacity: 0; } }

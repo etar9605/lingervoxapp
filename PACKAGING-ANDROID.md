@@ -18,6 +18,19 @@ app chạy bên trong WebView của Android, gần như toàn bộ mã giữ ngu
 Tất cả phần native chỉ kích hoạt khi chạy trong APK (`window.Capacitor`). Trên trình duyệt app chạy y như cũ,
 và **chưa cần cài Capacitor** cho tới khi đóng gói.
 
+## Đã làm (09/12/2026)
+
+- Đã cài Capacitor 9 + `@capacitor/app`, `@capacitor/filesystem`, `@capacitor/share`, `@capgo/capacitor-nfc`
+  và tạo sẵn thư mục `android/` (đã sửa `AndroidManifest.xml` cho NFC như mục dưới).
+- `src/main.tsx` import các plugin trên để chúng tự đăng ký vào `window.Capacitor.Plugins`. Thiếu bước này thì trong
+  APK mọi plugin đều "không có" (NFC báo thiếu plugin, nút Back/Chia sẻ không chạy).
+- **Capacitor 9 cần Node 24 trở lên** cho các lệnh `npx cap ...`.
+- GitHub tự build APK debug cho mỗi PR (workflow `Build APK Android (debug)`, hoặc bấm Run workflow trong tab
+  Actions). Tải file ở mục **Artifacts** của lần chạy, giải nén rồi cài lên điện thoại (cho phép cài app không rõ
+  nguồn). APK debug chỉ để thử; bản phát hành vẫn cần ký bằng keystore riêng như hướng dẫn dưới.
+
+Còn lại khi làm trên máy: `npm install`, `npm run build`, `npx cap sync android`, rồi mở Android Studio.
+
 ## Các bước đóng gói (khi sẵn sàng)
 
 Chạy trong thư mục dự án, có mạng:

@@ -136,14 +136,8 @@ export function onAndroidBackButton(handler: () => void): () => void {
 
 /** Thoát app (chỉ có tác dụng trong APK). */
 export function exitNativeApp(): void {
-  const AppPlugin = getPlugin('App');
   try {
-    if (AppPlugin?.minimizeApp) {
-      // Thu nhỏ thay vì giết app: mở lại nhanh hơn và giữ nguyên trạng thái đọc
-      void AppPlugin.minimizeApp();
-    } else {
-      void AppPlugin?.exitApp?.();
-    }
+    void getPlugin('App')?.exitApp?.();
   } catch {
     // ignore
   }

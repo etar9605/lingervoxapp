@@ -249,3 +249,32 @@ export const SheetDialog: React.FC<{
     </div>,
     document.body
   );
+
+/**
+ * Mở rộng / thu gọn mềm mại (trượt chiều cao + mờ dần). Nội dung chỉ được mount khi mở hoặc đang thu lại.
+ */
+export const Collapse: React.FC<{ open: boolean; children: React.ReactNode }> = ({ open, children }) => {
+  const [mounted, setMounted] = React.useState(open);
+  const [shown, setShown] = React.useState(open);
+  React.useEffect(() => {
+    if (open) {
+      setMounted(true);
+      // đợi 1 khung hình để trình duyệt vẽ trạng thái đóng rồi mới chuyển sang mở
+      const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(id);
+    }
+    setShown(false);
+    const timer = setTimeout(() => setMounted(false), 320);
+    return () => clearTimeout(timer);
+  }, [open]);
+  if (!mounted) return null;
+  return (
+    <div
+      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        shown ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+      }`}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+};

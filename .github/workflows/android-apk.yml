@@ -1,0 +1,46 @@
+name: Build APK Android (debug)
+
+on:
+  # push (không dùng pull_request): token của sự kiện PR chỉ được đọc nên không đưa APK lên release được
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write # để đưa APK lên bản phát hành thử 'apk-debug'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # Capacitor 9 cần Node 24+
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Runner ubuntu-latest có sẵn Android SDK; Gradle tự tải bản platform còn thiếu
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Build APK debug
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      # Đưa APK lên bản phát hành thử (không tính vào dung lượng Artifacts của Actions)
+      - name: Upload APK to release apk-debug
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk lingervox-debug.apk
+          gh release view apk-debug >/dev/null 2>&1 || \
+            gh release create apk-debug --prerelease --target "${{ github.sha }}" \
+              --title "APK debug (bản thử)" --notes "APK debug tự build để thử, không phải bản phát hành."
+          gh release upload apk-debug lingervox-debug.apk --clobber
+          gh release edit apk-debug --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"

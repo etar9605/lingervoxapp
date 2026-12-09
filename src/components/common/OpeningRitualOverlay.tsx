@@ -1,8 +1,39 @@
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import { lastNfcVerification } from '../../hooks/useNfcAutoVerify';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
 
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
+
+const OPENING_VIDEO_URL = '/assets/ritual/opening.mp4';
+
+// Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
+const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
+const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
+/** Thời gian 2 trang chào chiếm trước khi 3 trang cũ bắt đầu lật (ms). */
+const GREETING_DELAY_MS = 7600;
+
+function localDayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+/** Có trang chào không: vừa xác thực bằng thẻ trong lần mở app này và hôm nay chưa chào. */
+function takeNfcGreeting(): { returning: boolean; name: string } | null {
+  const v = lastNfcVerification.current;
+  if (!v || !v.bearer || Date.now() - v.at > 60_000) return null;
+  try {
+    const today = localDayKey();
+    if (localStorage.getItem(GREETING_DAY_KEY) === today) return null;
+    const returning = localStorage.getItem(GREETING_SEEN_KEY) === '1';
+    localStorage.setItem(GREETING_DAY_KEY, today);
+    localStorage.setItem(GREETING_SEEN_KEY, '1');
+    return { returning, name: v.bearer };
+  } catch {
+    return null;
+  }
+}
+const OPENING_VIDEO_FIRST_FRAME = '/assets/ritual/opening-first.webp';
+const OPENING_VIDEO_LAST_FRAME = '/assets/ritual/opening-last.webp';
 
 const BLACK_LEATHER_REF_URL =
   '/assets/aistudio/elegant-black-texture-of-a-book-cover_9937044__1__2342bf3e.jpg';
@@ -207,45 +238,109 @@ function buildTaperedRibbonPath(
 const MOTES_PER_COMET = 22;
 const DUST_COLORS = ['#FFFFFF', '#E6EEFF', '#CFE0FF', '#DDD6FE', '#B8CEFF'];
 
+// Hiệu năng: sao chổi + bụi sao vẽ bằng <canvas> (trước đây ~100 thuộc tính SVG đổi mỗi khung hình
+// → tính lại style + vẽ lại SVG trên luồng chính, rất giật trên điện thoại). Toán quỹ đạo giữ nguyên.
+const TAIL_STOPS: Array<[number, string]> = [
+  [0, 'rgba(7,10,16,0.96)'],
+  [0.16, 'rgba(14,19,31,0.86)'],
+  [0.45, 'rgba(26,34,54,0.52)'],
+  [0.76, 'rgba(40,51,78,0.18)'],
+  [1, 'rgba(52,66,96,0)'],
+];
+const AURA_STOPS: Array<[number, string]> = [
+  [0, 'rgba(235,242,255,0.58)'],
+  [0.38, 'rgba(196,212,255,0.28)'],
+  [0.78, 'rgba(155,143,230,0.08)'],
+  [1, 'rgba(155,143,230,0)'],
+];
+const STAR_PATHS = [
+  new Path2D('M 0 -7.5 L 1.9 -1.9 L 7.5 0 L 1.9 1.9 L 0 7.5 L -1.9 1.9 L -7.5 0 L -1.9 -1.9 Z'),
+  new Path2D('M 0 -6.2 L 1.6 -1.6 L 6.2 0 L 1.6 1.6 L 0 6.2 L -1.6 1.6 L -6.2 0 L -1.6 -1.6 Z'),
+];
+const DIAMOND_PATH = new Path2D('M 0 -3.2 L 0.8 -0.8 L 3.2 0 L 0.8 0.8 L 0 3.2 L -0.8 0.8 L -3.2 0 L -0.8 -0.8 Z');
+
+function hexToRgb(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+}
+
+/** Hạt bụi có quầng: vẽ sẵn 1 lần cho mỗi màu, mỗi khung hình chỉ drawImage. */
+function makeMoteSprite(color: string): HTMLCanvasElement {
+  const size = 32;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d')!;
+  const rgb = hexToRgb(color);
+  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, `rgba(${rgb},1)`);
+  grad.addColorStop(0.4, `rgba(${rgb},0.7)`);
+  grad.addColorStop(0.65, `rgba(${rgb},0.2)`);
+  grad.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+
+function radialHalo(ctx: CanvasRenderingContext2D, r: number, rgb: string, stops: Array<[number, number]>) {
+  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  for (const [o, a] of stops) grad.addColorStop(o, `rgba(${rgb},${a})`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = ({
   isExiting,
   runKey,
 }) => {
-  const groupRefs = [useRef<SVGGElement>(null), useRef<SVGGElement>(null)];
-  const auraPathRefs = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)];
-  const bodyPathRefs = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)];
-  const headGroupRefs = [useRef<SVGGElement>(null), useRef<SVGGElement>(null)];
-  const dustContainerRefs = [useRef<SVGGElement>(null), useRef<SVGGElement>(null)];
-  const tailGradRefs = [
-    useRef<SVGLinearGradientElement>(null),
-    useRef<SVGLinearGradientElement>(null),
-  ];
-  const auraGradRefs = [
-    useRef<SVGLinearGradientElement>(null),
-    useRef<SVGLinearGradientElement>(null),
-  ];
-
+  const boxRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const isExitingRef = useRef<boolean>(isExiting);
   isExitingRef.current = isExiting;
 
   useEffect(() => {
+    const box = boxRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!box || !canvas || !ctx) return;
+
+    // Canvas phủ cả màn hình (sao chổi bay vào từ mép màn hình), toạ độ vẽ = viewBox 320×320 của vòng phép
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let scale = 1;
+    let blurPx = 3;
+    const layout = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const rect = box.getBoundingClientRect();
+      canvas.style.left = `${-rect.left}px`;
+      canvas.style.top = `${-rect.top}px`;
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      scale = Math.min(rect.width, rect.height) / 320;
+      const ox = rect.left + (rect.width - 320 * scale) / 2;
+      const oy = rect.top + (rect.height - 320 * scale) / 2;
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+      blurPx = 3.6 * scale * dpr;
+    };
+    layout();
+    window.addEventListener('resize', layout);
+
+    const sprites = DUST_COLORS.map(makeMoteSprite);
+    const spriteIdx = (color: string) => Math.max(0, DUST_COLORS.indexOf(color));
+    const canFilter = 'filter' in ctx;
+
     let rafId = 0;
     const startPerf = performance.now();
     let prevT = 0;
     let exitTriggerT: number | null = null;
     let sExitLocked = DEFAULT_EXIT_ARC;
     const NUM_PTS = 38;
-
-    // Tuned celestial kinematics from the Top-Left / Bottom-Right vertical screen edges:
-    // - Entry (t < 0.80s): brisk entry from s = -520px at the vertical screen edges into s = 0 in 0.80s,
-    //   decelerating smoothly into the circular orbit at V_ORB = 132 px/s
-    // - Orbit (0 <= s <= sExitLocked): V_ORB = 132 px/s around the 196-deg arc (301.03px in 2.28s, reaching sExit at t = 3.08s)
-    // - Exit (s > sExitLocked): accelerates smoothly along the tangent so head + 240px tail clear the vertical screen edges in ~1.28s,
-    //   matching the exact 1.28s-1.35s ring dissolve into the leather book cover
     const T_ENTRY = 0.8;
     const V_ORB = 132;
 
-    // Initialize dispersing stardust particle pools for both comets
     const dustPools: StardustMote[][] = [0, 1].map((cIdx) =>
       Array.from({ length: MOTES_PER_COMET }, (_, mIdx) => ({
         active: false,
@@ -302,17 +397,12 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
       const isStraightFlight = sHead < 0 || sHead > sExitLocked;
       const tailLen = isStraightFlight ? 240 : 215;
 
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
       for (let idx = 0; idx < 2; idx++) {
-        const gEl = groupRefs[idx].current;
-        const auraEl = auraPathRefs[idx].current;
-        const bodyEl = bodyPathRefs[idx].current;
-        const headEl = headGroupRefs[idx].current;
-        const dustGroupEl = dustContainerRefs[idx].current;
-        const tailGradEl = tailGradRefs[idx].current;
-        const auraGradEl = auraGradRefs[idx].current;
-
-        if (!gEl || !auraEl || !bodyEl || !headEl) continue;
-
         // 1. Sample 38 points backwards along the unified track (s_k = sHead - u * tailLen)
         const rawPts: Array<{ x: number; y: number; straightFactor: number }> = new Array(NUM_PTS);
         for (let k = 0; k < NUM_PTS; k++) {
@@ -359,58 +449,31 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
           spinePts[k].ny = dx / len;
         }
 
-        // 4. Update sleek, long tapered tail (smoky-black core & edge) & diffused silver-white aura
+        // 4. Đuôi + quầng (cùng hình dải thon như bản SVG)
         const headWidth = idx === 0 ? 2.1 : 1.75;
         const auraWidth = idx === 0 ? 4.8 : 4.0;
-        bodyEl.setAttribute('d', buildTaperedRibbonPath(spinePts, headWidth, 1.15));
-        auraEl.setAttribute('d', buildTaperedRibbonPath(spinePts, auraWidth, 1.05));
-
-        // 5. Update linear gradient from star head to tail tip
         const headPt = spinePts[0];
         const midTailPt = spinePts[Math.floor(NUM_PTS * 0.65)];
         const tipPt = spinePts[NUM_PTS - 1];
-        const gradEndX = (midTailPt.x * 0.42 + tipPt.x * 0.58).toFixed(1);
-        const gradEndY = (midTailPt.y * 0.42 + tipPt.y * 0.58).toFixed(1);
+        const gradEndX = midTailPt.x * 0.42 + tipPt.x * 0.58;
+        const gradEndY = midTailPt.y * 0.42 + tipPt.y * 0.58;
+        const mkGrad = (stops: Array<[number, string]>) => {
+          const g = ctx.createLinearGradient(headPt.x, headPt.y, gradEndX, gradEndY);
+          for (const [o, c] of stops) g.addColorStop(o, c);
+          return g;
+        };
 
-        if (tailGradEl) {
-          tailGradEl.setAttribute('x1', headPt.x.toFixed(1));
-          tailGradEl.setAttribute('y1', headPt.y.toFixed(1));
-          tailGradEl.setAttribute('x2', gradEndX);
-          tailGradEl.setAttribute('y2', gradEndY);
-        }
-        if (auraGradEl) {
-          auraGradEl.setAttribute('x1', headPt.x.toFixed(1));
-          auraGradEl.setAttribute('y1', headPt.y.toFixed(1));
-          auraGradEl.setAttribute('x2', gradEndX);
-          auraGradEl.setAttribute('y2', gradEndY);
-        }
-
-        // 6. Position & orient the 4-point star head
-        const headAngleDeg =
-          (Math.atan2(spinePts[0].y - spinePts[1].y, spinePts[0].x - spinePts[1].x) * 180) /
-          Math.PI;
-        const breatheScale = 0.94 + 0.12 * Math.sin(t * 2.2 + idx * 1.6);
-        headEl.setAttribute(
-          'transform',
-          `translate(${headPt.x.toFixed(1)}, ${headPt.y.toFixed(1)}) rotate(${headAngleDeg.toFixed(1)}) scale(${breatheScale.toFixed(3)})`
-        );
-
-        // 7. Smooth fade-in on entry and synchronized fade-out as the comet & tail exit the vertical screen edges
+        // 7. Mờ dần khi vào / khi bay ra khỏi màn hình
         let cometOpacity = 1;
-        if (t < 0.16) {
-          cometOpacity = Math.max(0, t / 0.16);
-        }
+        if (t < 0.16) cometOpacity = Math.max(0, t / 0.16);
         if (sHead > sExitLocked) {
           const exitDist = sHead - sExitLocked;
-          if (exitDist > 360) {
-            cometOpacity = Math.max(0, 1 - (exitDist - 360) / 290);
-          }
+          if (exitDist > 360) cometOpacity = Math.max(0, 1 - (exitDist - 360) / 290);
         }
         const breatheOpacity = 0.88 + 0.12 * Math.sin(t * 2.2 + idx * 1.6);
-        gEl.setAttribute('opacity', (cometOpacity * breatheOpacity).toFixed(3));
 
-        // 8. Spawn & update dispersing, twinkling stardust motes in the comet's wake
-        if (dustGroupEl) {
+        // 8. Bụi sao (vẽ trước, nằm dưới sao chổi)
+        {
           const pool = dustPools[idx];
           if (t - lastSpawnT[idx] > 0.048 && cometOpacity > 0.15) {
             lastSpawnT[idx] = t;
@@ -440,138 +503,91 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
             mote.bornT = t;
           }
 
-          const children = dustGroupEl.children;
           for (let m = 0; m < MOTES_PER_COMET; m++) {
             const mote = pool[m];
-            const el = children[m] as SVGElement | undefined;
-            if (!el) continue;
-
-            if (!mote.active) {
-              el.setAttribute('opacity', '0');
-              continue;
-            }
-
+            if (!mote.active) continue;
             const age = t - mote.bornT;
             if (age >= mote.lifeDur || age < 0) {
               mote.active = false;
-              el.setAttribute('opacity', '0');
               continue;
             }
-
-            // Soft air-drag deceleration as stardust disperses outward
             const drag = Math.exp(-age * 1.15);
             mote.x += mote.vx * drag * dt;
             mote.y += mote.vy * drag * dt;
-
             const lifeProgress = age / mote.lifeDur;
-            // Quick fade-in, long misty fade-out as dust disperses
             const envelope =
               lifeProgress < 0.18
                 ? lifeProgress / 0.18
                 : Math.pow(1 - (lifeProgress - 0.18) / 0.82, 1.45);
-            // Shimmering twinkle
             const twinkle =
               0.38 + 0.62 * (0.5 + 0.5 * Math.sin(t * mote.twinkleFreq + mote.twinklePhase));
             const finalAlpha = Math.max(0, envelope * twinkle * cometOpacity * 0.82);
-            const scale = (1.15 - 0.45 * lifeProgress) * (0.85 + 0.25 * twinkle);
-
-            el.setAttribute('opacity', finalAlpha.toFixed(3));
-            el.setAttribute(
-              'transform',
-              `translate(${mote.x.toFixed(1)}, ${mote.y.toFixed(1)}) scale(${scale.toFixed(2)})`
-            );
+            if (finalAlpha < 0.01) continue;
+            const sc = (1.15 - 0.45 * lifeProgress) * (0.85 + 0.25 * twinkle);
+            ctx.globalAlpha = finalAlpha;
+            if (mote.isDiamond) {
+              ctx.save();
+              ctx.translate(mote.x, mote.y);
+              ctx.scale(sc, sc);
+              ctx.fillStyle = mote.color;
+              ctx.fill(DIAMOND_PATH);
+              ctx.restore();
+            } else {
+              const r = (mote.baseRadius + 1.8) * sc;
+              ctx.drawImage(sprites[spriteIdx(mote.color)], mote.x - r, mote.y - r, r * 2, r * 2);
+            }
           }
         }
+
+        ctx.globalAlpha = cometOpacity * breatheOpacity;
+        if (ctx.globalAlpha > 0.005) {
+          // quầng bạc mờ quanh đuôi
+          ctx.fillStyle = mkGrad(AURA_STOPS);
+          if (canFilter) ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+          ctx.fill(new Path2D(buildTaperedRibbonPath(spinePts, auraWidth, 1.05)));
+          if (canFilter) ctx.filter = 'none';
+          // đuôi khói đen thon
+          const body = new Path2D(buildTaperedRibbonPath(spinePts, headWidth, 1.15));
+          const tailGrad = mkGrad(TAIL_STOPS);
+          ctx.fillStyle = tailGrad;
+          ctx.fill(body);
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 0.6;
+          ctx.lineJoin = 'round';
+          ctx.stroke(body);
+
+          // 6. Đầu sao 4 cánh + quầng
+          const headAngle = Math.atan2(spinePts[0].y - spinePts[1].y, spinePts[0].x - spinePts[1].x);
+          const breatheScale = 0.94 + 0.12 * Math.sin(t * 2.2 + idx * 1.6);
+          ctx.save();
+          ctx.translate(headPt.x, headPt.y);
+          ctx.rotate(headAngle);
+          ctx.scale(breatheScale, breatheScale);
+          radialHalo(ctx, idx === 0 ? 12 : 10.8, '220,232,255', [[0, 0.7], [0.45, 0.38], [1, 0]]);
+          radialHalo(ctx, idx === 0 ? 6 : 5, '255,255,255', [[0, 0.7], [0.4, 0.25], [1, 0]]);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill(STAR_PATHS[idx]);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', layout);
+    };
   }, [runKey]);
 
   return (
-    <svg
-      viewBox="0 0 320 320"
-      className="w-full h-full pointer-events-none overflow-visible"
-      style={{ overflow: 'visible' }}
-      aria-hidden="true"
-    >
-      <defs>
-        {[0, 1].map((idx) => (
-          <React.Fragment key={idx}>
-            {/* Translucent smoky-black tail (both edge and core are dark smoky black) */}
-            <linearGradient
-              ref={tailGradRefs[idx]}
-              id={`cometWindTailGrad-${idx}`}
-              gradientUnits="userSpaceOnUse"
-              x1="160"
-              y1="72"
-              x2="72"
-              y2="160"
-            >
-              <stop offset="0%" stopColor="#070A10" stopOpacity="0.96" />
-              <stop offset="16%" stopColor="#0E131F" stopOpacity="0.86" />
-              <stop offset="45%" stopColor="#1A2236" stopOpacity="0.52" />
-              <stop offset="76%" stopColor="#28334E" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#344260" stopOpacity="0" />
-            </linearGradient>
-
-            {/* Soft silver-white outer aura halo */}
-            <linearGradient
-              ref={auraGradRefs[idx]}
-              id={`cometWindAuraGrad-${idx}`}
-              gradientUnits="userSpaceOnUse"
-              x1="160"
-              y1="72"
-              x2="72"
-              y2="160"
-            >
-              <stop offset="0%" stopColor="#EBF2FF" stopOpacity="0.58" />
-              <stop offset="38%" stopColor="#C4D4FF" stopOpacity="0.28" />
-              <stop offset="78%" stopColor="#9B8FE6" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#9B8FE6" stopOpacity="0" />
-            </linearGradient>
-          </React.Fragment>
-        ))}
-
-        <filter id="cometBreathingGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-
-        {/* Pure diffused mist filter for the tail aura — NO SourceGraphic so it never forms a white border */}
-        <filter id="cometAuraMist" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur stdDeviation="3.6" />
-        </filter>
-
-        <filter id="stardustMoteGlow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="1.35" result="moteBlur" />
-          <feMerge>
-            <feMergeNode in="moteBlur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      {/* STAGE 1 OF GRAND ARRAY (INNER MAGIC CIRCLE):
-          Outer <g> handles dissolve; inner <g> keeps its smooth appear + breathe animation without class-swap jumps */}
-      <g
-        style={{ transformOrigin: '160px 160px' }}
-        className={isExiting ? 'animate-ritual-ring-inner-dissolve' : ''}
-      >
-        <g
-          style={{ transformOrigin: '160px 160px' }}
-          className="animate-ritual-orbit-tracks-appear"
-        >
-          <g
-            style={{ transformOrigin: '160px 160px' }}
-            className="animate-ritual-spin-inner"
-          >
+    <div ref={boxRef} className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* Vòng phép trong: <svg> riêng để xoay/hiện/tan trên GPU (trước đây là <g> trong SVG → vẽ lại mỗi khung hình) */}
+      <div className={`absolute inset-0 ${isExiting ? 'animate-ritual-ring-inner-dissolve' : ''}`}>
+        <div className="absolute inset-0 animate-ritual-orbit-tracks-appear">
+          <svg viewBox="0 0 320 320" className="w-full h-full overflow-visible animate-ritual-spin-inner">
             {/* Multi-layered soft vector glow halo (0 GPU blur cost, silky 120fps) */}
             <circle
               cx="160"
@@ -642,73 +658,11 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
                 <circle cx="160" cy="78" r="0.65" fill="#D4CCFA" opacity="0.52" />
               </g>
             ))}
-          </g>
-        </g>
-      </g>
-
-      {/* Two Shooting Stars (0 = Top-Left, 1 = Bottom-Right) + Dispersing Twinkling Stardust */}
-      {[0, 1].map((idx) => (
-        <React.Fragment key={idx}>
-          {/* Dispersing sparkling stardust wake */}
-          <g ref={dustContainerRefs[idx]} filter="url(#stardustMoteGlow)">
-            {Array.from({ length: MOTES_PER_COMET }, (_, mIdx) => {
-              const isDiamond = mIdx % 4 === 0;
-              const color = DUST_COLORS[(mIdx + idx) % DUST_COLORS.length];
-              const r = mIdx % 4 === 0 ? 1.85 : mIdx % 2 === 0 ? 1.35 : 0.95;
-              return isDiamond ? (
-                <path
-                  key={mIdx}
-                  d="M 0 -3.2 L 0.8 -0.8 L 3.2 0 L 0.8 0.8 L 0 3.2 L -0.8 0.8 L -3.2 0 L -0.8 -0.8 Z"
-                  fill={color}
-                  opacity="0"
-                />
-              ) : (
-                <circle key={mIdx} cx="0" cy="0" r={r} fill={color} opacity="0" />
-              );
-            })}
-          </g>
-
-          <g ref={groupRefs[idx]}>
-            {/* 1. Soft diffused silver-white outer aura mist (pure blur, no sharp white edge) */}
-            <path
-              ref={auraPathRefs[idx]}
-              fill={`url(#cometWindAuraGrad-${idx})`}
-              filter="url(#cometAuraMist)"
-            />
-
-            {/* 2. Long, sleek monotonically tapered smoky-black comet tail (both core and edge are dark black) */}
-            <path
-              ref={bodyPathRefs[idx]}
-              fill={`url(#cometWindTailGrad-${idx})`}
-              stroke={`url(#cometWindTailGrad-${idx})`}
-              strokeWidth="0.6"
-              strokeLinejoin="round"
-            />
-
-            {/* 3. Leading 4-point star head & halo */}
-            <g ref={headGroupRefs[idx]}>
-              <circle
-                cx="0"
-                cy="0"
-                r={idx === 0 ? '6.4' : '5.2'}
-                fill="#DCE8FF"
-                opacity="0.38"
-                filter="url(#cometBreathingGlow)"
-              />
-              <path
-                d={
-                  idx === 0
-                    ? 'M 0 -7.5 L 1.9 -1.9 L 7.5 0 L 1.9 1.9 L 0 7.5 L -1.9 1.9 L -7.5 0 L -1.9 -1.9 Z'
-                    : 'M 0 -6.2 L 1.6 -1.6 L 6.2 0 L 1.6 1.6 L 0 6.2 L -1.6 1.6 L -6.2 0 L -1.6 -1.6 Z'
-                }
-                fill="#FFFFFF"
-                filter="url(#cometBreathingGlow)"
-              />
-            </g>
-          </g>
-        </React.Fragment>
-      ))}
-    </svg>
+          </svg>
+        </div>
+      </div>
+      <canvas ref={canvasRef} className="absolute pointer-events-none" />
+    </div>
   );
 };
 
@@ -718,6 +672,19 @@ export const OpeningRitualOverlay: React.FC = () => {
   const [runKey, setRunKey] = useState<number>(0);
   const [isTransparentDesktop] = useState<boolean>(() => detectDesktopTransparentMode());
   const logoUrl = getFrameUrl('logoapp');
+
+  // Điện thoại: phát video dựng sẵn của pháp trận (mượt hơn nhiều so với vẽ trực tiếp).
+  // ?ritualCapture dùng khi dựng lại video (scripts/record-opening-video.cjs) để vẽ bản gốc.
+  const [videoFailed, setVideoFailed] = useState(false);
+  const isCaptureMode = useMemo(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('ritualCapture'),
+    []
+  );
+  const useVideo = !isTransparentDesktop && !isCaptureMode && !videoFailed;
+  const videoEndRef = useRef<(() => void) | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [greeting, setGreeting] = useState<{ returning: boolean; name: string } | null>(null);
+  const leafDelay = greeting ? GREETING_DELAY_MS : 0;
 
   // 68 Galactic Stars in pale blue-violet-white palette matching the app's astral galaxy concept
   const stars = useMemo<StarParticle[]>(() => {
@@ -788,6 +755,12 @@ export const OpeningRitualOverlay: React.FC = () => {
     let cancelled = false;
 
     const minRitualTimer = new Promise<void>((resolve) => {
+      if (useVideo) {
+        // Video gồm cả pháp trận + bìa da hiện ra (4.48s); hết video thì mở sách. Phòng video kẹt: tối đa 9s.
+        videoEndRef.current = resolve;
+        setTimeout(resolve, 9000);
+        return;
+      }
       // 0.80s entry + 2.28s orbit = 3.08s: transitions to 'converging' at the exact moment
       // the comets reach their tangent exit points!
       setTimeout(resolve, 3080);
@@ -828,39 +801,45 @@ export const OpeningRitualOverlay: React.FC = () => {
       worldDataReady,
     ]).then(() => {
       if (cancelled) return;
-      setPhase('converging');
+      setGreeting(takeNfcGreeting());
+      setPhase(useVideo ? 'opening' : 'converging');
     });
 
     return () => {
       cancelled = true;
+      videoEndRef.current = null;
     };
-  }, [runKey, logoUrl]);
+  }, [runKey, logoUrl, useVideo]);
 
   // Step 2: During 'converging' (1400ms), the rotating rings & starfield dissolve (1.20s–1.35s)
   // in exact sync with the two comets flying off-screen (~1.28s) as the leather book cover solidifies.
   useEffect(() => {
     if (phase !== 'converging') return;
-    const openTimer = setTimeout(() => {
-      setPhase('opening');
-      window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
-    }, 1400);
+    const openTimer = setTimeout(() => setPhase('opening'), 1400);
     return () => clearTimeout(openTimer);
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'opening') return;
+    // Có trang chào thì trang chủ chỉ bắt đầu hiện khi 3 trang cũ bắt đầu lật
+    const t = setTimeout(() => window.dispatchEvent(new CustomEvent('lingervox:book-opening-start')), leafDelay);
+    return () => clearTimeout(t);
+  }, [phase, leafDelay]);
 
   // Step 3: Complete the book-opening phase after the 3D leather cover & 3 curved pages finish flipping open
   useEffect(() => {
     if (phase !== 'opening') return;
     const doneTimer = setTimeout(() => {
       setPhase('done');
-    }, 1760);
+    }, 1760 + leafDelay);
     return () => clearTimeout(doneTimer);
-  }, [phase]);
+  }, [phase, leafDelay]);
 
   const handleSkipToBookOpen = useCallback(() => {
-    if (phase === 'ritual') {
-      setPhase('converging');
-    }
-  }, [phase]);
+    if (phase !== 'ritual') return;
+    if (useVideo) videoEndRef.current?.();
+    else setPhase('converging');
+  }, [phase, useVideo]);
 
   if (phase === 'done') return null;
 
@@ -1264,7 +1243,7 @@ export const OpeningRitualOverlay: React.FC = () => {
         {/* =================================================================================
             UNDERLYING PARCHMENT LEAVES (Mounted during 'converging' & 'opening' beneath the Cover)
            ================================================================================= */}
-        {isDissolvingOrOpening && (
+        {(isDissolvingOrOpening || useVideo) && (
           <>
             {/* LEAF 3 (Page 3 — Directly covers Page 4 [the real Living Page] until 38% of 'opening', then curls open) */}
             <div
@@ -1276,7 +1255,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-3' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1308,7 +1287,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex flex-col justify-between
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-2' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1340,7 +1319,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                 px-6 sm:px-14 py-[18vh] flex items-center justify-center
                 ${phase === 'opening' ? 'animate-grimoire-leaf-flip-1' : ''}
               `}
-              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+              style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${leafDelay}ms` }}
             >
               <div className="grimoire-page-spine-shadow" />
               <div className="grimoire-page-curl-highlight" />
@@ -1353,6 +1332,66 @@ export const OpeningRitualOverlay: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {/* 2 TRANG CHÀO MA THẦN (mở app bằng thẻ NFC, 1 lần/ngày): nằm trên 3 trang cũ, lật chậm cho kịp đọc */}
+            {greeting && phase === 'opening' && (
+              <>
+                {[
+                  {
+                    z: 'z-[32]',
+                    flipDelay: 6400,
+                    textDelay: 4300,
+                    content: (
+                      <div className="text-center font-codex italic text-[#8A7255] space-y-6">
+                        <div className="text-sm tracking-[0.3em] opacity-70">• ◇ •</div>
+                        <div className="text-5xl sm:text-6xl font-grimoire-title not-italic tracking-wide text-[#6E5536] dark:text-[#C8AE88]">
+                          {greeting.name}
+                        </div>
+                        <div className="h-px w-40 mx-auto bg-gradient-to-r from-transparent via-[#8A7255]/50 to-transparent" />
+                      </div>
+                    ),
+                  },
+                  {
+                    z: 'z-[34]',
+                    flipDelay: 3300,
+                    textDelay: 700,
+                    content: (
+                      <div className="text-center font-codex italic text-[#8A7255] space-y-5">
+                        <div className="text-sm tracking-[0.3em] opacity-70">✦</div>
+                        <div className="text-2xl sm:text-3xl tracking-[0.12em] leading-relaxed text-[#6E5536] dark:text-[#C8AE88]">
+                          {greeting.returning
+                            ? strings.t('Chào mừng quay lại,', 'Welcome back,')
+                            : strings.t('Chào mừng đã đến,', 'Welcome,')}
+                          <br />
+                          <span className="text-4xl sm:text-5xl font-grimoire-title not-italic tracking-wide">Ma Thần</span>
+                        </div>
+                        <div className="text-xs tracking-[0.25em] opacity-60">• ◇ •</div>
+                      </div>
+                    ),
+                  },
+                ].map((pg) => (
+                  <div
+                    key={pg.z}
+                    className={`
+                      absolute left-0 -top-[14vh] w-[104vw] h-[128vh] ${pg.z}
+                      border-r-2 border-[#B29568]/90
+                      bg-gradient-to-r from-[#D2C0A3] via-[#E8DEC9] to-[#DDD0B6]
+                      dark:from-[#121110] dark:via-[#171614] dark:to-[#141312]
+                      px-6 sm:px-14 py-[18vh] flex items-center justify-center
+                      animate-grimoire-greeting-flip
+                    `}
+                    style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden', animationDelay: `${pg.flipDelay}ms` }}
+                  >
+                    <div className="grimoire-page-spine-shadow" />
+                    <div className="grimoire-page-curl-highlight" />
+                    <CurvedPageLeadingRoll />
+                    <div className="animate-grimoire-greeting-text" style={{ animationDelay: `${pg.textDelay}ms` }}>
+                      {pg.content}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
           </>
         )}
 
@@ -1366,9 +1405,38 @@ export const OpeningRitualOverlay: React.FC = () => {
           `}
           style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
         >
+          {useVideo ? (
+            phase === 'opening' ? (
+              <img
+                src={OPENING_VIDEO_LAST_FRAME}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                draggable={false}
+              />
+            ) : (
+              <video
+                key={runKey}
+                ref={videoRef}
+                src={OPENING_VIDEO_URL}
+                poster={OPENING_VIDEO_FIRST_FRAME}
+                className="absolute inset-0 w-full h-full object-cover"
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                onEnded={() => videoEndRef.current?.()}
+                onError={() => setVideoFailed(true)}
+                onLoadedData={(e) => {
+                  e.currentTarget.play().catch(() => setVideoFailed(true));
+                }}
+              />
+            )
+          ) : (
+          <>
           {/* A. Cosmic Night Base */}
           <div
-            className="absolute inset-0 transition-opacity duration-1200 ease-in-out"
+            className="absolute inset-0 transition-opacity duration-1200 ease-in-out will-change-transform"
             style={{
               background: isTransparentDesktop
                 ? isDissolvingOrOpening
@@ -1406,27 +1474,31 @@ export const OpeningRitualOverlay: React.FC = () => {
                 >
                   {stars.map((s) =>
                     s.isFourPoint ? (
-                      <svg
+                      // drop-shadow nằm ở thẻ con tĩnh: vẽ 1 lần, lớp cha nhấp nháy chỉ đổi opacity/transform trên GPU
+                      <span
                         key={s.id}
-                        viewBox="0 0 12 12"
                         className="absolute animate-ritual-star-twinkle"
                         style={{
                           left: `${s.x}%`,
                           top: `${s.y}%`,
                           width: `${s.size * 3.4}px`,
                           height: `${s.size * 3.4}px`,
-                          color: s.color,
                           opacity: s.opacity,
                           animationDuration: `${s.duration}s`,
                           animationDelay: `${s.delay}s`,
-                          filter: `drop-shadow(0 0 5px ${s.color})`,
                         }}
                       >
-                        <path
-                          d="M6 0 L7.1 4.9 L12 6 L7.1 7.1 L6 12 L4.9 7.1 L0 6 L4.9 4.9 Z"
-                          fill="currentColor"
-                        />
-                      </svg>
+                        <svg
+                          viewBox="0 0 12 12"
+                          className="block w-full h-full overflow-visible"
+                          style={{ color: s.color, filter: `drop-shadow(0 0 5px ${s.color})` }}
+                        >
+                          <path
+                            d="M6 0 L7.1 4.9 L12 6 L7.1 7.1 L6 12 L4.9 7.1 L0 6 L4.9 4.9 Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </span>
                     ) : (
                       <span
                         key={s.id}
@@ -1454,7 +1526,7 @@ export const OpeningRitualOverlay: React.FC = () => {
               Matte charcoal-black calfskin with blind-debossed floral/scroll arabesques,
               natural leather wrinkles, Reference 1 texture overlay, and distressed double gold-leaf border! */}
           <div
-            className={`absolute inset-0 pointer-events-none transition-opacity duration-1200 ease-in-out ${
+            className={`absolute inset-0 pointer-events-none transition-opacity duration-1200 ease-in-out will-change-transform ${
               isDissolvingOrOpening ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -1563,8 +1635,8 @@ export const OpeningRitualOverlay: React.FC = () => {
                 }`}
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(190, 210, 255, 0.3) 0%, rgba(152, 140, 236, 0.18) 48%, rgba(125, 145, 235, 0.07) 68%, transparent 80%)',
-                  filter: 'blur(16px)',
+                    // gradient mềm sẵn thay cho filter blur(16px) (blur trên lớp đang animate tính lại mỗi khung hình)
+                    'radial-gradient(circle, rgba(190, 210, 255, 0.27) 0%, rgba(152, 140, 236, 0.17) 45%, rgba(125, 145, 235, 0.075) 65%, rgba(125, 145, 235, 0.02) 80%, transparent 92%)',
                 }}
               />
 
@@ -1934,6 +2006,8 @@ export const OpeningRitualOverlay: React.FC = () => {
               </div>
             </div>
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

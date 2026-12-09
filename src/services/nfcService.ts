@@ -14,6 +14,7 @@
  *  2. Bản ghi Android Application Record (AAR) → chạm thẻ khi chưa mở app thì Android tự mở Lingervox.
  */
 
+import { registerPlugin } from '@capacitor/core';
 import { isNativeApp } from '../utils/nativePlatform';
 import { looksLikeLgvCredential } from './lgvCredential';
 import { isEncryptedLgvBytes, isEncryptedLgvText } from './lgvCipher';
@@ -44,7 +45,9 @@ export type NfcScanError =
   | 'read-only'
   | 'no-uid'
   | 'write-gesture'
-  | 'write-failed';
+  | 'write-failed'
+  | 'lock-unverified'
+  | 'lock-unsupported';
 
 export interface NfcCredentialRead {
   /** Chứng chỉ mã hóa dạng nhị phân, hoặc dạng chữ (LVX-ENC1:... / chữ thường đời cũ). */
@@ -67,6 +70,11 @@ interface NativeNfcTag {
   isWritable?: boolean | null;
   canMakeReadOnly?: boolean | null;
   ndefMessage?: NativeNdefRecord[] | null;
+}
+
+interface LaunchTagPlugin {
+  take(): Promise<{ tag: NativeNfcTag | null }>;
+  addListener(event: 'tag', fn: (tag: NativeNfcTag) => void): Promise<{ remove: () => Promise<void> }>;
 }
 
 const TNF_WELL_KNOWN = 1;
@@ -371,6 +379,10 @@ export function startBackgroundCredentialListener(handlers: NfcScanHandlers): ()
     else handlers.onError('not-credential');
   };
   nativeBaseHandler = base;
+  // Thẻ đã dùng để mở app (plugin NFC không bắt được thẻ này) và thẻ chạm khi app đang chạy nền
+  const launchTag = registerPlugin<LaunchTagPlugin>('LaunchTag');
+  const tagListener = launchTag.addListener('tag', base).catch(() => null);
+  launchTag.take().then(({ tag }) => tag && base(tag)).catch(() => {});
   void (async () => {
     if (await isNativeNfcDisabled()) return;
     try {
@@ -380,6 +392,7 @@ export function startBackgroundCredentialListener(handlers: NfcScanHandlers): ()
     }
   })();
   return () => {
+    void tagListener.then((l) => l?.remove());
     if (nativeBaseHandler === base) nativeBaseHandler = null;
     maybeStopNativeSession();
   };
@@ -561,5 +574,191 @@ export async function writeNfcCredential(
     reader.onreadingerror = () => {
       // Thẻ trắng chưa định dạng NDEF có thể báo lỗi đọc: vẫn chờ, người dùng chạm lại
     };
+  });
+}
+
+// ─── Xóa thẻ ────────────────────────────────────────────────────────────────
+
+/**
+ * Chờ chạm thẻ rồi xóa sạch dữ liệu (ghi thông điệp NDEF rỗng) để ghi lại được.
+ * Thẻ đã khóa chỉ-đọc thì không xóa được. Trả về số seri thẻ. Ném NfcScanError (hoặc 'cancelled').
+ */
+export async function eraseNfcCard(signal: AbortSignal): Promise<string> {
+  const support = await getNfcSupport();
+  if (!support.available) throw 'unsupported' as NfcScanError;
+
+  if (support.mode === 'native') {
+    const plugin = getNativeNfcPlugin();
+    if (await isNativeNfcDisabled()) throw 'disabled' as NfcScanError;
+    return await new Promise<string>((resolve, reject) => {
+      let pop: (() => void) | null = null;
+      let settled = false;
+      let busy = false;
+      const finish = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        pop?.();
+        fn();
+      };
+      signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+      pushNativeHandler(async (tag) => {
+        if (settled || busy) return;
+        busy = true;
+        try {
+          if (tag.isWritable === false) return finish(() => reject('read-only' as NfcScanError));
+          await plugin.erase();
+          const uid = bytesToHex(tag.id);
+          finish(() => resolve(uid));
+        } catch {
+          finish(() => reject('write-failed' as NfcScanError));
+        } finally {
+          busy = false;
+        }
+      })
+        .then((p) => {
+          pop = p;
+          if (settled) p();
+        })
+        .catch(() => finish(() => reject('write-failed' as NfcScanError)));
+    });
+  }
+
+  // Web NFC: quét rồi ghi bản ghi rỗng trong cùng lần chạm
+  const NDEFReaderCtor = (window as any).NDEFReader;
+  const reader = new NDEFReaderCtor();
+  const scanAbort = new AbortController();
+  const stopScan = () => scanAbort.abort();
+  signal.addEventListener('abort', stopScan);
+  try {
+    await reader.scan({ signal: scanAbort.signal });
+  } catch (err) {
+    signal.removeEventListener('abort', stopScan);
+    throw mapWebNfcError(err);
+  }
+  return await new Promise<string>((resolve, reject) => {
+    let settled = false;
+    let busy = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', stopScan);
+      stopScan();
+      fn();
+    };
+    signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+    reader.onreading = async (event: any) => {
+      if (settled || busy) return;
+      busy = true;
+      try {
+        await reader.write({ records: [{ recordType: 'empty' }] }, { overwrite: true });
+        finish(() => resolve(normalizeCardUid(event?.serialNumber)));
+      } catch (err: any) {
+        const name = String(err?.name || '');
+        if (name === 'NotAllowedError') return finish(() => reject('write-gesture' as NfcScanError));
+        if (name === 'NotSupportedError') return finish(() => reject('read-only' as NfcScanError));
+        finish(() => reject('write-failed' as NfcScanError));
+      } finally {
+        busy = false;
+      }
+    };
+    reader.onreadingerror = () => {};
+  });
+}
+
+// ─── Khóa thẻ chỉ-đọc (có kiểm tra trước) ───────────────────────────────────
+
+/**
+ * Chờ chạm thẻ, đọc lại chứng chỉ trên thẻ, chỉ khóa chỉ-đọc khi `verify` xác nhận hợp lệ (đúng số seri).
+ * Khóa là vĩnh viễn (phần cứng NTAG), nên không bao giờ khóa thẻ chưa kiểm tra. Trả về số seri thẻ.
+ */
+export async function lockVerifiedNfcCard(
+  verify: (read: NfcCredentialRead) => Promise<boolean>,
+  signal: AbortSignal
+): Promise<string> {
+  const support = await getNfcSupport();
+  if (!support.available) throw 'unsupported' as NfcScanError;
+
+  if (support.mode === 'native') {
+    const plugin = getNativeNfcPlugin();
+    if (await isNativeNfcDisabled()) throw 'disabled' as NfcScanError;
+    return await new Promise<string>((resolve, reject) => {
+      let pop: (() => void) | null = null;
+      let settled = false;
+      let busy = false;
+      const finish = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        pop?.();
+        fn();
+      };
+      signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+      pushNativeHandler(async (tag) => {
+        if (settled || busy) return;
+        busy = true;
+        try {
+          if (tag.isWritable === false) return finish(() => reject('read-only' as NfcScanError));
+          const read = credentialFromNativeTag(tag);
+          if (!read) return finish(() => reject('not-credential' as NfcScanError));
+          if (!(await verify(read))) return finish(() => reject('lock-unverified' as NfcScanError));
+          if (tag.canMakeReadOnly === false) return finish(() => reject('lock-unsupported' as NfcScanError));
+          await plugin.makeReadOnly();
+          finish(() => resolve(read.serialNumber));
+        } catch {
+          finish(() => reject('write-failed' as NfcScanError));
+        } finally {
+          busy = false;
+        }
+      })
+        .then((p) => {
+          pop = p;
+          if (settled) p();
+        })
+        .catch(() => finish(() => reject('write-failed' as NfcScanError)));
+    });
+  }
+
+  // Web NFC
+  const NDEFReaderCtor = (window as any).NDEFReader;
+  const reader = new NDEFReaderCtor();
+  if (!('makeReadOnly' in reader)) throw 'lock-unsupported' as NfcScanError;
+  const scanAbort = new AbortController();
+  const stopScan = () => scanAbort.abort();
+  signal.addEventListener('abort', stopScan);
+  try {
+    await reader.scan({ signal: scanAbort.signal });
+  } catch (err) {
+    signal.removeEventListener('abort', stopScan);
+    throw mapWebNfcError(err);
+  }
+  return await new Promise<string>((resolve, reject) => {
+    let settled = false;
+    let busy = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener('abort', stopScan);
+      stopScan();
+      fn();
+    };
+    signal.addEventListener('abort', () => finish(() => reject('cancelled')));
+    reader.onreading = async (event: any) => {
+      if (settled || busy) return;
+      busy = true;
+      try {
+        const content = pickCredential(readWebRecords(event?.message?.records || []));
+        if (!content) return finish(() => reject('not-credential' as NfcScanError));
+        const read = { content, serialNumber: normalizeCardUid(event?.serialNumber) };
+        if (!(await verify(read))) return finish(() => reject('lock-unverified' as NfcScanError));
+        await reader.makeReadOnly();
+        finish(() => resolve(read.serialNumber));
+      } catch (err: any) {
+        const name = String(err?.name || '');
+        if (name === 'NotAllowedError') return finish(() => reject('write-gesture' as NfcScanError));
+        finish(() => reject('write-failed' as NfcScanError));
+      } finally {
+        busy = false;
+      }
+    };
+    reader.onreadingerror = () => {};
   });
 }

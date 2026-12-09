@@ -36,15 +36,17 @@ import {
 } from './utils/nativePlatform';
 
 const AppContent: React.FC = () => {
-  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack } = useApp();
+  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack, showToast, strings } = useApp();
 
   // Nút Back của Android (chỉ có tác dụng khi chạy trong APK; trên trình duyệt không làm gì).
-  // Thứ tự: sự kiện riêng cho modal → đóng trình xem ảnh → đóng hộp thoại nổi → lùi trang → ở trang chủ thì thu nhỏ app.
+  // Thứ tự: sự kiện riêng cho modal → đóng trình xem ảnh → đóng hộp thoại nổi → lùi trang
+  // → ở trang chủ: báo "nhấn Back lần nữa", nhấn lần 2 trong 2 giây thì thoát app.
   // Chạm thẻ ký danh NFC là tự xác thực (chỉ trong APK)
   useNfcAutoVerify();
 
-  const backStateRef = useRef({ route, historyStack, activeMediaList, closeMediaViewer, goBack });
-  backStateRef.current = { route, historyStack, activeMediaList, closeMediaViewer, goBack };
+  const backStateRef = useRef({ route, historyStack, activeMediaList, closeMediaViewer, goBack, showToast, strings });
+  backStateRef.current = { route, historyStack, activeMediaList, closeMediaViewer, goBack, showToast, strings };
+  const lastHomeBackAtRef = useRef(0);
 
   useEffect(() => {
     return onAndroidBackButton(() => {
@@ -64,7 +66,13 @@ const AppContent: React.FC = () => {
       const atHomeRoot =
         !state.route.subpage && state.route.tab === 'home' && state.historyStack.length <= 1;
       if (atHomeRoot) {
-        exitNativeApp();
+        const now = Date.now();
+        if (now - lastHomeBackAtRef.current < 2000) {
+          exitNativeApp();
+          return;
+        }
+        lastHomeBackAtRef.current = now;
+        state.showToast(state.strings.t('Nhấn Back lần nữa để thoát', 'Press Back again to exit'));
         return;
       }
 

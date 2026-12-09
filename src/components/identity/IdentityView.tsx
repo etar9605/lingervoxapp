@@ -15,7 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { FourPointStarIcon } from '../common/FourPointStarIcon';
-import {
+import { Collapse,
   SectionLabel,
   ListFrame,
   ConfirmDialog,
@@ -511,8 +511,8 @@ export const IdentityView: React.FC = () => {
                 {
                   label: strings.t('Thẻ', 'Card'),
                   value: identity.card ? (
-                    <span className="inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <span className="inline-flex items-start gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-emerald-500" />
                       {strings.t('Đã liên kết', 'Linked')}
                     </span>
                   ) : (
@@ -523,12 +523,12 @@ export const IdentityView: React.FC = () => {
               ].map((a, idx) => (
                 <div key={idx} className={`min-w-0 ${idx === 0 ? 'pr-3' : 'px-3'}`}>
                   <div
-                    className={`text-[10px] uppercase tracking-wider ${onImg ? 'text-[#C8AE88]/90' : 'text-[var(--color-ink-muted)]'}`}
+                    className={`text-[10px] uppercase tracking-wider leading-tight break-words ${onImg ? 'text-[#C8AE88]/90' : 'text-[var(--color-ink-muted)]'}`}
                   >
                     {a.label}
                   </div>
                   <div
-                    className={`mt-0.5 text-xs sm:text-sm font-semibold truncate ${onImg ? 'text-[#F4EFE6]' : 'text-[var(--color-ink)]'}`}
+                    className={`mt-1 text-xs sm:text-sm font-semibold leading-snug break-words ${onImg ? 'text-[#F4EFE6]' : 'text-[var(--color-ink)]'}`}
                   >
                     {a.value}
                   </div>
@@ -547,8 +547,7 @@ export const IdentityView: React.FC = () => {
               isAchievementsOpen,
               () => setIsAchievementsOpen((v) => !v)
             )}
-            {isAchievementsOpen &&
-              (unlockedAchievements.length > 0 ? (
+            <Collapse open={isAchievementsOpen}>{unlockedAchievements.length > 0 ? (
                 <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-3">
                   {unlockedAchievements.map((ach) => {
                     const isCurrent = currentAchievementTitle === ach.title;
@@ -595,7 +594,7 @@ export const IdentityView: React.FC = () => {
                 <div className="border-t border-[var(--color-border)] py-4 text-center text-xs text-[var(--color-ink-muted)]">
                   {strings.t('Chưa có thành tựu.', 'No achievements yet.')}
                 </div>
-              ))}
+              )}</Collapse>
           </section>
 
           {/* Khung avatar */}
@@ -606,8 +605,7 @@ export const IdentityView: React.FC = () => {
               isFramesOpen,
               () => setIsFramesOpen((v) => !v)
             )}
-            {isFramesOpen &&
-              (unlockedFrames.length > 0 ? (
+            <Collapse open={isFramesOpen}>{unlockedFrames.length > 0 ? (
                 <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-3">
                   {unlockedFrames.map((frameAch) => {
                     const isFrameEquipped =
@@ -647,7 +645,7 @@ export const IdentityView: React.FC = () => {
                 <div className="border-t border-[var(--color-border)] py-4 text-center text-xs text-[var(--color-ink-muted)]">
                   {strings.t('Chưa có khung nào.', 'No frames yet.')}
                 </div>
-              ))}
+              )}</Collapse>
           </section>
           </div>
 

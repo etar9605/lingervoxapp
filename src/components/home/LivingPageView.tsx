@@ -269,18 +269,12 @@ export const LivingPageView: React.FC = () => {
             {featuredUpdatedImage && (
               <div
                 aria-hidden="true"
-                className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[142px] sm:h-[160px] pointer-events-none select-none overflow-hidden z-0"
-                style={{
-                  WebkitMaskImage:
-                    'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-                  maskImage:
-                    'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-                }}
+                className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[142px] sm:h-[160px] pointer-events-none select-none overflow-hidden z-0 codex-card-art-mask"
               >
                 <img
                   src={featuredUpdatedImage}
                   alt={featuredUpdatedRecord.title}
-                  style={{ objectPosition: '50% 6%' }}
+                  style={{ objectPosition: '50% 0%' }}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
                   loading="lazy"
                 />
@@ -342,18 +336,12 @@ export const LivingPageView: React.FC = () => {
           {discoveryImage && (
             <div
               aria-hidden="true"
-              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0"
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-                maskImage:
-                  'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-              }}
+              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0 codex-card-art-mask"
             >
               <img
                 src={discoveryImage}
                 alt={discoveryRecord.title}
-                style={{ objectPosition: '50% 6%' }}
+                style={{ objectPosition: '50% 0%' }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
                 loading="lazy"
               />
@@ -430,18 +418,12 @@ export const LivingPageView: React.FC = () => {
           {continueImage && (
             <div
               aria-hidden="true"
-              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0"
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-                maskImage:
-                  'radial-gradient(ellipse 96% 94% at 86% 14%, rgba(0,0,0,1) 26%, rgba(0,0,0,0.82) 48%, rgba(0,0,0,0.28) 72%, transparent 96%)',
-              }}
+              className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0 codex-card-art-mask"
             >
               <img
                 src={continueImage}
                 alt={continueRecord.title}
-                style={{ objectPosition: '50% 6%' }}
+                style={{ objectPosition: '50% 0%' }}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
                 loading="lazy"
               />
