@@ -843,22 +843,6 @@ html.dark::-webkit-scrollbar-corner,
   background-color: #181817;
 }
 
-/* Toast Notification Slide Down from Top */
-@keyframes toastSlideDownFromTop {
-  0% {
-    transform: translate(-50%, -130%) scale(0.96);
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-50%, 0) scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-toast-slide-down {
-  animation: toastSlideDownFromTop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 /* Harmonious Antique Dark Mode Buttons (Eliminates glaring bright yellow blocks in dark mode) */
 .dark button.bg-\[var\(--color-astral\)\],
 .dark a.bg-\[var\(--color-astral\)\],
@@ -1334,8 +1318,8 @@ body.ritual-desktop-transparent {
 }
 
 /* Deeply Curved Right-to-Left 3D Book Cover & Page Flip Keyframes
-   Uses oversized vertical sheets (-top-14vh, h-128vh) + sweeping elliptical border-radius (up to 65% 75% / 38% 48%)
-   + skewY + rotateZ + scaleX so the top, bottom, and right edges bend in a dramatic, soft paper arch as they peel open! */
+   Oversized vertical sheets (-top-14vh, h-128vh) + skewY + rotateZ + scaleX make the leaf bend as it peels open.
+   Chỉ animate transform/opacity; bóng đổ nằm ở ::after (xem cuối file). */
 @keyframes grimoireCoverOpenRTL {
   0% {
     opacity: 1;

@@ -3,7 +3,6 @@ name: Build APK Android (debug)
 on:
   # push (không dùng pull_request): token của sự kiện PR chỉ được đọc nên không đưa APK lên release được
   push:
-    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
