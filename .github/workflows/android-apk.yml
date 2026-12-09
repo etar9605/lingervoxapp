@@ -1,7 +1,9 @@
 name: Build APK Android (debug)
 
 on:
-  pull_request:
+  # push (không dùng pull_request): token của sự kiện PR chỉ được đọc nên không đưa APK lên release được
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
@@ -39,7 +41,7 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk lingervox-debug.apk
           gh release view apk-debug >/dev/null 2>&1 || \
-            gh release create apk-debug --prerelease --target "${{ github.event.pull_request.head.sha || github.sha }}" \
+            gh release create apk-debug --prerelease --target "${{ github.sha }}" \
               --title "APK debug (bản thử)" --notes "APK debug tự build để thử, không phải bản phát hành."
           gh release upload apk-debug lingervox-debug.apk --clobber
-          gh release edit apk-debug --notes "APK debug tự build để thử. Commit: ${{ github.event.pull_request.head.sha || github.sha }}"
+          gh release edit apk-debug --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"
