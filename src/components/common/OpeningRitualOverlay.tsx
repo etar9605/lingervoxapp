@@ -935,8 +935,9 @@ export const OpeningRitualOverlay: React.FC = () => {
       minRitualTimer,
       fontsReady,
       preloadImg(logoUrl),
-      preloadImg(BLACK_LEATHER_REF_URL),
-      preloadImg(GOLD_LEAF_FOIL_URL),
+      // Ảnh da & lá vàng chỉ cần cho bản vẽ trực tiếp, video đã có sẵn bìa
+      preloadImg(useVideo ? null : BLACK_LEATHER_REF_URL),
+      preloadImg(useVideo ? null : GOLD_LEAF_FOIL_URL),
       preloadImg(activePaperUrl),
       preloadImg('/assets/aistudio/grimoire-corner.webp'),
       worldDataReady,

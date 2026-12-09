@@ -44,3 +44,18 @@ jobs:
               --title "APK debug (bản thử)" --notes "APK debug tự build để thử, không phải bản phát hành."
           gh release upload apk-debug lingervox-debug.apk --clobber
           gh release edit apk-debug --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"
+
+      # Trên main: mỗi số phiên bản mới (package.json) có 1 bản phát hành v<số> kèm APK. Còn đầu 0 nên đánh dấu bản thử.
+      - name: Release v<version> on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cp lingervox-debug.apk "lingervox-v$VER.apk"
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" "lingervox-v$VER.apk" --clobber
+          else
+            gh release create "v$VER" "lingervox-v$VER.apk" --prerelease --target "${{ github.sha }}" \
+              --title "Lingervox v$VER" --generate-notes
+          fi
