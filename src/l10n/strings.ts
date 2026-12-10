@@ -83,9 +83,6 @@ export interface StringDictionary {
   recent: string;
   richBlockLabel: (source: string) => string;
   continueFrom: (section: string) => string;
-  verified: string;
-  readingMinutes: (minutes: number) => string;
-  officialCanon: string;
   recordCategoryLabel: (source: string) => string;
   worldDataVersionLabel: (source: string) => string;
   recordUnavailable: string;
@@ -336,7 +333,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     searchLingervox: t('Tìm trong Bản Thảo Du Ngữ', 'Search Lingervox'),
     all: t('Tất cả', 'All'),
     lives: t('Nhân vật', 'Lives'),
-    officialRecords: t('Điển tịch chính thức', 'Official Records'),
+    officialRecords: t('Điển tịch', 'Records'),
     yourLives: t('Nhân vật của bạn', 'Your Lives'),
     yourScripts: t('Bản thảo của bạn', 'Your Scripts'),
     recentLabel: t('GẦN ĐÂY', 'RECENT'),
@@ -479,9 +476,6 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
         section === 'Prologue' || section === 'Khai bút' ? t('Khai bút', 'Prologue') : section;
       return t(`Tiếp tục từ “${localSec}”`, `Continue from “${localSec}”`);
     },
-    verified: t('Đã xác thực', 'Verified'),
-    readingMinutes: (minutes: number) => t(`${minutes} phút đọc`, `${minutes} min read`),
-    officialCanon: t('Chính sử', 'Official Canon'),
     recordCategoryLabel: (source: string) => {
       if (!source) return '';
       const trimmed = source.trim();
@@ -514,7 +508,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
           translatedSub = t('Lưu phái', 'Class');
         else if (subUpper === 'ARCHMAGE') translatedSub = t('Đại pháp sư', 'Archmage');
         else if (subUpper === 'EXPANSION') translatedSub = t('Bản mở rộng', 'Expansion');
-        return `${t('Điển tịch chính thức', 'Official Record')} · ${translatedSub}`;
+        return `${t('Điển tịch', 'Record')} · ${translatedSub}`;
       }
 
       switch (upper) {
@@ -580,7 +574,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
           return t('Bản thảo của bạn', 'Your Script');
         case 'OFFICIAL RECORD':
         case 'ĐIỂN TỊCH CHÍNH THỨC':
-          return t('Điển tịch chính thức', 'Official Record');
+          return t('Điển tịch', 'Record');
         default:
           return source;
       }
@@ -707,7 +701,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     deleteEvent: t('Xóa sự kiện', 'Delete Event'),
     linkAyinviel: t('Liên kết Ayinviel', 'Link Ayinviel'),
     linkZerbrechens: t('Liên kết Zerbrechens', 'Link Zerbrechens'),
-    officialRecord: t('Điển tịch chính thức', 'Official Record'),
+    officialRecord: t('Điển tịch', 'Record'),
     bookshelf: t('Kệ sách', 'Bookshelf'),
     recentlyGathered: t('Vừa được thu thập', 'Recently Gathered'),
     collections: t('Bộ sưu tập', 'Collections'),

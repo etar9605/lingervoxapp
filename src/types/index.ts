@@ -140,10 +140,7 @@ export interface RecordDocument {
 // Rich Record Models
 export interface RichRecordMeta {
   category: string;
-  readingMinutes: number;
   lastUpdatedLabel: string;
-  canonLabel: string;
-  isVerified: boolean;
 }
 
 export interface RecordRelationshipEntry {

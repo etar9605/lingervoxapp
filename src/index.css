@@ -1211,18 +1211,12 @@ html.dark::-webkit-scrollbar-corner,
 .grimoire-callout {
   position: relative;
   border-radius: 0;
-  border-left: 4px double var(--color-astral);
-  border-top: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  background: linear-gradient(90deg, rgba(138, 114, 85, 0.09) 0%, rgba(138, 114, 85, 0.03) 100%);
+  border: 1px solid var(--color-border-strong);
+  background: linear-gradient(90deg, rgba(138, 114, 85, 0.07) 0%, rgba(138, 114, 85, 0.03) 100%);
 }
 
 .dark .grimoire-callout {
-  border-left: 4px double #8994B2;
-  border-top-color: rgba(176, 184, 208, 0.15);
-  border-right-color: rgba(176, 184, 208, 0.15);
-  border-bottom-color: rgba(176, 184, 208, 0.15);
+  border-color: rgba(176, 184, 208, 0.20);
   background: linear-gradient(90deg, rgba(146, 154, 176, 0.06) 0%, rgba(22, 23, 28, 0.56) 100%);
 }
 

@@ -374,7 +374,7 @@ export function analyzeCharacterLinks(
       suggestions.push({
         targetId: id,
         label: title,
-        subtitle: subtitle || t('Điển tịch', 'Official Record'),
+        subtitle: subtitle || t('Điển tịch', 'Record'),
         targetType: 'record',
         matchedTerm: matchedKeyword,
       });

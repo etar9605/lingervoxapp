@@ -12,10 +12,7 @@ for (const [id, data] of Object.entries(CODEX_RECORDS)) {
     recordId: data.recordId,
     meta: {
       category: data.typeLabel || 'OFFICIAL RECORD',
-      readingMinutes: Math.max(2, sections.length * 2),
       lastUpdatedLabel: `World Data v${data.revision || 2}`,
-      canonLabel: 'Official Canon',
-      isVerified: true,
     },
     sections,
   };
