@@ -230,38 +230,38 @@
 
   .dark {
     color-scheme: dark;
-    /* Khói xám trung tính dịu mắt (giữ nền mềm nhẹ, không gắt) */
-    --color-paper: #1C1C1C; /* Xám mun trung tính dịu mắt, mềm mại */
-    --color-paper-card: #21201F; /* Nền thẻ: tông khói trung tính, đồng điệu với nền chính */
-    --color-paper-raised: #242322; /* Thẻ bề mặt khói trầm trung tính, phẳng mịn và êm ái */
-    --color-paper-sunken: #161616; /* Đáy lõm xám trầm dịu */
-    --color-ink: #D7D2CB; /* Ngà giấy trung tính ấm nhẹ, mềm mại và không chói mắt */
-    --color-ink-secondary: #A09A93; /* Khói sương trung tính */
-    --color-ink-muted: #757069; /* Trầm khói */
-    --color-ink-faint: #494541;
+    /* Thâm Không Khói & Ánh Sao Pastel — Neutral-Cool Smoky Midnight & Low-Glare Pastel Starlight */
+    --color-paper: #101115; /* Nền đêm khói trầm, giảm sắc xanh lam xuống mức cực nhẹ */
+    --color-paper-card: #16171C; /* Thẻ khói đêm dịu mắt */
+    --color-paper-raised: #1C1D24; /* Bề mặt panel, thanh bên và hộp thoại khói mềm */
+    --color-paper-sunken: #0B0C0F; /* Đáy lõm sâu không gian đêm */
+    --color-ink: #ABB0BE; /* Bạc khói dịu mắt, hoàn toàn không chói khi đọc đêm */
+    --color-ink-secondary: #838998; /* Sương mù trầm dịu */
+    --color-ink-muted: #636979; /* Khói đêm nhạt */
+    --color-ink-faint: #434857;
 
-    /* Màu điển tịch trầm dịu */
-    --color-astral: #A28E78; /* Hoàng trà cổ trầm */
-    --color-astral-soft: #B4A08A;
-    --color-astral-pale: #C7B6A3;
-    --color-aurora: #9C8975;
-    --color-moon: #9B8FA1;
-    --color-star: #C1A784;
-    --color-white: #D7D2CB;
+    /* Điểm nhấn lam sương pastel dịu nhẹ */
+    --color-astral: #8994B2; /* Lam khói pastel thanh dịu */
+    --color-astral-soft: #9CA5BE; /* Lam pastel sương nhạt */
+    --color-astral-pale: #AEB5C8; /* Ánh sao khói bạc lam */
+    --color-aurora: #948EB0; /* Oải hương khói pastel */
+    --color-moon: #A29DB5; /* Đá mặt trăng khói dịu */
+    --color-star: #98A2BC; /* Ánh sao pastel bạc lam */
+    --color-white: #ABB0BE;
 
-    /* Viền khung khói thanh nhã, cân bằng trung tính */
-    --color-border: rgba(160, 155, 149, 0.18);
-    --color-border-strong: rgba(180, 174, 168, 0.28);
+    /* Viền khung ánh bạc sương mỏng */
+    --color-border: rgba(176, 184, 206, 0.13);
+    --color-border-strong: rgba(186, 194, 218, 0.21);
 
-    /* Dark mode hover states - chuyển tiếp khói dịu mắt */
-    --color-hover-bg: #2B2A29;
-    --color-hover-tint: rgba(188, 180, 170, 0.08);
-    --color-hover-border: #6F6A64;
-    --color-hover-glow: rgba(0, 0, 0, 0.35);
+    /* Dark mode hover states */
+    --color-hover-bg: #23252E;
+    --color-hover-tint: rgba(176, 184, 206, 0.07);
+    --color-hover-border: #727B94;
+    --color-hover-glow: rgba(6, 7, 11, 0.50);
   }
 
   .dark .text-white {
-    color: #D7D2CB;
+    color: #ABB0BE;
   }
 
   body {
@@ -309,21 +309,21 @@
 }
 
 .dark .vintage-parchment-texture {
-  background-image: url('/assets/backgrounds/paper-dark.webp?v=5');
-  opacity: 0.56;
+  background-image: url('/assets/backgrounds/paper-dark.webp?v=9');
+  opacity: 0.90;
 }
 
-/* Màn hình dọc: dùng bản xoay dọc để vết loang vẫn nằm ở các góc */
+/* Màn hình dọc: dùng bản xoay dọc để sương tinh vân & ánh sao cân đối ở các góc */
 @media (orientation: portrait) {
   .vintage-parchment-texture {
     background-image: url('/assets/backgrounds/paper-light-portrait.webp?v=2');
   }
   .dark .vintage-parchment-texture {
-    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=5');
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=9');
   }
 }
 
-/* Giấy ố cho các trang mở đầu: dùng đúng lớp giấy loang của nền app */
+/* Giấy ố / nền tinh hải cho các trang mở đầu */
 .opening-leaf-paper-texture {
   position: absolute;
   inset: 0;
@@ -333,8 +333,8 @@
 }
 
 .dark .opening-leaf-paper-texture {
-  background-image: url('/assets/backgrounds/paper-dark.webp?v=5');
-  opacity: 0.56;
+  background-image: url('/assets/backgrounds/paper-dark.webp?v=9');
+  opacity: 0.90;
 }
 
 @media (orientation: portrait) {
@@ -342,7 +342,7 @@
     background-image: url('/assets/backgrounds/paper-light-portrait.webp?v=2');
   }
   .dark .opening-leaf-paper-texture {
-    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=5');
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=9');
   }
 }
 
@@ -364,13 +364,13 @@
     inset 0 0 60px rgba(150, 110, 60, 0.10);
 }
 .dark .paper-sheet {
-  --sheet-bg: #242322;
-  --sheet-line: rgba(226, 208, 180, 0.12);
-  --sheet-margin: rgba(200, 110, 95, 0.22);
-  --sheet-ink: #EDE5D8;
+  --sheet-bg: #16171C;
+  --sheet-line: rgba(182, 188, 206, 0.09);
+  --sheet-margin: rgba(164, 174, 204, 0.22);
+  --sheet-ink: #AEB3C0;
   box-shadow:
-    0 12px 32px -8px rgba(0, 0, 0, 0.6),
-    inset 0 0 60px rgba(0, 0, 0, 0.25);
+    0 12px 32px -8px rgba(4, 5, 10, 0.70),
+    inset 0 0 60px rgba(7, 8, 13, 0.36);
 }
 .paper-sheet .sheet-text {
   line-height: 28px;
@@ -401,8 +401,8 @@
   clip-path: polygon(3% 0, 97% 4%, 100% 50%, 97% 96%, 3% 100%, 0 50%);
 }
 .dark .paper-tape {
-  color: #F1E6D2;
-  background: rgba(140, 112, 76, 0.55);
+  color: #AEB3C0;
+  background: rgba(94, 102, 128, 0.42);
 }
 
 /* Con dấu */
@@ -445,8 +445,8 @@
   box-shadow: inset 0 0 0 1px rgba(140, 110, 70, 0.45);
 }
 .dark .paper-tag {
-  background: rgba(56, 53, 50, 0.9);
-  border-color: rgba(192, 176, 154, 0.22);
+  background: rgba(29, 32, 43, 0.94);
+  border-color: rgba(176, 184, 208, 0.19);
 }
 
 /* Giấy ghi chú dán */
@@ -461,8 +461,8 @@
   box-shadow: 0 3px 8px -2px rgba(60, 40, 10, 0.25);
 }
 .dark .paper-note {
-  color: #F3E8D0;
-  background: #5C4C35;
+  color: #AEB3C0;
+  background: #262A38;
 }
 
 /* Book Page Flip Transition */
@@ -767,7 +767,7 @@
 
 /* Alpha / Transparent Image Drop-Shadow:
    - Light Mode: Warm cream/ivory tone slightly brighter than the parchment background (#FBF8F1 / #FAF4E8)
-   - Dark Mode: Keep existing warm antique gold glow (rgba(212, 168, 83, 0.35)) */
+   - Dark Mode: Soft smoky pastel starlight glow */
 .alpha-image-shadow {
   filter:
     drop-shadow(0 2px 8px rgba(253, 250, 243, 0.95))
@@ -775,7 +775,7 @@
 }
 
 .dark .alpha-image-shadow {
-  filter: drop-shadow(0 4px 16px rgba(212, 168, 83, 0.35));
+  filter: drop-shadow(0 4px 18px rgba(164, 176, 212, 0.24));
 }
 
 .alpha-image-shadow-sm {
@@ -785,10 +785,10 @@
 }
 
 .dark .alpha-image-shadow-sm {
-  filter: drop-shadow(0 2px 6px rgba(212, 168, 83, 0.3));
+  filter: drop-shadow(0 2px 8px rgba(164, 176, 212, 0.18));
 }
 
-/* Custom ultra-slender scrollbars blended into parchment & dark smoked-ash backgrounds
+/* Custom ultra-slender scrollbars blended into parchment & dark smoky-midnight backgrounds
    IMPORTANT: Never set scrollbar-width or scrollbar-color here, because in Chromium
    setting scrollbar-color or scrollbar-width disables ::-webkit-scrollbar and forces thick OS tracks! */
 ::-webkit-scrollbar,
@@ -843,14 +843,14 @@ html.dark::-webkit-scrollbar-track-piece,
 .dark div::-webkit-scrollbar-track-piece,
 .dark .codex-scroll::-webkit-scrollbar-track,
 .dark .codex-scroll::-webkit-scrollbar-track-piece {
-  background-color: #1C1C1C;
+  background-color: #101115;
 }
 
 html.dark::-webkit-scrollbar-thumb,
 .dark ::-webkit-scrollbar-thumb,
 .dark div::-webkit-scrollbar-thumb,
 .dark .codex-scroll::-webkit-scrollbar-thumb {
-  background-color: #3B3834;
+  background-color: #2F313B;
   border-radius: 9999px;
 }
 
@@ -858,36 +858,36 @@ html.dark::-webkit-scrollbar-thumb:hover,
 .dark ::-webkit-scrollbar-thumb:hover,
 .dark div::-webkit-scrollbar-thumb:hover,
 .dark .codex-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #534E48;
+  background-color: #464957;
 }
 
 html.dark::-webkit-scrollbar-corner,
 .dark ::-webkit-scrollbar-corner,
 .dark div::-webkit-scrollbar-corner,
 .dark .codex-scroll::-webkit-scrollbar-corner {
-  background-color: #1C1C1C;
+  background-color: #101115;
 }
 
-/* Harmonious Antique Dark Mode Buttons (Eliminates glaring bright yellow blocks in dark mode) */
+/* Harmonious Smoky Midnight & Pastel Mist-Blue Dark Mode Buttons */
 .dark button.bg-\[var\(--color-astral\)\],
 .dark a.bg-\[var\(--color-astral\)\],
 .dark [role="button"].bg-\[var\(--color-astral\)\],
 .dark button.bg-\[var\(--color-star\)\],
 .dark a.bg-\[var\(--color-star\)\],
 .dark [role="button"].bg-\[var\(--color-star\)\] {
-  background-color: #312E2A !important;
-  color: #E6D8C5 !important;
-  border-color: rgba(168, 150, 128, 0.42) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  background-color: #232632 !important;
+  color: #B2B7C4 !important;
+  border-color: rgba(176, 186, 216, 0.26) !important;
+  box-shadow: 0 2px 10px rgba(6, 7, 11, 0.48), inset 0 1px 0 rgba(226, 232, 248, 0.04) !important;
 }
 
 .dark button.bg-\[var\(--color-astral\)\]:hover,
 .dark a.bg-\[var\(--color-astral\)\]:hover,
 .dark button.bg-\[var\(--color-star\)\]:hover,
 .dark a.bg-\[var\(--color-star\)\]:hover {
-  background-color: #3A3631 !important;
-  color: #F2E7D8 !important;
-  border-color: rgba(188, 168, 144, 0.56) !important;
+  background-color: #2D3040 !important;
+  color: #C0C5D2 !important;
+  border-color: rgba(194, 204, 232, 0.36) !important;
 }
 
 .dark button.bg-\[var\(--color-astral\)\] span,
@@ -901,17 +901,17 @@ html.dark::-webkit-scrollbar-corner,
   color: inherit !important;
 }
 
-/* Warm, non-glaring amber/accent buttons in Dark Mode */
+/* Harmonious smoky pastel-blue accent buttons in Dark Mode */
 .dark button.bg-amber-600,
 .dark a.bg-amber-600 {
-  background-color: #352F28 !important;
-  color: #E8D8C2 !important;
-  border: 1px solid rgba(208, 160, 88, 0.42) !important;
+  background-color: #232632 !important;
+  color: #B2B7C4 !important;
+  border: 1px solid rgba(176, 186, 216, 0.26) !important;
 }
 .dark button.bg-amber-600:hover,
 .dark a.bg-amber-600:hover {
-  background-color: #403830 !important;
-  color: #F5E6D2 !important;
+  background-color: #2D3040 !important;
+  color: #C0C5D2 !important;
 }
 
 /* =========================================================================
@@ -920,7 +920,7 @@ html.dark::-webkit-scrollbar-corner,
 
 /* 1. Ambient Grimoire Lighting:
    - Light Mode: Subtle book-spine inner shadow & warm scriptorium daylight
-   - Dark Mode: Soft radial candlelight glow over neutral charcoal gray (#1C1C1C) */
+   - Dark Mode: Soft misty pastel starlight glow over smoky midnight (#101115) */
 .grimoire-ambient-lighting {
   position: absolute;
   inset: 0;
@@ -933,8 +933,8 @@ html.dark::-webkit-scrollbar-corner,
 
 .dark .grimoire-ambient-lighting {
   background:
-    linear-gradient(to right, rgba(0, 0, 0, 0.16) 0%, transparent 7%, transparent 93%, rgba(0, 0, 0, 0.16) 100%),
-    radial-gradient(ellipse at 50% 38%, rgba(210, 195, 175, 0.025) 0%, rgba(162, 152, 140, 0.01) 48%, rgba(0, 0, 0, 0.12) 100%);
+    linear-gradient(to right, rgba(6, 7, 10, 0.28) 0%, transparent 7%, transparent 93%, rgba(6, 7, 10, 0.28) 100%),
+    radial-gradient(ellipse at 50% 35%, rgba(168, 174, 194, 0.032) 0%, rgba(162, 158, 184, 0.014) 46%, rgba(6, 7, 10, 0.26) 100%);
 }
 
 /* 2. Classical Grimoire Typography for Titles & Headings */
@@ -966,7 +966,7 @@ html.dark::-webkit-scrollbar-corner,
 
 .dark .grimoire-dropcap::first-letter,
 .dark .codex-reader-prose .grimoire-dropcap::first-letter {
-  color: #CBB799;
+  color: #9CA5BE;
 }
 
 /* 3b. Customizable Reader Body Font */
@@ -1113,11 +1113,11 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-double-frame {
-  border-color: rgba(178, 172, 166, 0.24);
+  border-color: rgba(180, 188, 212, 0.22);
   box-shadow:
     inset 0 0 0 3px var(--color-paper-card),
-    inset 0 0 0 4px rgba(160, 155, 149, 0.12),
-    0 4px 14px -2px rgba(0, 0, 0, 0.35);
+    inset 0 0 0 4px rgba(170, 180, 208, 0.10),
+    0 4px 16px -2px rgba(5, 7, 12, 0.48);
 }
 
 /* Antique 2D Flat Active Toggle Button */
@@ -1132,16 +1132,16 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-toggle-active {
-  background-color: #2B2927 !important; /* Khói mun trung tính trầm mộc */
+  background-color: #232632 !important; /* Khói trầm pha ánh lam cực nhẹ */
   background-image: none !important;
-  color: #EFEAE3 !important;
+  color: #B2B7C4 !important;
   font-weight: 700 !important;
-  border-color: rgba(176, 154, 126, 0.38) !important;
+  border-color: rgba(176, 186, 216, 0.26) !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
 
-/* Nút điều hướng đang chọn: giữ nền trà sữa, bỏ viền */
+/* Nút điều hướng đang chọn: giữ nền đặc trưng, bỏ viền */
 .grimoire-toggle-active.nav-borderless,
 .dark .grimoire-toggle-active.nav-borderless {
   border-color: transparent !important;
@@ -1155,7 +1155,7 @@ html.dark::-webkit-scrollbar-corner,
   filter: brightness(0.98);
 }
 
-/* Nút chính màu trà sữa — cùng màu với nút đang chọn trong Cài đặt (vd. Chế độ màu sắc: Hệ thống) */
+/* Nút chính — đồng bộ với nút đang chọn trong Cài đặt */
 .btn-milktea {
   background-color: #D2C4B0;
   color: #241E17;
@@ -1178,13 +1178,13 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .btn-milktea {
-  background-color: #2B2927;
-  color: #EFEAE3;
-  border-color: rgba(176, 154, 126, 0.38);
+  background-color: #232632;
+  color: #B2B7C4;
+  border-color: rgba(176, 186, 216, 0.26);
 }
 
 .dark .btn-milktea:hover {
-  background-color: #343230;
+  background-color: #2D3040;
 }
 
 /* 5. Distinct Grimoire Block Styles: InfoCard, Callout, Quote, Flavor */
@@ -1200,12 +1200,12 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-infocard {
-  border-color: rgba(176, 162, 146, 0.26);
-  background: linear-gradient(180deg, rgba(38, 37, 36, 0.92) 0%, rgba(30, 29, 28, 0.85) 100%);
+  border-color: rgba(176, 184, 208, 0.18);
+  background: linear-gradient(180deg, rgba(27, 28, 35, 0.94) 0%, rgba(19, 20, 25, 0.90) 100%);
   box-shadow:
     inset 0 0 0 3px var(--color-paper),
-    inset 0 0 0 4px rgba(160, 154, 148, 0.13),
-    0 3px 10px rgba(0, 0, 0, 0.32);
+    inset 0 0 0 4px rgba(176, 184, 208, 0.09),
+    0 3px 12px rgba(5, 6, 10, 0.46);
 }
 
 .grimoire-callout {
@@ -1219,11 +1219,11 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-callout {
-  border-left: 4px double #B4A08A;
-  border-top-color: rgba(160, 155, 149, 0.18);
-  border-right-color: rgba(160, 155, 149, 0.18);
-  border-bottom-color: rgba(160, 155, 149, 0.18);
-  background: linear-gradient(90deg, rgba(162, 146, 128, 0.08) 0%, rgba(34, 33, 32, 0.45) 100%);
+  border-left: 4px double #8994B2;
+  border-top-color: rgba(176, 184, 208, 0.15);
+  border-right-color: rgba(176, 184, 208, 0.15);
+  border-bottom-color: rgba(176, 184, 208, 0.15);
+  background: linear-gradient(90deg, rgba(146, 154, 176, 0.06) 0%, rgba(22, 23, 28, 0.56) 100%);
 }
 
 /* ==========================================================================
@@ -1690,3 +1690,4 @@ body.ritual-desktop-transparent {
     transform: scaleX(1);
   }
 }
+

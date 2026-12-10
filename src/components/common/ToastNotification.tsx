@@ -201,26 +201,26 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         }
         didSwipeRef.current = false;
       }}
-      className="fixed left-1/2 top-[4.25rem] md:top-7 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#232842]/95 text-[#22294A] dark:text-[#E6EAFA] border border-[#B8C4EC] dark:border-[#49548A] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55),0_0_16px_rgba(130,148,230,0.16)] backdrop-blur-md overflow-hidden"
+      className="fixed left-1/2 top-[4.25rem] md:top-7 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#1E2230]/95 text-[#22294A] dark:text-[#AEB3C0] border border-[#B8C4EC] dark:border-[#3E4558] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55)] backdrop-blur-md overflow-hidden"
     >
       <div className="flex items-center gap-2.5 px-4 py-2.5">
-        {/* Status icon with soft astral blue-violet badge */}
-        <div className="w-5 h-5 rounded-full bg-[#D5DDF7] dark:bg-[#31385C] text-[#4B599E] dark:text-[#A6B4F7] flex items-center justify-center shrink-0 border border-[#B0BEE8] dark:border-[#53609E]">
+        {/* Status icon with soft smoky pastel badge */}
+        <div className="w-5 h-5 rounded-full bg-[#D5DDF7] dark:bg-[#2A2F42] text-[#4B599E] dark:text-[#9CA5BE] flex items-center justify-center shrink-0 border border-[#B0BEE8] dark:border-[#474F66]">
           <Check className="w-3 h-3" />
         </div>
 
         {/* Message */}
         <div className="flex-1 min-w-0">
-          <span className="text-xs sm:text-[13px] font-reading font-medium text-[#22294A] dark:text-[#E6EAFA] leading-snug block">
+          <span className="text-xs sm:text-[13px] font-reading font-medium text-[#22294A] dark:text-[#AEB3C0] leading-snug block">
             {message}
           </span>
         </div>
       </div>
 
       {/* 10-second subtle timer bar at bottom */}
-      <div className="h-0.5 w-full bg-[#D0D9F5]/65 dark:bg-[#2E3557] overflow-hidden">
+      <div className="h-0.5 w-full bg-[#D0D9F5]/65 dark:bg-[#2A2F40] overflow-hidden">
         <div
-          className="h-full bg-[#6877C2] dark:bg-[#8294E6] dark:shadow-[0_0_8px_rgba(130,148,230,0.4)] transition-all duration-75 ease-linear"
+          className="h-full bg-[#6877C2] dark:bg-[#8994B2] transition-all duration-75 ease-linear"
           style={{ width: `${progress}%` }}
         />
       </div>

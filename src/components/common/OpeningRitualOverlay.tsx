@@ -1492,7 +1492,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     animationDelay={isWriting ? `${GREETING_PAGE2_FLIP_MS}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
-                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#A4ACC4]/55">
                       {strings.t('◇ KÝ DANH LƯU BẢN ◇', '◇ INSCRIBED SEAL ◇')}
                     </div>
 
@@ -1504,15 +1504,15 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? '3520ms' : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48" />
-                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#C8AE88]/70">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#B5BED6]/75">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
                       </div>
 
                       {greeting.returning ? (
                         <>
                           {/* Quay lại: Tên lớn → đường kẻ → câu lưu danh vĩnh viễn */}
-                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#E2CFAF] max-w-[82vw] mx-auto">
+                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#AEB3C0] max-w-[82vw] mx-auto">
                             <InkWriteText
                               text={greeting.name}
                               startDelayMs={3700}
@@ -1523,13 +1523,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                           </div>
 
                           <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto ${
+                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                               isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                             }`}
                             style={{ animationDelay: isWriting ? `${returnSubStart - 160}ms` : undefined }}
                           />
 
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#C4AD8D]/85 max-w-md mx-auto">
+                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#9096A6]/90 max-w-md mx-auto">
                             <InkWriteText
                               text={strings.t(
                                 'Danh tính này sẽ vĩnh viễn lưu lại trong biển sao vô tận.',
@@ -1545,7 +1545,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                       ) : (
                         <>
                           {/* Lần đầu: Bản Thảo Du Ngữ đã khắc danh tính → đường kẻ → Tên lớn → đường kẻ → Chào mừng ghé thăm. */}
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#C4AD8D]/85 max-w-md mx-auto">
+                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#9096A6]/90 max-w-md mx-auto">
                             <InkWriteText
                               text={strings.t(
                                 'Bản Thảo Du Ngữ đã khắc danh tính',
@@ -1559,13 +1559,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                           </div>
 
                           <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto ${
+                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                               isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                             }`}
                             style={{ animationDelay: isWriting ? `${firstNameStart - 180}ms` : undefined }}
                           />
 
-                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#E2CFAF] max-w-[82vw] mx-auto">
+                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#AEB3C0] max-w-[82vw] mx-auto">
                             <InkWriteText
                               text={greeting.name}
                               startDelayMs={firstNameStart}
@@ -1576,13 +1576,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                           </div>
 
                           <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto ${
+                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                               isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                             }`}
                             style={{ animationDelay: isWriting ? `${firstWelcomeStart - 220}ms` : undefined }}
                           />
 
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.12em] text-[#8A7255]/90 dark:text-[#BFA886]/85">
+                          <div className="font-codex italic text-base sm:text-lg tracking-[0.12em] text-[#8A7255]/90 dark:text-[#9CA5BE]/88">
                             <InkWriteText
                               text={strings.t('Chào mừng ghé thăm.', 'Welcome, traveler.')}
                               startDelayMs={firstWelcomeStart}
@@ -1601,13 +1601,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? `${bottomRuleDelay}ms` : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/40" />
-                        <span className="font-codex text-[10px] text-[#8A7255]/60 dark:text-[#C8AE88]/55">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/40" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/40 dark:to-[#8994B2]/40" />
+                        <span className="font-codex text-[10px] text-[#8A7255]/60 dark:text-[#9CA5BE]/60">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/40 dark:to-[#8994B2]/40" />
                       </div>
                     </div>
 
-                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#888FA4]/50">
                       • ◇ •
                     </div>
                   </OpeningParchmentLeaf>
@@ -1620,7 +1620,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     animationDelay={isWriting ? `${GREETING_PAGE1_FLIP_MS}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
-                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#BFA886]/50">
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#888FA4]/55">
                       {strings.t('◇ BẢN THẢO DU NGỮ ◇', '◇ LINGERVOX CODEX ◇')}
                     </div>
 
@@ -1632,12 +1632,12 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? '320ms' : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48" />
-                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#C8AE88]/70">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#9CA5BE]/75">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
                       </div>
 
-                      <div className="font-codex italic text-xl sm:text-2xl tracking-[0.1em] leading-relaxed text-[#7A6144] dark:text-[#BCA585]">
+                      <div className="font-codex italic text-xl sm:text-2xl tracking-[0.1em] leading-relaxed text-[#7A6144] dark:text-[#9096A6]">
                         <InkWriteText
                           text={
                             greeting.returning
@@ -1652,13 +1652,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                       </div>
 
                       <div
-                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 to-transparent mx-auto ${
+                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
                         style={{ animationDelay: isWriting ? '1060ms' : undefined }}
                       />
 
-                      <div className="font-codex font-semibold not-italic text-3xl sm:text-5xl tracking-[0.1em] text-[#5B452B] dark:text-[#DCC7A6]">
+                      <div className="font-codex font-semibold not-italic text-3xl sm:text-5xl tracking-[0.1em] text-[#5B452B] dark:text-[#AEB3C0]">
                         <InkWriteText
                           text={greeting.title}
                           startDelayMs={1240}
@@ -1675,13 +1675,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? '1180ms' : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45" />
-                        <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#C8AE88]/60">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/45" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45 dark:to-[#8994B2]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#9CA5BE]/65">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/45 dark:to-[#8994B2]/45" />
                       </div>
                     </div>
 
-                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#BFA886]/45">
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#888FA4]/50">
                       • ◇ •
                     </div>
                   </OpeningParchmentLeaf>
