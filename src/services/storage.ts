@@ -23,8 +23,14 @@ export const STORAGE_KEYS = {
   RECOVERY_SNAPSHOT: 'lingervox.recovery.last_snapshot',
 };
 
-export const DEFAULT_REMOTE_MANIFEST_URL =
-  'https://raw.githubusercontent.com/etar9605/codex-data-lingervox/main/manifest.json';
+/**
+ * Nhánh của kho codex-data-lingervox mà app đọc. Mặc định là main; đặt
+ * VITE_CODEX_REF=<tên nhánh> khi chạy `npm run dev` để xem trước dữ liệu
+ * của một nhánh chưa gộp.
+ */
+export const CODEX_REF: string = import.meta.env.VITE_CODEX_REF || 'main';
+
+export const DEFAULT_REMOTE_MANIFEST_URL = `https://raw.githubusercontent.com/etar9605/codex-data-lingervox/${CODEX_REF}/manifest.json`;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   appearance: 'system',

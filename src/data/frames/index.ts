@@ -100,10 +100,10 @@ export function registerDynamicFrames(frames?: Record<string, string>) {
   }
 }
 
-export const REMOTE_CODEX_JSDELIVR_BASE_URL =
-  'https://cdn.jsdelivr.net/gh/etar9605/codex-data-lingervox@main/image';
-export const REMOTE_CODEX_IMAGE_BASE_URL =
-  'https://raw.githubusercontent.com/etar9605/codex-data-lingervox/main/image';
+// Nhánh dữ liệu, xem CODEX_REF trong services/storage.ts.
+const CODEX_REF: string = import.meta.env.VITE_CODEX_REF || 'main';
+export const REMOTE_CODEX_JSDELIVR_BASE_URL = `https://cdn.jsdelivr.net/gh/etar9605/codex-data-lingervox@${CODEX_REF}/image`;
+export const REMOTE_CODEX_IMAGE_BASE_URL = `https://raw.githubusercontent.com/etar9605/codex-data-lingervox/${CODEX_REF}/image`;
 
 /**
  * Truy xuất đường dẫn hình ảnh tĩnh (.webp), bộ nhớ đệm Offline (Base64/IndexedDB), hoặc URL Cloud (`image/`).
