@@ -19,9 +19,9 @@ Ghi chú giữa các phiên làm việc. Làm xong mục nào thì đánh dấu 
 - [ ] (Tuỳ chọn) Chuyển 2 ảnh đang để ở `etarbox.onrender.com` (`1h-rabit.png`, `31cfb3.png`) sang kho trên,
   để app lưu được ảnh offline.
 
-## Thẻ NFC (chờ thẻ NTAG216 về)
+## Thẻ NFC (thẻ NTAG216 đã về, 16/12/2026)
 
-- [ ] Ghi thử 1 thẻ KHÔNG khóa, chạm thử xác thực vài lần.
+- [x] Ghi thử 1 thẻ KHÔNG khóa, chạm thử xác thực vài lần.
 - [ ] Ghi thẻ chính thức CÓ bật "Khóa thẻ chỉ-đọc".
 - Cách thử trước khi có APK: cắm điện thoại qua USB → `chrome://inspect` → chuyển tiếp cổng 3000 →
   mở `http://localhost:3000` trên Chrome điện thoại.

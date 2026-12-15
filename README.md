@@ -92,8 +92,7 @@ Trên `main`, mỗi số phiên bản mới trong `package.json` có thêm bản
 
 Lấy từ [VIEC-CAN-LAM.md](VIEC-CAN-LAM.md). Làm xong mục nào thì đánh dấu trong file đó.
 
-**Thẻ NFC** (chờ thẻ NTAG216 về)
-- [ ] Ghi thử 1 thẻ không khóa, chạm thử xác thực vài lần.
+**Thẻ NFC** (thẻ NTAG216 đã về, thẻ thử không khóa đã xác thực được)
 - [ ] Ghi thẻ chính thức có bật "Khóa thẻ chỉ-đọc".
 
 **Đóng gói APK**
