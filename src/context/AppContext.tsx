@@ -28,6 +28,7 @@ import {
 } from '../services/worldSyncService';
 import {
   STORAGE_KEYS,
+  SAVE_FAILED_EVENT,
   DEFAULT_SETTINGS,
   DEFAULT_SCRIPT_DRAFT,
   DEFAULT_BOOKSHELF_STATE,
@@ -742,7 +743,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const resolved = getFrameUrl(ach.frameUrl);
         if (resolved) return resolved;
       }
-      if (ach.unlockCondition?.value) {
+      // Chỉ guardian_lgv dùng value làm tên khung; loại khác value là mã quà hoặc con số
+      if (ach.unlockCondition?.type === 'guardian_lgv' && ach.unlockCondition.value) {
         const fromCond = getFrameUrl(ach.unlockCondition.value);
         if (fromCond) return fromCond;
       }
@@ -782,6 +784,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return merged;
   }, [worldUpdates.achievements, worldUpdates.deletedAchievementIds]);
+
+  // Gỡ khung không tồn tại mà bản cũ đã đeo nhầm (tên ảnh lấy từ mã quà hoặc con số)
+  useEffect(() => {
+    const frame = identity.digitalIdentity?.avatarFrame;
+    if (!frame) return;
+    const isBogus = allAchievements.some(
+      (a) =>
+        !a.frameUrl && a.unlockCondition?.value && getFrameUrl(a.unlockCondition.value) === frame
+    );
+    if (!isBogus) return;
+    setIdentity((prev) =>
+      prev.digitalIdentity
+        ? { ...prev, digitalIdentity: { ...prev.digitalIdentity, avatarFrame: undefined } }
+        : prev
+    );
+  }, [allAchievements, identity.digitalIdentity?.avatarFrame]);
 
   const isCreatorAdmin = useMemo<boolean>(() => {
     if (!identity.creatorCredential) {
@@ -910,6 +928,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     () => getStrings(settings.languageCode),
     [settings.languageCode]
   );
+
+  // Cảnh báo khi không lưu được, tối đa 30 giây một lần
+  useEffect(() => {
+    let lastWarnedAt = 0;
+    const warn = () => {
+      if (Date.now() - lastWarnedAt < 30000) return;
+      lastWarnedAt = Date.now();
+      showToast(
+        strings.t(
+          'Bộ nhớ đầy, thay đổi mới chưa được lưu. Đừng tắt app: hãy tạo bản sao lưu trong Cài đặt, rồi xoá bớt ảnh.',
+          'Storage is full and recent changes are not saved. Keep the app open: create a backup in Settings, then remove some images.'
+        )
+      );
+    };
+    window.addEventListener(SAVE_FAILED_EVENT, warn);
+    return () => window.removeEventListener(SAVE_FAILED_EVENT, warn);
+  }, [showToast, strings]);
 
   // Navigation handlers and reading scroll position preservation
   const getRouteKey = (r: RouteState): string => {
@@ -2383,6 +2418,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       strings,
     ]
   );
+
+  // Tự kiểm tra gói mới một lần khi mở app, im lặng nếu mất mạng.
+  // Không đọc autoCheckEnabled: snapshot đi kèm app ghi cứng false và không có nút nào bật lại.
+  const autoCheckedRef = useRef(false);
+  useEffect(() => {
+    if (autoCheckedRef.current) return;
+    autoCheckedRef.current = true;
+    void checkForOnlineWorldUpdate({ silent: true });
+  }, [checkForOnlineWorldUpdate]);
 
   const acceptOnlineWorldUpdate = useCallback(async (): Promise<boolean> => {
     if (!pendingOnlineUpdate) return false;

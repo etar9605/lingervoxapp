@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
+import { optimizeOriginalImageFile } from '../../utils/imageOptimizer';
 import {
   Award,
   Key,
@@ -68,6 +69,7 @@ export const IdentityView: React.FC = () => {
     strings,
     allAchievements,
     isCreatorAdmin,
+    showToast,
   } = useApp();
 
   const [bearerInput, setBearerInput] = useState('');
@@ -194,14 +196,9 @@ export const IdentityView: React.FC = () => {
     if (!file.type.startsWith('image/')) {
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        setAvatarPreview(result);
-      }
-    };
-    reader.readAsDataURL(file);
+    optimizeOriginalImageFile(file, { maxDimension: 512, preferWebp: true })
+      .then((res) => setAvatarPreview(res.dataUrl))
+      .catch((err) => showToast(err.message));
     if (avatarFileRef.current) avatarFileRef.current.value = '';
   };
 
@@ -233,10 +230,10 @@ export const IdentityView: React.FC = () => {
 
     const ok = redeemCode(redeemInput.trim());
     if (ok) {
-      setRedeemSuccess(strings.t('Đã đổi mã ấn thành công! Quyền nhận diện đã được cộng thêm.', 'Code redeemed successfully! Recognition grants added.'));
+      setRedeemSuccess(strings.t('Đã đổi mã thành công.', 'Code redeemed.'));
       setRedeemInput('');
     } else {
-      setRedeemError(strings.t('Mã ấn không hợp lệ hoặc đã từng được sử dụng trên tài khoản này.', 'Invalid code or already redeemed on this account.'));
+      setRedeemError(strings.t('Mã không đúng hoặc đã dùng. Nếu là mã mới, vào Cài đặt bấm Kiểm tra ngay để tải gói mới rồi nhập lại.', 'Invalid or already used code. If it is new, tap Check now in Settings to download the latest package, then try again.'));
     }
   };
 
