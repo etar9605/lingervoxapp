@@ -325,12 +325,33 @@ export function loadItem<T>(key: string, fallback: T): T {
   }
 }
 
+export const SAVE_FAILED_EVENT = 'lingervox:save-failed';
+
+/** Dữ liệu chưa ghi được (thường vì bộ nhớ đầy), giữ lại để tự ghi khi có chỗ trống. */
+const unsaved = new Map<string, string>();
+
 export function saveItem<T>(key: string, value: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (err) {
-    console.error(`Failed to save key ${key}:`, err);
+  unsaved.set(key, JSON.stringify(value));
+  // Ghi khoá vừa đổi trước: nó có thể là thứ giải phóng chỗ cho các khoá còn lại
+  for (const k of new Set([key, ...unsaved.keys()])) {
+    try {
+      localStorage.setItem(k, unsaved.get(k)!);
+      unsaved.delete(k);
+    } catch (err) {
+      console.error(`Failed to save key ${k}:`, err);
+    }
   }
+  // Hoãn một nhịp để lần lưu ngay lúc mở app cũng có nơi nghe
+  if (unsaved.size > 0) setTimeout(() => window.dispatchEvent(new Event(SAVE_FAILED_EVENT)));
+}
+
+/** Bản mới nhất của một khoá, kể cả khi chưa ghi được. */
+export function readLatestRaw(key: string): string | null {
+  return unsaved.get(key) ?? localStorage.getItem(key);
+}
+
+export function clearUnsaved(): void {
+  unsaved.clear();
 }
 
 export function removeItem(key: string): void {

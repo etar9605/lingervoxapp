@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from './storage';
+import { STORAGE_KEYS, clearUnsaved, readLatestRaw } from './storage';
 
 export const BACKUP_FORMAT = 'lingervox-backup';
 export const BACKUP_SCHEMA_VERSION = 4;
@@ -165,7 +165,7 @@ export function buildBackup(includeCreatorCredential = false): Record<string, un
   const data: Record<string, string | null> = {};
 
   for (const key of ALLOWED_KEYS) {
-    data[key] = localStorage.getItem(key);
+    data[key] = readLatestRaw(key);
   }
 
   if (!includeCreatorCredential) {
@@ -335,6 +335,7 @@ export function restoreAtomically(backup: ValidatedBackup): void {
         localStorage.setItem(key, val);
       }
     }
+    clearUnsaved();
   } catch (err) {
     // Rollback
     for (const key of ALLOWED_KEYS) {

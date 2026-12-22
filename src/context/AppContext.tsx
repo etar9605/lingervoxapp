@@ -28,6 +28,7 @@ import {
 } from '../services/worldSyncService';
 import {
   STORAGE_KEYS,
+  SAVE_FAILED_EVENT,
   DEFAULT_SETTINGS,
   DEFAULT_SCRIPT_DRAFT,
   DEFAULT_BOOKSHELF_STATE,
@@ -927,6 +928,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     () => getStrings(settings.languageCode),
     [settings.languageCode]
   );
+
+  // Cảnh báo khi không lưu được, tối đa 30 giây một lần
+  useEffect(() => {
+    let lastWarnedAt = 0;
+    const warn = () => {
+      if (Date.now() - lastWarnedAt < 30000) return;
+      lastWarnedAt = Date.now();
+      showToast(
+        strings.t(
+          'Bộ nhớ đầy, thay đổi mới chưa được lưu. Đừng tắt app: hãy tạo bản sao lưu trong Cài đặt, rồi xoá bớt ảnh.',
+          'Storage is full and recent changes are not saved. Keep the app open: create a backup in Settings, then remove some images.'
+        )
+      );
+    };
+    window.addEventListener(SAVE_FAILED_EVENT, warn);
+    return () => window.removeEventListener(SAVE_FAILED_EVENT, warn);
+  }, [showToast, strings]);
 
   // Navigation handlers and reading scroll position preservation
   const getRouteKey = (r: RouteState): string => {

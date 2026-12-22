@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
+import { optimizeOriginalImageFile } from '../../utils/imageOptimizer';
 import {
   Award,
   Key,
@@ -68,6 +69,7 @@ export const IdentityView: React.FC = () => {
     strings,
     allAchievements,
     isCreatorAdmin,
+    showToast,
   } = useApp();
 
   const [bearerInput, setBearerInput] = useState('');
@@ -194,14 +196,9 @@ export const IdentityView: React.FC = () => {
     if (!file.type.startsWith('image/')) {
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        setAvatarPreview(result);
-      }
-    };
-    reader.readAsDataURL(file);
+    optimizeOriginalImageFile(file, { maxDimension: 512, preferWebp: true })
+      .then((res) => setAvatarPreview(res.dataUrl))
+      .catch((err) => showToast(err.message));
     if (avatarFileRef.current) avatarFileRef.current.value = '';
   };
 
