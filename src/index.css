@@ -1685,3 +1685,12 @@ body.ritual-desktop-transparent {
   }
 }
 
+/* Nới vùng chạm cho nút chữ nhỏ mà không đổi bố cục */
+.tap-area {
+  position: relative;
+}
+.tap-area::before {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}

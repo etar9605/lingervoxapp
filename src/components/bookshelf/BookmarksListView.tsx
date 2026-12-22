@@ -52,7 +52,7 @@ export const BookmarksListView: React.FC = () => {
                     </div>
                   </div>
                 </button>
-                <span className="text-[10px] font-mono text-[var(--color-ink-muted)] shrink-0 hidden sm:inline">
+                <span className="text-[11px] font-mono text-[var(--color-ink-muted)] shrink-0 hidden sm:inline">
                   {formatDate(bm.createdAt)}
                 </span>
                 <button

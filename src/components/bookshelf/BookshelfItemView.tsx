@@ -127,7 +127,7 @@ export const BookshelfItemView: React.FC = () => {
                 <span className="flex-1 text-sm font-reading text-[var(--color-ink)] group-hover:text-[var(--color-astral)] truncate">
                   {strings.recordSectionTitle(bm.sectionLabel)}
                 </span>
-                <span className="text-[10px] font-mono text-[var(--color-ink-muted)]">
+                <span className="text-[11px] font-mono text-[var(--color-ink-muted)]">
                   {new Date(bm.createdAt).toLocaleDateString()}
                 </span>
               </button>

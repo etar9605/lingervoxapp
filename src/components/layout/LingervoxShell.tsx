@@ -488,7 +488,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               <span className="font-reading font-bold text-sm tracking-wider text-[var(--color-ink)] block leading-tight">
                 {strings.t('BẢN THẢO DU NGỮ', 'LINGERVOX')}
               </span>
-              <span className="text-[10.5px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
+              <span className="text-[11px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
                 {strings.t('Ma Đạo Thư', 'Grimoire')}
               </span>
             </div>

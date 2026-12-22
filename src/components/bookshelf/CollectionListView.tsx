@@ -342,7 +342,7 @@ export const CollectionListView: React.FC = () => {
                             <span className="text-xs font-semibold text-[var(--color-ink)] truncate flex-1">
                               {cand.title}
                             </span>
-                            <span className="text-[10px] text-[var(--color-ink-muted)] shrink-0">
+                            <span className="text-[11px] text-[var(--color-ink-muted)] shrink-0">
                               {typeLabel(cand)}
                             </span>
                           </button>

@@ -202,12 +202,12 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-mono text-[var(--color-ink-muted)]">#{chronologicalIndex}</span>
+            <span className="text-[11px] font-mono text-[var(--color-ink-muted)]">#{chronologicalIndex}</span>
             <span className="font-reading font-semibold text-sm sm:text-base text-[var(--color-ink)] group-hover:text-[var(--color-astral)] transition-colors">
               {ev.title || strings.t('Chưa đặt tên', 'Untitled')}
             </span>
             {ev.significance && ev.significance !== 'milestone' && (
-              <span className={`px-1.5 py-px rounded text-[10px] font-semibold border ${sigMeta.badgeClass}`}>
+              <span className={`px-1.5 py-px rounded text-[11px] font-semibold border ${sigMeta.badgeClass}`}>
                 {sigMeta.label}
               </span>
             )}
@@ -237,7 +237,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                   key={link.targetId}
                   type="button"
                   onClick={(e) => handleNavigateLink(link, e)}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-[var(--color-border)] hover:border-[var(--color-hover-border)] text-[10px] text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-[var(--color-border)] hover:border-[var(--color-hover-border)] text-[11px] text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
                 >
                   {link.targetType === 'life' || link.targetId.startsWith('life_') ? (
                     <User className="w-2.5 h-2.5" />
@@ -248,7 +248,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                 </button>
               ))}
               {dependentEvents.length > 0 && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] text-[var(--color-ink-muted)]">
+                <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--color-ink-muted)]">
                   <GitCommit className="w-3 h-3" />
                   {dependentEvents.length}
                 </span>
@@ -271,7 +271,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                 })
               }
               title={strings.t('Thêm sự kiện tiếp theo', 'Add next event')}
-              className="p-1 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-astral)] cursor-pointer"
+              className="p-2 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-astral)] cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -279,7 +279,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
               type="button"
               onClick={(e) => handleDeleteSingleEvent(ev, e)}
               title={strings.deleteEvent}
-              className="p-1 rounded text-[var(--color-ink-muted)] hover:text-rose-500 cursor-pointer"
+              className="p-2 rounded text-[var(--color-ink-muted)] hover:text-rose-500 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -291,7 +291,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                 disabled={isFirst}
                 onClick={() => handleMoveEvent(ev.id, 'up')}
                 title={strings.t('Sớm hơn', 'Earlier')}
-                className="p-1 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
+                className="p-2 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
               >
                 <ArrowUp className="w-3.5 h-3.5" />
               </button>
@@ -300,7 +300,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                 disabled={isLast}
                 onClick={() => handleMoveEvent(ev.id, 'down')}
                 title={strings.t('Muộn hơn', 'Later')}
-                className="p-1 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
+                className="p-2 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
               >
                 <ArrowDown className="w-3.5 h-3.5" />
               </button>
@@ -313,14 +313,14 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
 
   const stageHeader = (st: LifeStage, count: number) => (
     <div className="px-3 py-2 flex items-center gap-2">
-      <span className="flex-1 text-[11px] uppercase tracking-wider font-semibold text-[var(--color-astral)]">
+      <span className="flex-1 text-[11px] font-semibold text-[var(--color-astral)]">
         {strings.lifeStageLabel(st)}
       </span>
       <span className="text-[11px] font-mono text-[var(--color-ink-muted)]">{count}</span>
       <button
         type="button"
         onClick={() => openNewEvent({ stage: st })}
-        className="p-1 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-astral)] cursor-pointer"
+        className="p-2 rounded text-[var(--color-ink-muted)] hover:text-[var(--color-astral)] cursor-pointer"
         title={strings.addEvent}
       >
         <Plus className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export const LifeTimelineView: React.FC<LifeTimelineViewProps> = ({ lifeId }) =>
                 return (
                   <React.Fragment key={item.event.id}>
                     {showStage && (
-                      <div className={`px-3 ${idx > 0 ? 'pt-4' : 'pt-1'} pb-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-[var(--color-astral)]`}>
+                      <div className={`px-3 ${idx > 0 ? 'pt-4' : 'pt-1'} pb-1 text-[11px] font-semibold text-[var(--color-astral)]`}>
                         {strings.lifeStageLabel(item.event.stage)}
                       </div>
                     )}

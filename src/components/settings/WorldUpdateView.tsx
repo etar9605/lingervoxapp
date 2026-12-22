@@ -235,7 +235,7 @@ export const WorldUpdateView: React.FC = () => {
 
   const isBusyCloud = isCheckingOnlineUpdate || isDownloadingOnlineUpdate || isSyncingCloud;
   const sectionLabel =
-    'text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold mb-3';
+    'text-sm text-[var(--color-ink-muted)] font-semibold mb-3';
   const secondaryBtn =
     'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-sunken)] hover:border-[var(--color-hover-border)] hover:bg-[var(--color-hover-tint)] text-xs font-semibold text-[var(--color-ink)] transition-colors cursor-pointer disabled:opacity-50';
   const primaryBtn =
@@ -262,7 +262,7 @@ export const WorldUpdateView: React.FC = () => {
       {/* Đầu trang */}
       <button
         onClick={goBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+        className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>{strings.t('Cài đặt', 'Settings')}</span>
@@ -406,7 +406,7 @@ export const WorldUpdateView: React.FC = () => {
                   <li key={`c${idx}`} className="px-3 py-2 flex items-center justify-between gap-3 text-xs">
                     <span className="text-[var(--color-ink)] truncate">{ch.recordTitle || ch.recordId}</span>
                     <span
-                      className={`shrink-0 text-[10px] font-semibold ${
+                      className={`shrink-0 text-[11px] font-semibold ${
                         ch.operation === 'delete' ? 'text-rose-600 dark:text-rose-400' : 'text-[var(--color-astral)]'
                       }`}
                     >
@@ -431,7 +431,7 @@ export const WorldUpdateView: React.FC = () => {
                       <span className="text-[var(--color-ink)] truncate">{ach.title}</span>
                     </span>
                     <span
-                      className={`shrink-0 text-[10px] font-semibold ${
+                      className={`shrink-0 text-[11px] font-semibold ${
                         ach.deleted || ach.operation === 'delete'
                           ? 'text-rose-600 dark:text-rose-400'
                           : 'text-amber-700 dark:text-amber-300'
@@ -557,11 +557,11 @@ export const WorldUpdateView: React.FC = () => {
               <div key={hist.packageId} className="px-1 py-3 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
                   <div className="text-[var(--color-ink)] font-semibold truncate">{hist.title}</div>
-                  <div className="font-mono text-[10px] text-[var(--color-ink-muted)]">
+                  <div className="font-mono text-[11px] text-[var(--color-ink-muted)]">
                     v{hist.fromVersion} → v{hist.toVersion} · {new Date(hist.appliedAt).toLocaleDateString()}
                   </div>
                 </div>
-                <span className="shrink-0 text-[10px] text-[var(--color-ink-muted)]">
+                <span className="shrink-0 text-[11px] text-[var(--color-ink-muted)]">
                   {hist.source === 'online' ? strings.t('Trực tuyến', 'Online') : strings.t('Thủ công', 'Manual')}
                 </span>
               </div>

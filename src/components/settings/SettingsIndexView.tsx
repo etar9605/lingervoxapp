@@ -31,7 +31,7 @@ export const SettingsIndexView: React.FC = () => {
     <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in space-y-8">
       {/* Group 1: Appearance & Reader Preferences */}
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] px-1">
+        <h2 className="text-xs font-semibold text-[var(--color-ink-muted)] px-1">
           {strings.t('Giao Diện & Trải Nghiệm Đọc', 'Appearance & Reader Experience')}
         </h2>
 
@@ -192,7 +192,7 @@ export const SettingsIndexView: React.FC = () => {
 
       {/* Group 2: Advanced Subsections */}
       <div className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] px-1">
+        <h2 className="text-xs font-semibold text-[var(--color-ink-muted)] px-1">
           {strings.t('Quản Lý Kho Dữ Liệu & Bản Cập Nhật', 'Data Management & Updates')}
         </h2>
 
@@ -210,7 +210,7 @@ export const SettingsIndexView: React.FC = () => {
                   <h3 className="text-sm font-semibold text-[var(--color-ink)] font-reading">
                     {strings.t('Phiên Bản Điển Tịch', 'World Codex Version')}
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
                     v{worldUpdates.worldVersion}
                   </span>
                 </div>
@@ -247,7 +247,7 @@ export const SettingsIndexView: React.FC = () => {
                       <h3 className="text-sm font-semibold text-[var(--color-ink)] font-reading">
                         {strings.t('Cập Nhật Điển Tịch & Sao Lưu', 'Codex Cloud Sync & Backup')}
                       </h3>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30 font-semibold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30 font-semibold">
                         <Orbit className="w-3 h-3" />
                         <span>{strings.t('Sáng Thế Thần', 'Genesis Admin')}</span>
                       </span>

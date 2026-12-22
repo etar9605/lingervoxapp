@@ -27,7 +27,7 @@ export const OnlineUpdatePromptModal: React.FC = () => {
       <div className="w-full max-w-md p-5 sm:p-6     space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl">
         {/* Top Row */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 text-[var(--color-astral)] text-[11px] font-mono uppercase tracking-wider font-semibold">
+          <div className="flex items-center gap-2 text-[var(--color-astral)] text-[11px] font-mono font-semibold">
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>
               {strings.t('Tín Hiệu Điển Tịch Mới', 'New World Codex Update')}
@@ -47,11 +47,11 @@ export const OnlineUpdatePromptModal: React.FC = () => {
         {/* Title & Version Badge */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30">
               v{worldUpdates.worldVersion} → v{manifest.latestVersion}
             </span>
             {manifest.encrypted && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                 <Lock className="w-3 h-3" />
                 <span>{strings.t('Gói Mã Hóa Sáng Thế', 'Encrypted Canon Pack')}</span>
               </span>

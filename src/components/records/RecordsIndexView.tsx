@@ -226,7 +226,7 @@ export const RecordsIndexView: React.FC = () => {
                 {latestProgress.title}
               </div>
               {isCreatorAdmin && (
-                <div className="text-[10px] font-mono text-[var(--color-astral)]/85 mt-0.5 select-all">
+                <div className="text-[11px] font-mono text-[var(--color-astral)]/85 mt-0.5 select-all">
                   ID: {latestProgress.recordId}
                 </div>
               )}
@@ -332,7 +332,7 @@ export const RecordsIndexView: React.FC = () => {
                         {getCategoryDisplayName(cat)}
                       </span>
                       {isCreatorAdmin && (
-                        <span className="text-[10px] font-mono text-[var(--color-astral)]/85 select-all ml-1">
+                        <span className="text-[11px] font-mono text-[var(--color-astral)]/85 select-all ml-1">
                           ID: {cat.id}
                         </span>
                       )}
@@ -378,7 +378,7 @@ export const RecordsIndexView: React.FC = () => {
                               {rec.title}
                             </div>
                             {isCreatorAdmin && (
-                              <div className="text-[10px] font-mono text-[var(--color-astral)]/85 mt-0.5 truncate select-all">
+                              <div className="text-[11px] font-mono text-[var(--color-astral)]/85 mt-0.5 truncate select-all">
                                 ID: {rec.id}
                               </div>
                             )}
@@ -386,7 +386,7 @@ export const RecordsIndexView: React.FC = () => {
                               {rec.subtitle || strings.recordCategoryLabel(rec.typeLabel)}
                             </div>
                             {prog?.isUpdated && !prog?.hasViewedCurrentRevision && (
-                              <div className="inline-block mt-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[var(--color-star)]/25 text-[var(--color-ink)]">
+                              <div className="inline-block mt-1.5 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-[var(--color-star)]/25 text-[var(--color-ink)]">
                                 {strings.t('Nét mực mới', 'New Ink')}
                               </div>
                             )}

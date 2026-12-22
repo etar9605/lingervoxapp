@@ -343,7 +343,7 @@ export const GlobalSearchView: React.FC = () => {
       {/* Top back button */}
       <button
         onClick={goBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+        className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>{strings.t('Quay lại', 'Back')}</span>
@@ -453,7 +453,7 @@ export const GlobalSearchView: React.FC = () => {
 
                     {item.snippet && (
                       <div className="text-xs text-[var(--color-ink)]/90 font-reading pt-1 leading-relaxed bg-[var(--color-paper-sunken)] px-3 py-2 rounded-lg border border-[var(--color-border)]/60 mt-1">
-                        <span className="text-[10px] font-mono uppercase text-[var(--color-ink-muted)] block mb-0.5">
+                        <span className="text-[11px] font-mono uppercase text-[var(--color-ink-muted)] block mb-0.5">
                           {item.sectionTitle
                             ? strings.t('Trích đoạn trong mục', 'Excerpt in section')
                             : strings.t('Đoạn trích chứa từ khóa', 'Excerpt with keyword')}
@@ -468,7 +468,7 @@ export const GlobalSearchView: React.FC = () => {
                 </div>
 
                 <div className="shrink-0 flex items-center gap-2 pt-1">
-                  <span className="text-[10px] font-mono uppercase text-[var(--color-ink-muted)] hidden sm:inline">
+                  <span className="text-[11px] font-mono uppercase text-[var(--color-ink-muted)] hidden sm:inline">
                     {item.type === 'officialRecord'
                       ? strings.t('Điển tịch', 'Record')
                       : item.type === 'life'

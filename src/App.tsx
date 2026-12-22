@@ -186,7 +186,6 @@ const AppContent: React.FC = () => {
           id={toast.id}
           message={toast.message}
           onDismiss={dismissToast}
-          duration={10000}
         />
       )}
     </>

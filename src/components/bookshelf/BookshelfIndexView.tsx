@@ -480,7 +480,7 @@ export const BookshelfIndexView: React.FC = () => {
                   <button
                     type="button"
                     onClick={toggleAll}
-                    className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] cursor-pointer"
+                    className="p-2 -my-2 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] cursor-pointer"
                     title={allOpen ? strings.t('Thu gọn tất cả', 'Collapse all') : strings.t('Mở tất cả', 'Expand all')}
                   >
                     <ChevronsUpDown className="w-3.5 h-3.5" />
