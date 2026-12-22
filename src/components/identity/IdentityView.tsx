@@ -233,10 +233,10 @@ export const IdentityView: React.FC = () => {
 
     const ok = redeemCode(redeemInput.trim());
     if (ok) {
-      setRedeemSuccess(strings.t('Đã đổi mã ấn thành công! Quyền nhận diện đã được cộng thêm.', 'Code redeemed successfully! Recognition grants added.'));
+      setRedeemSuccess(strings.t('Đã đổi mã thành công.', 'Code redeemed.'));
       setRedeemInput('');
     } else {
-      setRedeemError(strings.t('Mã ấn không hợp lệ hoặc đã từng được sử dụng trên tài khoản này.', 'Invalid code or already redeemed on this account.'));
+      setRedeemError(strings.t('Mã không đúng hoặc đã dùng. Nếu là mã mới, vào Cài đặt bấm Kiểm tra ngay để tải gói mới rồi nhập lại.', 'Invalid or already used code. If it is new, tap Check now in Settings to download the latest package, then try again.'));
     }
   };
 
