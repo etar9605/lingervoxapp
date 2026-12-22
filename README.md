@@ -3,7 +3,7 @@
 App đọc điển tịch của thế giới Lingervox (React 19 + Vite + Tailwind 4), đóng gói thành APK Android bằng Capacitor 9.
 Dữ liệu điển tịch dùng chung với web Etarbox, lấy từ kho [`etar9605/codex-data-lingervox`](https://github.com/etar9605/codex-data-lingervox).
 
-Phiên bản hiện tại: **0.47.0** (`package.json`).
+Phiên bản: bắt đầu từ **0.50.0**, tự tăng mỗi lần build APK. Số mới nhất xem ở [Releases](https://github.com/etar9605/lingervoxapp/releases).
 
 ## Cập nhật gần nhất
 
@@ -86,7 +86,8 @@ Xem [PACKAGING-ANDROID.md](PACKAGING-ANDROID.md): các bước build APK, ký b�
 `AndroidManifest.xml`, cách ghi thẻ ký danh và giới hạn của chứng chỉ mã hóa.
 
 APK debug: workflow `Build APK Android (debug)` chạy sau mỗi lần push. Tải APK ở bản phát hành thử `apk-debug`.
-Trên `main`, mỗi số phiên bản mới trong `package.json` có thêm bản phát hành `v<số>` kèm APK.
+Mỗi lần build tự tăng số phiên bản (0.50.0 → 0.50.1). Muốn nhảy lên số lớn hơn thì sửa `version` trong `package.json`.
+Trên `main`, mỗi lần build có thêm bản phát hành `v<số>` kèm APK.
 
 ## Việc cần làm tiếp
 

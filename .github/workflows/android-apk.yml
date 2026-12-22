@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write # để đưa APK lên bản phát hành thử 'apk-debug'
 
+# Từng lượt một: hai lượt chạy cùng lúc sẽ trùng số phiên bản và tranh nhau ghi APK
+concurrency:
+  group: android-apk
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -26,6 +30,15 @@ jobs:
 
       # Runner ubuntu-latest có sẵn Android SDK; Gradle tự tải bản platform còn thiếu
       - run: npm ci
+
+      # Mỗi APK một số mới: số lớn nhất đã phát + 1, hoặc số trong package.json nếu lớn hơn
+      - name: Tăng số phiên bản
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 1000 --json tagName,name > /tmp/releases.json
+          npm version "$(node scripts/next-version.mjs < /tmp/releases.json)" --no-git-tag-version --allow-same-version
+
       - run: npm run build
       - run: npx cap sync android
 
@@ -41,11 +54,12 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk lingervox-debug.apk
           gh release view apk-debug >/dev/null 2>&1 || \
             gh release create apk-debug --prerelease --target "${{ github.sha }}" \
-              --title "APK debug (bản thử)" --notes "APK debug tự build để thử, không phải bản phát hành."
+              --title "APK debug" --notes "APK debug tự build để thử, không phải bản phát hành."
           gh release upload apk-debug lingervox-debug.apk --clobber
-          gh release edit apk-debug --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"
+          # Tên bản phát hành giữ số đã dùng, lượt build sau đọc lại để tăng tiếp
+          gh release edit apk-debug --title "APK debug v$(node -p "require('./package.json').version") (bản thử)" --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"
 
-      # Trên main: mỗi số phiên bản mới (package.json) có 1 bản phát hành v<số> kèm APK. Còn đầu 0 nên đánh dấu bản thử.
+      # Trên main: mỗi lần build có 1 bản phát hành v<số> kèm APK. Còn đầu 0 nên đánh dấu bản thử.
       - name: Release v<version> on main
         if: github.ref == 'refs/heads/main'
         env:
