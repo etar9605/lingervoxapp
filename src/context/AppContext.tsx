@@ -194,6 +194,9 @@ async function fetchCanonicalWorldJson(): Promise<any | null> {
   }
 }
 
+const bookmarkImageUrls = (achievements?: Record<string, Achievement> | Achievement[]) =>
+  Object.values(achievements || {}).flatMap((a) => a?.bookmarkUrl || []);
+
 function postCanonicalWorld(body: unknown): Promise<Response> {
   if (!CANONICAL_WRITE_API_ENABLED) {
     return Promise.reject(new Error('canonical-write-api-unavailable'));
@@ -237,6 +240,7 @@ interface AppContextType {
     bearer?: string;
     avatarUrl?: string | null;
     avatarFrame?: string | null;
+    bookmarkId?: string | null;
     achievementTitle?: string | null;
   }) => void;
   activateGuardianIdentity: (
@@ -676,7 +680,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (active) {
             setWorldUpdates((prev) => ({ ...prev }));
           }
-        });
+        }, bookmarkImageUrls(worldUpdates.achievements));
       })
       .catch(() => {
         // ignore
@@ -1138,6 +1142,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       bearer?: string;
       avatarUrl?: string | null;
       avatarFrame?: string | null;
+      bookmarkId?: string | null;
       achievementTitle?: string | null;
     }) => {
       setIdentity((prev) => {
@@ -1178,6 +1183,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             greetingEn: `Welcome back, ${newBearer}.`,
             avatarUrl: newAvatarUrl,
             avatarFrame: newAvatarFrame,
+            bookmarkId:
+              updates.bookmarkId !== undefined
+                ? updates.bookmarkId || undefined
+                : prev.digitalIdentity.bookmarkId,
             achievementTitle: newAchievement !== undefined ? newAchievement : prev.digitalIdentity.achievementTitle,
           },
           creatorCredential: prev.creatorCredential
@@ -1466,6 +1475,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           a.id === 'ke-det-anh-sao' ||
           a.unlockCondition?.type === 'collect_star_records'
       );
+      const rewardBookmarkAch = newlyUnlocked.find((a) => a.bookmarkUrl);
 
       setIdentity((prev) => {
         if (!prev.digitalIdentity) return prev;
@@ -1479,6 +1489,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ...prev.digitalIdentity,
             unlockedAchievements: Array.from(currentUnlocked),
             ...(shouldAutoEquipFrame ? { avatarFrame: rewardFrameAch.frameUrl } : {}),
+            ...(rewardBookmarkAch && !prev.digitalIdentity.bookmarkId
+              ? { bookmarkId: rewardBookmarkAch.id }
+              : {}),
           },
         };
       });
@@ -1553,6 +1566,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               ...prev.digitalIdentity,
               unlockedAchievements: nextUnlocked,
               ...(matchedAch.frameUrl ? { avatarFrame: matchedAch.frameUrl } : {}),
+              ...(matchedAch.bookmarkUrl ? { bookmarkId: matchedAch.id } : {}),
             },
           };
         });
@@ -2246,7 +2260,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // Tự động tải ngầm các hình ảnh mới trong gói cập nhật về bộ nhớ Offline (IndexedDB)
         void cacheRemoteCodexImagesInBackground(mergedOverlays, () => {
           setWorldUpdates((prev) => ({ ...prev }));
-        });
+        }, bookmarkImageUrls(pkg.achievements));
 
         setWorldUpdates((prev) => {
           const activeRecordIds = Array.from(

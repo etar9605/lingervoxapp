@@ -214,13 +214,16 @@ const inFlightSlugs = new Set<string>();
  */
 export async function cacheRemoteCodexImagesInBackground(
   overlays?: Record<string, WorldRecordPayload>,
-  onNewImagesCached?: (cachedMap: Record<string, string>) => void
+  onNewImagesCached?: (cachedMap: Record<string, string>) => void,
+  extraImageUrls: string[] = []
 ): Promise<number> {
-  if (!overlays || typeof overlays !== 'object') return 0;
 
   const toFetch = new Map<string, string>();
 
-  for (const record of Object.values(overlays)) {
+  // Ảnh ngoài điển tịch (dấu sách) đi chung một lối lọc và tải
+  const extra = { sections: [{ blocks: extraImageUrls.map((url) => ({ kind: 'image', url })) }] };
+
+  for (const record of [...Object.values(overlays || {}), extra as unknown as WorldRecordPayload]) {
     if (!record || record.deleted || !Array.isArray(record.sections)) continue;
     for (const sec of record.sections) {
       if (!sec || !Array.isArray(sec.blocks)) continue;

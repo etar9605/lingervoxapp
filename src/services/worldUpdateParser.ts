@@ -460,6 +460,7 @@ export function parseWorldUpdatePackage(
           ? 'update'
           : 'add',
       ...(hasExplicitFrame ? { frameUrl } : frameUrl ? { frameUrl } : {}),
+      ...(rawAch.bookmarkUrl !== undefined ? { bookmarkUrl: String(rawAch.bookmarkUrl).trim() } : {}),
       ...(hasExplicitUnlock || baseAch?.unlockCondition
         ? {
             unlockCondition: {

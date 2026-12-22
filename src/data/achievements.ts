@@ -43,6 +43,8 @@ export interface Achievement {
    * hoặc đường dẫn file ảnh khung tĩnh trong /public (VD: "/frame-huyet-nguyet.png")
    */
   frameUrl?: string;
+  /** Dấu sách trang trí trang đọc: tên file ảnh trong kho `image/`, không có .webp */
+  bookmarkUrl?: string;
   /** Cách thức đạt được thành tựu */
   unlockCondition?: AchievementUnlockCondition;
 }

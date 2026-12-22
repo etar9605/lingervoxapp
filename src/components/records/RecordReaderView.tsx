@@ -729,6 +729,8 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
     openMediaViewer,
     showToast,
     markRecentItem,
+    identity,
+    allAchievements,
   } = useApp();
 
   // Ghi điển tịch vừa mở vào danh sách "Gần đây" (trang chủ: ô Gần đây và mục mở lại)
@@ -2613,6 +2615,40 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
     }
   };
 
+  // Dấu sách trang trí đang dùng: bình thường chỉ ló đuôi, thả dài xuống khi vị trí này đã được lưu
+  const wornBookmark = allAchievements.find((a) => a.id === identity.digitalIdentity?.bookmarkId);
+  const bookmarkSrc = getFrameUrl(wornBookmark?.bookmarkUrl);
+  const [failedBookmarkSrc, setFailedBookmarkSrc] = useState('');
+  const hasRibbon = Boolean(bookmarkSrc) && bookmarkSrc !== failedBookmarkSrc;
+  // Không chiếm chỗ của chữ: màn hẹp thì nhỏ và mờ trong lề sẵn có, màn rộng thì nằm ngoài cột chữ
+  const ribbon = hasRibbon && (
+    <div className="absolute top-0 inset-x-0 mx-auto max-w-2xl h-0 z-30 pointer-events-none">
+      <div className="absolute top-0 right-0 md:-right-11 h-[68px] md:h-32 w-11 overflow-hidden">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleBookmarkCurrentPosition();
+          }}
+          aria-pressed={Boolean(currentBookmark)}
+          aria-label={strings.bookmarkPosition}
+          title={wornBookmark?.title}
+          className={`w-full h-full cursor-pointer pointer-events-auto transition-[transform,opacity] duration-300 ease-out md:opacity-100 ${
+            currentBookmark ? 'opacity-90' : 'opacity-60 -translate-y-8 md:-translate-y-[72px]'
+          }`}
+        >
+          <img
+            src={bookmarkSrc}
+            alt=""
+            draggable={false}
+            onError={() => setFailedBookmarkSrc(bookmarkSrc)}
+            className="w-full h-full object-contain object-right-bottom md:object-bottom select-none"
+          />
+        </button>
+      </div>
+    </div>
+  );
+
   // Helper to render interactive inline character/record links + Markdown bold (**text**) and italic (*text*) inside any text block
   // Supports explicit [[record_id|Tên hiển thị]] / [[record_id]] syntax, automatic recognition of known characters/records, and **bold** / *italic* / ***bold italic***
   const renderLinkedText = useCallback(
@@ -3916,6 +3952,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
 
         {/* Central Kindle Reading Area - Strictly Screen-Fitted, ZERO vertical scroll, NO cut-off */}
         <div className="flex-1 w-full relative overflow-hidden flex items-center justify-center px-2 sm:px-4 md:px-6 lg:px-8 gap-2 sm:gap-3 md:gap-6">
+          {ribbon}
           {/* Desktop/Tablet Left Navigation: Positioned safely in the outer left gutter */}
           <button
             type="button"
@@ -4270,6 +4307,8 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
           style={{ width: `${scrollProgress * 100}%` }}
         />
       </div>
+
+      <div className="relative w-full h-0 z-30">{ribbon}</div>
 
       {/* Unified Scrollable Container for Continuous Mode */}
       <div
