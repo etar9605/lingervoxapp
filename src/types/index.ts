@@ -34,6 +34,8 @@ export interface DigitalIdentity {
   authorities: IdentityAuthority[];
   avatarUrl?: string;
   avatarFrame?: string;
+  /** `id` thành tựu có dấu sách đang dùng */
+  bookmarkId?: string;
   achievementTitle?: string;
   unlockedAchievements?: string[];
 }

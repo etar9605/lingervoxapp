@@ -83,6 +83,7 @@ export const IdentityView: React.FC = () => {
   const [frameLoadError, setFrameLoadError] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [isFramesOpen, setIsFramesOpen] = useState(false);
+  const [isBookmarksOpen, setIsBookmarksOpen] = useState(false);
   const [cardBgLoadError, setCardBgLoadError] = useState(false);
   const [cardBgLoaded, setCardBgLoaded] = useState(false);
 
@@ -135,6 +136,9 @@ export const IdentityView: React.FC = () => {
     : unlockedAchievements.filter(
         (ach) => Boolean(ach.frameUrl && getFrameUrl(ach.frameUrl)) || ach.id === 'ke-det-anh-sao'
       );
+
+  const allBookmarks = allAchievements.filter((ach) => ach.bookmarkUrl);
+  const unlockedBookmarks = unlockedAchievements.filter((ach) => ach.bookmarkUrl);
 
   // Avatar frame is independent from achievement title
   const savedFramePref = digitalIdentity?.avatarFrame;
@@ -644,6 +648,56 @@ export const IdentityView: React.FC = () => {
                 </div>
               )}</Collapse>
           </section>
+
+          {/* Dấu sách */}
+          {allBookmarks.length > 0 && (
+            <section>
+              {disclosureHeader(
+                strings.t('Dấu sách', 'Bookmarks'),
+                `${unlockedBookmarks.length}/${allBookmarks.length}`,
+                isBookmarksOpen,
+                () => setIsBookmarksOpen((v) => !v)
+              )}
+              <Collapse open={isBookmarksOpen}>
+                <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)] pl-3">
+                  {unlockedBookmarks.map((ach) => {
+                    const inUse = digitalIdentity?.bookmarkId === ach.id;
+                    return (
+                      <div key={`bookmark_${ach.id}`} className="px-3 py-3 flex items-center gap-3">
+                        <img
+                          src={getFrameUrl(ach.bookmarkUrl)}
+                          alt=""
+                          className="w-11 h-16 shrink-0 object-contain select-none"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-reading font-semibold text-sm text-[var(--color-ink)]">{ach.title}</div>
+                          <p className="text-xs text-[var(--color-ink-secondary)] font-reading mt-0.5 leading-relaxed line-clamp-2">
+                            {ach.description}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => updateProfile({ bookmarkId: inUse ? null : ach.id })}
+                          className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                            inUse
+                              ? 'text-emerald-600 dark:text-emerald-400 hover:text-rose-500'
+                              : 'text-[var(--color-astral)] hover:bg-[var(--color-hover-tint)]'
+                          }`}
+                        >
+                          {inUse ? strings.t('Đang dùng', 'In use') : strings.t('Dùng', 'Use')}
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {unlockedBookmarks.length === 0 && (
+                    <div className="py-4 text-center text-xs text-[var(--color-ink-muted)]">
+                      {strings.t('Chưa có dấu sách nào.', 'No bookmarks yet.')}
+                    </div>
+                  )}
+                </div>
+              </Collapse>
+            </section>
+          )}
           </div>
 
           {/* Đổi mã */}
