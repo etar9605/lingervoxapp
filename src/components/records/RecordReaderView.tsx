@@ -2620,29 +2620,32 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
   const bookmarkSrc = getFrameUrl(wornBookmark?.bookmarkUrl);
   const [failedBookmarkSrc, setFailedBookmarkSrc] = useState('');
   const hasRibbon = Boolean(bookmarkSrc) && bookmarkSrc !== failedBookmarkSrc;
+  // Không chiếm chỗ của chữ: màn hẹp thì nhỏ và mờ trong lề sẵn có, màn rộng thì nằm ngoài cột chữ
   const ribbon = hasRibbon && (
-    <div className="absolute top-0 right-0 z-30 h-32 w-11 overflow-hidden pointer-events-none">
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleBookmarkCurrentPosition();
-        }}
-        aria-pressed={Boolean(currentBookmark)}
-        aria-label={strings.bookmarkPosition}
-        title={wornBookmark?.title}
-        className={`w-11 h-32 cursor-pointer pointer-events-auto transition-transform duration-300 ease-out ${
-          currentBookmark ? '' : '-translate-y-[72px]'
-        }`}
-      >
-        <img
-          src={bookmarkSrc}
-          alt=""
-          draggable={false}
-          onError={() => setFailedBookmarkSrc(bookmarkSrc)}
-          className="w-full h-full object-contain object-bottom select-none"
-        />
-      </button>
+    <div className="absolute top-0 inset-x-0 mx-auto max-w-2xl h-0 z-30 pointer-events-none">
+      <div className="absolute top-0 right-0 md:-right-11 h-[68px] md:h-32 w-11 overflow-hidden">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleBookmarkCurrentPosition();
+          }}
+          aria-pressed={Boolean(currentBookmark)}
+          aria-label={strings.bookmarkPosition}
+          title={wornBookmark?.title}
+          className={`w-full h-full cursor-pointer pointer-events-auto transition-[transform,opacity] duration-300 ease-out md:opacity-100 ${
+            currentBookmark ? 'opacity-90' : 'opacity-60 -translate-y-8 md:-translate-y-[72px]'
+          }`}
+        >
+          <img
+            src={bookmarkSrc}
+            alt=""
+            draggable={false}
+            onError={() => setFailedBookmarkSrc(bookmarkSrc)}
+            className="w-full h-full object-contain object-right-bottom md:object-bottom select-none"
+          />
+        </button>
+      </div>
     </div>
   );
 
@@ -3949,6 +3952,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
 
         {/* Central Kindle Reading Area - Strictly Screen-Fitted, ZERO vertical scroll, NO cut-off */}
         <div className="flex-1 w-full relative overflow-hidden flex items-center justify-center px-2 sm:px-4 md:px-6 lg:px-8 gap-2 sm:gap-3 md:gap-6">
+          {ribbon}
           {/* Desktop/Tablet Left Navigation: Positioned safely in the outer left gutter */}
           <button
             type="button"
@@ -3972,11 +3976,8 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`flex-1 max-w-2xl h-full px-4 sm:px-6 md:px-8 py-3 sm:py-5 relative overflow-hidden flex flex-col book-page-container min-w-0 ${
-              hasRibbon ? 'pr-12!' : ''
-            }`}
+            className="flex-1 max-w-2xl h-full px-4 sm:px-6 md:px-8 py-3 sm:py-5 relative overflow-hidden flex flex-col book-page-container min-w-0"
           >
-            {ribbon}
             {/* Book curl sheen during page flip */}
             {isFlipping && (
               <div
@@ -4307,7 +4308,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
         />
       </div>
 
-      <div className="relative w-full max-w-2xl mx-auto h-0 z-30">{ribbon}</div>
+      <div className="relative w-full h-0 z-30">{ribbon}</div>
 
       {/* Unified Scrollable Container for Continuous Mode */}
       <div
@@ -4337,8 +4338,6 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
           key={`continuous-${recordId}`}
           style={{ ['--reader-scale' as any]: fontScale }}
           className={`max-w-2xl mx-auto px-5 pt-8 pb-32 space-y-4 codex-reader-prose ${
-            hasRibbon ? 'pr-12!' : ''
-          } ${
             isFlipping
               ? flipDirection === 'backward'
                 ? 'animate-book-flip-backward'
