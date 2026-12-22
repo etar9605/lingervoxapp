@@ -240,13 +240,13 @@ export const RelationshipView: React.FC<RelationshipViewProps> = ({ recordId: pr
                   top: `${node.y}%`,
                 }}
                 onClick={() => handleTapCharacter(node.targetId, node.resolvedTitle)}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-[var(--color-border-strong)] hover:border-[var(--color-astral)] bg-[var(--color-paper)]/95 backdrop-blur-xs flex flex-col items-center justify-center p-2 text-center shadow-sm hover:shadow-md transition-all cursor-pointer group hover:scale-105"
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10 w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-[var(--color-border-strong)] hover:border-[var(--color-astral)] bg-[var(--color-paper)]/95 backdrop-blur-xs flex flex-col items-center justify-center p-1 sm:p-2 text-center shadow-sm hover:shadow-md transition-all cursor-pointer group hover:scale-105"
               >
                 <div className="font-reading text-xs sm:text-sm font-bold text-[var(--color-astral)] group-hover:opacity-80 transition-opacity line-clamp-2 px-1 leading-snug">
                   {node.resolvedTitle}
                 </div>
 
-                <div className="text-[10px] sm:text-[11px] font-medium text-[var(--color-ink-secondary)] mt-1 px-1.5 py-0.5 rounded-full bg-[var(--color-astral)]/10 text-[var(--color-astral)] max-w-[90%] truncate">
+                <div className="text-[11px] font-medium text-[var(--color-ink-secondary)] mt-1 px-1 py-0.5 rounded-full bg-[var(--color-astral)]/10 text-[var(--color-astral)] max-w-full truncate">
                   {node.relation}
                 </div>
               </div>

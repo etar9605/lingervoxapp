@@ -623,7 +623,7 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
             </table>
           </div>
           {columnMetrics.hasOverflowPotential && (
-            <div className="shrink-0 px-3 py-1.5 text-[10px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
+            <div className="shrink-0 px-3 py-1.5 text-[11px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
               {isEn
                 ? `← Swipe horizontally for columns · Scroll vertically for all ${item.rows.length} rows →`
                 : `← Vuốt ngang để xem các cột · Cuộn dọc để xem đủ ${item.rows.length} hàng dữ liệu →`}
@@ -695,7 +695,7 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
               );
             })}
           </div>
-          <div className="shrink-0 px-3 py-1.5 text-[10px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
+          <div className="shrink-0 px-3 py-1.5 text-[11px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
             ↑ Cuộn dọc để xem đủ {item.rows.length} thẻ dữ liệu ↓
           </div>
         </div>
@@ -2848,7 +2848,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
       case 'backlinks':
         return (
           <div className="my-3 border-l-2 sm:border-l-3 border-[var(--color-astral)]/50 pl-3.5 py-1">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2">
               {strings.linkedFromYourScripts}
             </div>
             <div className="space-y-1.5">
@@ -2865,7 +2865,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     <div className="text-xs font-semibold text-[var(--color-ink)] truncate">
                       {b.scriptTitle}
                     </div>
-                    <div className="text-[10px] text-[var(--color-ink-muted)] truncate">
+                    <div className="text-[11px] text-[var(--color-ink-muted)] truncate">
                       {strings.linkedAs(b.surfaceText)}
                     </div>
                   </div>
@@ -2883,7 +2883,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
               <span>{strings.recordSectionTitle(item.title)}</span>
             </h2>
             {isCreatorAdmin && (
-              <div className="text-[10px] font-mono text-[var(--color-astral)]/85 pb-1.5 select-all">
+              <div className="text-[11px] font-mono text-[var(--color-astral)]/85 pb-1.5 select-all">
                 ID: {item.sectionId}
               </div>
             )}
@@ -3149,12 +3149,12 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                         <span className="font-reading text-sm sm:text-base font-bold text-[var(--color-astral)] group-hover:opacity-80 transition-opacity">
                           {rel.name || meta.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-astral)]/12 text-[var(--color-astral)]">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[var(--color-astral)]/12 text-[var(--color-astral)]">
                           {rel.relation}
                         </span>
                       </div>
                       {isCreatorAdmin && (
-                        <div className="text-[10px] font-mono text-[var(--color-astral)]/85 mt-0.5 truncate select-all">
+                        <div className="text-[11px] font-mono text-[var(--color-astral)]/85 mt-0.5 truncate select-all">
                           ID: {rel.targetId || meta.id}
                         </div>
                       )}
@@ -3192,7 +3192,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                       {rel.title}
                     </div>
                     {isCreatorAdmin && (
-                      <div className="text-[10px] font-mono text-[var(--color-astral)]/85 truncate select-all">
+                      <div className="text-[11px] font-mono text-[var(--color-astral)]/85 truncate select-all">
                         ID: {rel.id}
                       </div>
                     )}
@@ -3271,7 +3271,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     </span>
                     {isCreatorAdmin && (
                       <span
-                        className={`text-[10px] font-mono block truncate ${
+                        className={`text-[11px] font-mono block truncate ${
                           isCurrent ? 'opacity-80' : 'text-[var(--color-astral)]/85'
                         }`}
                       >
@@ -3453,7 +3453,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     <span className="text-xs font-bold text-[var(--color-astral)]">✓</span>
                   )}
                 </div>
-                <span className="text-[10px] text-[var(--color-ink-muted)] leading-tight truncate">
+                <span className="text-[11px] text-[var(--color-ink-muted)] leading-tight truncate">
                   Không đấm vào mắt ký giả
                 </span>
               </button>
@@ -3475,7 +3475,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     <span className="text-xs font-bold text-[var(--color-astral)]">✓</span>
                   )}
                 </div>
-                <span className="text-[10px] text-[var(--color-ink-muted)] leading-tight truncate">
+                <span className="text-[11px] text-[var(--color-ink-muted)] leading-tight truncate">
                   {strings.t('Đẹp và đọc được', 'Beautiful and readable')}
                 </span>
               </button>
@@ -3557,7 +3557,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
                     >
                       {font.label}
                     </span>
-                    <span className="text-[10px] text-[var(--color-ink-muted)] block truncate">
+                    <span className="text-[11px] text-[var(--color-ink-muted)] block truncate">
                       {strings.isVietnamese ? font.styleTagVi : font.styleTagEn}
                     </span>
                   </div>

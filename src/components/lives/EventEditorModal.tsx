@@ -353,7 +353,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
             <div className="px-5 py-4 flex items-center justify-between bg-[var(--color-paper)]">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-[var(--color-astral)]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
+                <span className="text-xs font-bold text-[var(--color-ink)]">
                   {isExisting
                     ? strings.t('Chỉnh sửa sự kiện', 'Edit Event')
                     : strings.t('Thêm sự kiện mới', 'New Event')}
@@ -629,7 +629,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
           <div>
             <AstralDivider verticalPadding="pb-2" />
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+              <div className="flex items-center space-x-1.5 text-xs font-bold text-[var(--color-ink-muted)]">
                 <LinkIcon className="w-3.5 h-3.5 text-[var(--color-astral)]" />
                 <span>
                   {strings.t(
@@ -657,7 +657,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                       <BookOpen className="w-3.5 h-3.5 text-[var(--color-astral)] shrink-0" />
                     )}
                     <span className="font-semibold text-[var(--color-ink)]">{l.label}</span>
-                    <span className="text-[10px] text-[var(--color-ink-muted)]">
+                    <span className="text-[11px] text-[var(--color-ink-muted)]">
                       ({l.typeLabel})
                     </span>
                     <button
@@ -699,7 +699,7 @@ export const EventEditorModal: React.FC<EventEditorModalProps> = ({
                   >
                     <span className="text-[var(--color-astral)] font-bold">+</span>
                     <span className="font-medium">{item.label}</span>
-                    <span className="text-[10px] text-[var(--color-ink-muted)]">
+                    <span className="text-[11px] text-[var(--color-ink-muted)]">
                       · {item.typeLabel}
                     </span>
                   </button>

@@ -488,7 +488,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               <span className="font-reading font-bold text-sm tracking-wider text-[var(--color-ink)] block leading-tight">
                 {strings.t('BẢN THẢO DU NGỮ', 'LINGERVOX')}
               </span>
-              <span className="text-[10.5px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
+              <span className="text-[11px] font-reading tracking-wide text-[var(--color-astral)] block leading-tight mt-0.5">
                 {strings.t('Ma Đạo Thư', 'Grimoire')}
               </span>
             </div>
@@ -702,7 +702,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
       {!isReaderMode && isBottomBarMode && (
         <nav
           aria-label={strings.t('Điều hướng dưới đáy màn hình', 'Bottom navigation')}
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-paper-raised)]/60 backdrop-blur-md border-t border-[var(--color-border)] px-2 py-1.5 transition-colors shadow-lg"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-paper-raised)]/95 backdrop-blur-md border-t border-[var(--color-border)] px-2 py-1.5 transition-colors shadow-lg"
           style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
         >
           <div className="flex items-center justify-around max-w-lg mx-auto">
@@ -717,7 +717,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               }`}
             >
               <CrescentMoonIcon className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5 leading-tight">{strings.home || 'Trang đầu'}</span>
+              <span className="text-[11px] mt-0.5 leading-tight">{strings.home || 'Trang đầu'}</span>
             </button>
 
             {/* Records */}
@@ -731,7 +731,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               }`}
             >
               <BookOpen className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5 leading-tight">{strings.records || 'Điển tịch'}</span>
+              <span className="text-[11px] mt-0.5 leading-tight">{strings.records || 'Điển tịch'}</span>
             </button>
 
             {/* Scripts */}
@@ -745,7 +745,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               }`}
             >
               <Feather className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5 leading-tight">{strings.scripts || 'Bản thảo'}</span>
+              <span className="text-[11px] mt-0.5 leading-tight">{strings.scripts || 'Bản thảo'}</span>
             </button>
 
             {/* Bookshelf */}
@@ -759,7 +759,7 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               }`}
             >
               <BookMarked className="w-5 h-5" />
-              <span className="text-[10px] mt-0.5 leading-tight">{strings.shelf || 'Tàng thư'}</span>
+              <span className="text-[11px] mt-0.5 leading-tight">{strings.shelf || 'Tàng thư'}</span>
             </button>
           </div>
         </nav>

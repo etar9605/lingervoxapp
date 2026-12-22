@@ -178,7 +178,7 @@ export const BackupRestoreView: React.FC = () => {
   };
 
   const sectionLabel =
-    'text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold mb-3';
+    'text-sm text-[var(--color-ink-muted)] font-semibold mb-3';
   const secondaryBtn =
     'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-paper-sunken)] hover:border-[var(--color-hover-border)] hover:bg-[var(--color-hover-tint)] text-xs font-semibold text-[var(--color-ink)] transition-colors cursor-pointer disabled:opacity-50';
   const primaryBtn =
@@ -188,7 +188,7 @@ export const BackupRestoreView: React.FC = () => {
     <div className="max-w-3xl mx-auto px-4 py-8 animate-fade-in">
       <button
         onClick={goBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+        className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>{strings.t('Cài đặt', 'Settings')}</span>

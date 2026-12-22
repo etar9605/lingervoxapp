@@ -261,7 +261,7 @@ export const IdentityView: React.FC = () => {
       onClick={onToggle}
       className="w-full flex items-center justify-between gap-3 px-1 py-3.5 cursor-pointer select-none group hover:bg-[var(--color-hover-bg)] transition-colors"
     >
-      <span className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold group-hover:text-[var(--color-ink)] transition-colors">
+      <span className="text-sm text-[var(--color-ink-muted)] font-semibold group-hover:text-[var(--color-ink)] transition-colors">
         {label}
       </span>
       <span className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-ink-muted)]">
@@ -392,7 +392,7 @@ export const IdentityView: React.FC = () => {
                   {isEditingProfile ? (
                     <form onSubmit={handleSaveProfile} className="space-y-3 max-w-md">
                       <div>
-                        <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)] mb-1">
+                        <label className="block text-[11px] font-mono text-[var(--color-ink-muted)] mb-1">
                           {strings.t('Tên ký giả', 'Scribe Name')}
                         </label>
                         <input
@@ -523,7 +523,7 @@ export const IdentityView: React.FC = () => {
               ].map((a, idx) => (
                 <div key={idx} className={`min-w-0 ${idx === 0 ? 'pr-3' : 'px-3'}`}>
                   <div
-                    className={`text-[10px] uppercase tracking-wider leading-tight break-words ${onImg ? 'text-[#C8AE88]/90' : 'text-[var(--color-ink-muted)]'}`}
+                    className={`text-[11px] leading-tight break-words ${onImg ? 'text-[#C8AE88]/90' : 'text-[var(--color-ink-muted)]'}`}
                   >
                     {a.label}
                   </div>
@@ -559,14 +559,14 @@ export const IdentityView: React.FC = () => {
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-reading font-semibold text-sm text-[var(--color-ink)]">{ach.title}</span>
                             {ach.badgeLabel && (
-                              <span className="text-[10px] text-[var(--color-ink-muted)]">{ach.badgeLabel}</span>
+                              <span className="text-[11px] text-[var(--color-ink-muted)]">{ach.badgeLabel}</span>
                             )}
                           </div>
                           <p className="text-xs text-[var(--color-ink-secondary)] font-reading mt-0.5 leading-relaxed">
                             {ach.description}
                           </p>
                           {isCreatorAdmin && (
-                            <div className="text-[10px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{ach.id}</div>
+                            <div className="text-[11px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{ach.id}</div>
                           )}
                         </div>
                         <button
@@ -620,7 +620,7 @@ export const IdentityView: React.FC = () => {
                             {frameAch.description}
                           </p>
                           {isCreatorAdmin && (
-                            <div className="text-[10px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{frameAch.id}</div>
+                            <div className="text-[11px] font-mono text-[var(--color-ink-muted)] mt-0.5 select-all">{frameAch.id}</div>
                           )}
                         </div>
                         <button

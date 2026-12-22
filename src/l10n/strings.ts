@@ -178,7 +178,6 @@ export interface StringDictionary {
   linkAyinviel: string;
   linkZerbrechens: string;
   officialRecord: string;
-  bookshelf: string;
   recentlyGathered: string;
   collections: string;
   bookmarks: string;
@@ -336,7 +335,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     officialRecords: t('Điển tịch', 'Records'),
     yourLives: t('Nhân vật của bạn', 'Your Lives'),
     yourScripts: t('Bản thảo của bạn', 'Your Scripts'),
-    recentLabel: t('GẦN ĐÂY', 'RECENT'),
+    recentLabel: t('Gần đây', 'Recent'),
     recentLife: t('Nhân vật gần đây', 'Recent Life'),
     recentScript: t('Bản thảo gần đây', 'Recent Script'),
     recentlyReadRecord: t('Vừa đọc', 'Recently read'),
@@ -455,7 +454,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
           return source;
       }
     },
-    collect: t('THU THẬP', 'COLLECT'),
+    collect: t('Thu thập', 'Collect'),
     recent: t('Gần đây', 'Recent'),
     richBlockLabel: (source: string) => {
       switch (source) {
@@ -619,9 +618,9 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     weakness: t('Sở đoản', 'Weakness'),
     likes: t('Yêu thích', 'Likes'),
     dislikes: t('Không thích', 'Dislikes'),
-    identitySection: t('DANH TÍNH', 'IDENTITY'),
-    innerLifeSection: t('NỘI TÂM', 'INNER LIFE'),
-    traitsSection: t('ĐẶC ĐIỂM', 'TRAITS'),
+    identitySection: t('Danh tính', 'Identity'),
+    innerLifeSection: t('Nội tâm', 'Inner life'),
+    traitsSection: t('Đặc điểm', 'Traits'),
     createVersion: t('Ghi phiên bản hiện tại', 'Save current version'),
     versionCreated: t('Đã ghi phiên bản hiện tại', 'Current version saved'),
     versionHistory: t('Lịch sử phiên bản', 'Version history'),
@@ -702,7 +701,6 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
     linkAyinviel: t('Liên kết Ayinviel', 'Link Ayinviel'),
     linkZerbrechens: t('Liên kết Zerbrechens', 'Link Zerbrechens'),
     officialRecord: t('Điển tịch', 'Record'),
-    bookshelf: t('Kệ sách', 'Bookshelf'),
     recentlyGathered: t('Vừa được thu thập', 'Recently Gathered'),
     collections: t('Bộ sưu tập', 'Collections'),
     bookmarks: t('Dấu trang', 'Bookmarks'),

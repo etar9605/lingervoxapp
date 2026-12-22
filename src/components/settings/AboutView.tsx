@@ -12,7 +12,7 @@ export const AboutView: React.FC = () => {
       {/* Back button */}
       <button
         onClick={goBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+        className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>{strings.t('Cài đặt', 'Settings')}</span>
@@ -90,7 +90,7 @@ export const AboutView: React.FC = () => {
             <img
               src="/assets/aistudio/sigilstarrysea.webp"
               alt={strings.t('Ấn ký Du Ngữ', 'Lingervox Seal')}
-              className="w-28 h-28 sm:w-32 sm:h-32 object-contain shrink-0 select-none"
+              className="w-28 h-28 sm:w-32 sm:h-32 object-contain shrink-0 select-none dark:invert dark:opacity-75"
             />
           </div>
         </div>

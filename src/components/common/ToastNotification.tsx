@@ -5,14 +5,14 @@ interface ToastNotificationProps {
   id: string;
   message: string;
   onDismiss: () => void;
-  duration?: number; // Defaults to 10000ms (10s)
+  duration?: number; // Defaults to 5000ms (5s)
 }
 
 export const ToastNotification: React.FC<ToastNotificationProps> = ({
   id,
   message,
   onDismiss,
-  duration = 10000,
+  duration = 5000,
 }) => {
   const [hasEntered, setHasEntered] = useState(false);
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -29,7 +29,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
   const lastTickRef = useRef<number>(Date.now());
   const timerRef = useRef<any>(null);
 
-  // Trigger smooth slide-down entry on mount without CSS animation-fill-mode locking inline transforms
+  // Trigger smooth slide-up entry on mount without CSS animation-fill-mode locking inline transforms
   useEffect(() => {
     setHasEntered(false);
     const frame = requestAnimationFrame(() => {
@@ -52,7 +52,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     [onDismiss]
   );
 
-  // Countdown timer for 10s with pause on hover/drag
+  // Countdown timer with pause on hover/drag
   useEffect(() => {
     remainingTimeRef.current = duration;
     lastTickRef.current = Date.now();
@@ -148,12 +148,12 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     }
   };
 
-  // Dynamic transform and opacity positioned at top of screen
+  // Dynamic transform and opacity positioned above the bottom bars
   let transform = '';
   let opacity = 1;
 
   if (!hasEntered && !isExiting) {
-    transform = 'translate(-50%, -130%) scale(0.96)';
+    transform = 'translate(-50%, 130%) scale(0.96)';
     opacity = 0;
   } else if (isExiting) {
     if (exitDirection === 'up') {
@@ -165,7 +165,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
     } else if (exitDirection === 'right') {
       transform = `translate(calc(-50% + ${offset.x}px + 85vw), ${offset.y}px) scale(0.94)`;
     } else {
-      transform = `translate(calc(-50% + ${offset.x}px), -36px) scale(0.95)`;
+      transform = `translate(calc(-50% + ${offset.x}px), 36px) scale(0.95)`;
     }
     opacity = 0;
   } else if (isDragging) {
@@ -201,7 +201,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         }
         didSwipeRef.current = false;
       }}
-      className="fixed left-1/2 top-[4.25rem] md:top-7 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#1E2230]/95 text-[#22294A] dark:text-[#AEB3C0] border border-[#B8C4EC] dark:border-[#3E4558] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55)] backdrop-blur-md overflow-hidden"
+      className="fixed left-1/2 bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-24 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#1E2230]/95 text-[#22294A] dark:text-[#AEB3C0] border border-[#B8C4EC] dark:border-[#3E4558] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55)] backdrop-blur-md overflow-hidden"
     >
       <div className="flex items-center gap-2.5 px-4 py-2.5">
         {/* Status icon with soft smoky pastel badge */}
@@ -217,7 +217,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         </div>
       </div>
 
-      {/* 10-second subtle timer bar at bottom */}
+      {/* Subtle timer bar at bottom */}
       <div className="h-0.5 w-full bg-[#D0D9F5]/65 dark:bg-[#2A2F40] overflow-hidden">
         <div
           className="h-full bg-[#6877C2] dark:bg-[#8994B2] transition-all duration-75 ease-linear"

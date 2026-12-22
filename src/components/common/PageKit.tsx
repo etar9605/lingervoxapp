@@ -39,7 +39,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, backLabel, onBack
     {backLabel && onBack && (
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer mb-4"
+        className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer mb-4"
       >
         <ArrowLeft className="w-4 h-4" />
         <span>{backLabel}</span>
@@ -63,7 +63,7 @@ export const SectionLabel: React.FC<{ children: React.ReactNode; right?: React.R
   right,
 }) => (
   <div className="flex items-center justify-between gap-3 mb-3 min-h-[20px]">
-    <div className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold">
+    <div className="text-sm text-[var(--color-ink-muted)] font-semibold">
       {children}
     </div>
     {right && <div className="flex items-center gap-3 shrink-0">{right}</div>}
@@ -81,7 +81,7 @@ export const LabelAction: React.FC<{
     type="button"
     onClick={onClick}
     title={title}
-    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-astral)] hover:text-[var(--color-ink)] transition-colors cursor-pointer"
+    className="tap-area inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-astral)] hover:text-[var(--color-ink)] transition-colors cursor-pointer"
   >
     {icon}
     <span>{children}</span>
@@ -234,7 +234,7 @@ export const SheetDialog: React.FC<{
         className={`w-full ${wide ? 'max-w-lg' : 'max-w-md'} max-h-[80vh] flex flex-col bg-[var(--color-paper)] rounded-2xl border border-[var(--color-border)] shadow-2xl overflow-hidden`}
       >
         <div className="px-5 py-3.5 flex items-center justify-between gap-3 border-b border-[var(--color-border)]">
-          <div className="text-xs uppercase tracking-[0.2em] text-[var(--color-ink-muted)] font-semibold truncate">
+          <div className="text-sm text-[var(--color-ink-muted)] font-semibold truncate">
             {title}
           </div>
           <div className="flex items-center gap-2 shrink-0">

@@ -139,7 +139,7 @@ export const ScriptEditorView: React.FC<ScriptEditorViewProps> = ({ initialSearc
       <div className="flex items-center justify-between gap-2">
         <button
           onClick={goBack}
-          className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
+          className="tap-area inline-flex items-center gap-2 text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-astral)] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{strings.scripts}</span>

@@ -390,7 +390,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
       <div className="w-full max-w-2xl max-h-[90vh] bg-[var(--color-paper-raised)] rounded-2xl border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-5 py-4 flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+          <span className="text-xs font-bold text-[var(--color-ink-muted)]">
             {strings.editLife}
           </span>
           <div className="flex items-center space-x-2">
@@ -418,7 +418,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-2">
                 <ImageIcon className="w-4 h-4 text-[var(--color-astral)]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
+                <span className="text-xs font-bold text-[var(--color-astral)]">
                   {strings.t('Minh họa', 'Illustrations')}
                 </span>
               </div>
@@ -509,7 +509,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
 
                       {/* Featured Star Badge */}
                       {isFeatured && (
-                        <div className="absolute top-1.5 left-1.5 bg-[#C2A97A] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md flex items-center space-x-1 shadow-sm">
+                        <div className="absolute top-1.5 left-1.5 bg-[#C2A97A] text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md flex items-center space-x-1 shadow-sm">
                           <Star className="w-3 h-3 fill-white" />
                           <span>{strings.t('Chân dung', 'Portrait')}</span>
                         </div>
@@ -563,7 +563,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               onClick={() => toggleSection('identity')}
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
+              <span className="text-xs font-bold text-[var(--color-astral)]">
                 {strings.identitySection}
               </span>
               <ChevronDown
@@ -635,8 +635,8 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               onClick={() => toggleSection('appearance')}
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
-                {strings.t('NGOẠI HÌNH', 'APPEARANCE')}
+              <span className="text-xs font-bold text-[var(--color-astral)]">
+                {strings.t('Ngoại hình', 'Appearance')}
               </span>
               <ChevronDown
                 className={`w-4 h-4 text-[var(--color-ink-muted)] transition-transform duration-200 ${
@@ -665,7 +665,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               onClick={() => toggleSection('innerLife')}
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
+              <span className="text-xs font-bold text-[var(--color-astral)]">
                 {strings.innerLifeSection}
               </span>
               <ChevronDown
@@ -747,7 +747,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               onClick={() => toggleSection('traits')}
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
+              <span className="text-xs font-bold text-[var(--color-astral)]">
                 {strings.traitsSection}
               </span>
               <ChevronDown
@@ -817,8 +817,8 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               onClick={() => toggleSection('forces')}
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
-                {strings.t('THẾ LỰC', 'FORCES & FAITH')}
+              <span className="text-xs font-bold text-[var(--color-astral)]">
+                {strings.t('Thế lực', 'Forces & faith')}
               </span>
               <ChevronDown
                 className={`w-4 h-4 text-[var(--color-ink-muted)] transition-transform duration-200 ${
@@ -872,10 +872,10 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
               <div className="flex items-center space-x-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
-                  {strings.t('CÁC MỐI QUAN HỆ', 'RELATIONSHIPS')}
+                <span className="text-xs font-bold text-[var(--color-astral)]">
+                  {strings.t('Các mối quan hệ', 'Relationships')}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
                   {relationships.length}
                 </span>
               </div>
@@ -968,14 +968,14 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
               className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[var(--color-hover-tint)] transition-colors cursor-pointer"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-astral)]">
-                  {strings.t('LIÊN KẾT', 'LINKS')}
+                <span className="text-xs font-bold text-[var(--color-astral)]">
+                  {strings.t('Liên kết', 'Links')}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
                   {confirmed.length}
                 </span>
                 {suggestions.length > 0 && (
-                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30">
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>
                       {suggestions.length} {strings.t('đề xuất', 'suggested')}
@@ -1038,7 +1038,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                 {/* 1. Detected Link Suggestions at the TOP of the list */}
                 {suggestions.length > 0 && (
                   <div className="space-y-2">
-                    <div className="flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-astral)]">
+                    <div className="flex items-center space-x-1.5 text-[11px] font-bold text-[var(--color-astral)]">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
                         {strings.t(
@@ -1067,7 +1067,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                                 <span className="font-reading font-semibold text-sm text-[var(--color-ink)]">
                                   {sug.label}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-paper-card)] text-[var(--color-astral)] border border-[var(--color-astral)]/30">
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--color-paper-card)] text-[var(--color-astral)] border border-[var(--color-astral)]/30">
                                   {sug.targetType === 'script'
                                     ? strings.t('Bản thảo', 'Script')
                                     : strings.t('Điển tịch', 'Record')}
@@ -1112,7 +1112,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                 {/* 2. Confirmed Linked Items below */}
                 <div className="space-y-2">
                   {suggestions.length > 0 && (
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                    <div className="text-[11px] font-bold text-[var(--color-ink-muted)]">
                       {strings.t(
                         'Điển tịch & Bản thảo đã liên kết',
                         'Linked Records & Scripts'
@@ -1147,7 +1147,7 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
                                 <span className="font-reading font-semibold text-sm text-[var(--color-ink)] truncate">
                                   {item.label}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
+                                <span className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-[var(--color-paper-sunken)] text-[var(--color-ink-muted)] border border-[var(--color-border)]/50">
                                   {item.targetType === 'script'
                                     ? strings.t('Bản thảo', 'Script')
                                     : strings.t('Điển tịch', 'Record')}
