@@ -42,6 +42,12 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
 
+      # Mọi bản APK ký cùng một khoá debug (chung với etar-mini-apps) để cài bản mới đè bản cũ mà không mất dữ liệu
+      - name: Dùng khoá debug chung
+        run: |
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
       - name: Build APK debug
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
@@ -73,3 +79,17 @@ jobs:
             gh release create "v$VER" "lingervox-v$VER.apk" --prerelease --target "${{ github.sha }}" \
               --title "Lingervox v$VER" --generate-notes
           fi
+
+      # Chép APK sang kho công khai App-By-Etar; trang etarbox.onrender.com/alchemy/lingervox tự lấy bản mới nhất
+      - name: Đưa APK sang App-By-Etar
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.APP_BY_ETAR_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Chưa có secret APP_BY_ETAR_TOKEN nên APK chưa được đưa sang App-By-Etar (xem PACKAGING-ANDROID.md)"
+            exit 1
+          fi
+          VER=$(node -p "require('./package.json').version")
+          cp lingervox-debug.apk "Lingervox-$VER.apk"
+          gh release upload invii "Lingervox-$VER.apk" --clobber --repo etar9605/App-By-Etar

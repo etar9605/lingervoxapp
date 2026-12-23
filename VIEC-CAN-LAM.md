@@ -22,6 +22,8 @@ Ghi chú giữa các phiên làm việc. Làm xong mục nào thì đánh dấu 
 ## Thẻ NFC (thẻ NTAG216 đã về, 16/12/2026)
 
 - [x] Ghi thử 1 thẻ KHÔNG khóa, chạm thử xác thực vài lần.
+- [ ] Tạo secret `APP_BY_ETAR_TOKEN` (xem PACKAGING-ANDROID.md) để APK tự sang App-By-Etar.
+- [ ] Ghi lại thẻ thử bằng app bản mới (thẻ cũ chưa có link tải), thử trên máy có app và máy chưa có app.
 - [ ] Ghi thẻ chính thức CÓ bật "Khóa thẻ chỉ-đọc".
 - Cách thử trước khi có APK: cắm điện thoại qua USB → `chrome://inspect` → chuyển tiếp cổng 3000 →
   mở `http://localhost:3000` trên Chrome điện thoại.

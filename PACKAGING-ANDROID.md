@@ -66,8 +66,15 @@ npx cap open android               # mở bằng Android Studio
 ```
 
 `required="false"` để máy không có NFC vẫn cài được app (chỉ không dùng được mục thẻ NFC).
-Nếu đổi `appId` trong `capacitor.config.json`, đổi luôn `ANDROID_PACKAGE_ID` trong `src/services/nfcService.ts`
-(và ghi lại thẻ), vì thẻ dùng mã gói này để mở đúng app.
+Manifest còn 2 intent-filter cho link trên thẻ (`https://etarbox.onrender.com/alchemy/lingervox`). Nếu đổi `appId`
+hoặc khóa ký APK thì sửa luôn `/.well-known/assetlinks.json` trong `server.js` của kho `etarbox3.1`.
+
+**Đưa APK lên trang tải:** mỗi lần build trên `main`, workflow chép APK sang bản phát hành `invii` của kho công khai
+`App-By-Etar`; trang `etarbox.onrender.com/alchemy/lingervox` tự lấy bản mới nhất. Cần secret `APP_BY_ETAR_TOKEN`
+trong kho `lingervoxapp`: fine-grained token chỉ chọn kho `App-By-Etar`, quyền **Contents: Read and write**.
+
+**Khóa ký:** CI ký bằng `signing/debug.keystore` (chung với `etar-mini-apps`) để bản mới cài đè được bản cũ. Các bản
+từ 0.50.1 trở về trước ký khóa khác nhau: phải xuất sao lưu, gỡ app rồi mới cài bản mới.
 
 Trong Android Studio: **Build → Generate Signed App Bundle / APK…** → chọn APK → tạo keystore (lưu kỹ file
 keystore và mật khẩu, mất là không cập nhật app được nữa) → Release.
@@ -92,11 +99,12 @@ Build APK **không cần** máy ảo, nên không bị ảnh hưởng chuyện �
 
 ## Thẻ NFC ký danh
 
-- Thẻ **NTAG215** đủ chỗ: toàn bộ dữ liệu ghi lên khoảng **380/504 byte**. NTAG213 (144 byte) không đủ.
+- Thẻ **NTAG215** đủ chỗ: toàn bộ dữ liệu ghi lên khoảng **385/504 byte**. NTAG213 (144 byte) không đủ.
 - Trên thẻ có 2 bản ghi:
-  1. Chứng chỉ **đã mã hóa**, kèm **số seri (UID) của chính thẻ đó** nằm bên trong phần mã hóa
+  1. Link `https://etarbox.onrender.com/alchemy/lingervox`: máy chưa có app thì mở trang tải, máy có app thì mở
+     Lingervox (Android 17 trở lên hiện thông báo, bấm vào mới mở). Thẻ đã khóa thì không đổi được link này.
+  2. Chứng chỉ **đã mã hóa**, kèm **số seri (UID) của chính thẻ đó** nằm bên trong phần mã hóa
      (MIME `application/vnd.lingervox.lgv+enc`). App NFC khác đọc vào chỉ thấy dữ liệu vô nghĩa.
-  2. Bản ghi mở app (Android Application Record, `com.lingervox.codex`).
 - App từ chối: thẻ chép sang thẻ khác (sai số seri), thẻ ghi bằng app khác (không có ràng buộc số seri),
   và dữ liệu thẻ bị trích ra thành tệp rồi tải lên.
 - **Tự xác thực khi chạm thẻ (APK):** app đang mở → chạm thẻ là xác thực ngay ở bất kỳ màn hình nào, không chuyển

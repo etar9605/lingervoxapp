@@ -11,7 +11,7 @@ export const lastNfcVerification: {
 /**
  * Chạm thẻ ký danh là tự xác thực, ở bất kỳ màn hình nào (chỉ trong APK Android).
  * - App đang mở: chạm thẻ → xác thực ngay, hiện thông báo, giữ nguyên màn hình đang xem.
- * - App chưa mở: Android mở app (bản ghi AAR trên thẻ + intent-filter trong AndroidManifest),
+ * - App chưa mở: Android mở app (link trên thẻ + intent-filter trong AndroidManifest),
  *   phiên nghe này bắt được thẻ vẫn đang áp vào máy và xác thực luôn.
  * Màn hình Xác Thực Ký Danh khi đang quét/ghi sẽ tạm giành quyền xử lý thẻ.
  */
