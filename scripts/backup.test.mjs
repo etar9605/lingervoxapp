@@ -45,7 +45,7 @@ const vite = await createServer({
 after(() => vite.close());
 const backup = await vite.ssrLoadModule('/src/services/backupService.ts');
 const storage = await vite.ssrLoadModule('/src/services/storage.ts');
-const { parseVersionValue } = await vite.ssrLoadModule('/src/services/worldUpdateParser.ts');
+const { parseVersionValue, formatVersion } = await vite.ssrLoadModule('/src/utils/worldVersion.ts');
 
 const LIVES = 'lingervox.lives.collection';
 const DRAFT = 'lingervox.scripts.draft';
@@ -85,10 +85,25 @@ test('tệp sao lưu bị sửa thì từ chối', () => {
   assert.throws(() => backup.validateBackup(file.replace('thật', 'giả')), /Checksum/);
 });
 
-test('phiên bản điển tịch tăng đúng thứ tự, số đã lưu trên máy không đổi', () => {
-  assert.equal(parseVersionValue('2.1.53'), 2.153);
-  const order = ['2.1.53', '2.1.99', '2.1.100', '2.1.101', '2.1.250', '2.2.0', '3.0.0'].map(parseVersionValue);
-  assert.deepEqual(order, [...new Set(order)].sort((a, b) => a - b));
+test('phiên bản điển tịch tăng đúng thứ tự', () => {
+  const order = ['2.1.53', '2.1.99', '2.1.100', '2.2.0', '2.9.99', '2.10.0', '2.10.1', '2.11.0', '3.0.0'];
+  const values = order.map(parseVersionValue);
+  assert.deepEqual(values, [...new Set(values)].sort((a, b) => a - b));
+  assert.deepEqual(values.map(formatVersion), order);
+  assert.equal(parseVersionValue('2.10'), parseVersionValue('v2.10.0'));
+  assert.ok(Number.isNaN(parseVersionValue('')));
+});
+
+test('số phiên bản kiểu cũ đang lưu trên máy được đọc đúng', () => {
+  const old = { 2: '2.0.0', 2.1: '2.1.0', 2.111: '2.1.11', 2.153: '2.1.53', 2.199001: '2.1.100', 2.2: '2.2.0', 1.20601: '1.2.6' };
+  for (const [num, text] of Object.entries(old)) {
+    assert.equal(formatVersion(Number(num)), text);
+    assert.equal(parseVersionValue(Number(num)), parseVersionValue(text));
+  }
+  assert.equal(parseVersionValue(parseVersionValue('2.10.3')), parseVersionValue('2.10.3'));
+  const merged = storage.mergeWithCanonicalWorldState({ ...storage.DEFAULT_WORLD_UPDATES, worldVersion: 2.153, dismissedVersion: 2.153 });
+  assert.equal(formatVersion(merged.worldVersion), '2.1.53');
+  assert.equal(merged.dismissedVersion, merged.worldVersion);
 });
 
 test('dữ liệu hỏng được giữ lại, không bị lần lưu sau ghi đè', () => {

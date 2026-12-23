@@ -1,5 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { formatVersion } from '../../utils/worldVersion';
 import { useApp } from '../../context/AppContext';
 import { Sparkles, Download, ShieldCheck, X, Lock } from 'lucide-react';
 
@@ -48,7 +49,7 @@ export const OnlineUpdatePromptModal: React.FC = () => {
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30">
-              v{worldUpdates.worldVersion} → v{manifest.latestVersion}
+              v{formatVersion(worldUpdates.worldVersion)} → v{formatVersion(manifest.latestVersion)}
             </span>
             {manifest.encrypted && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">

@@ -45,7 +45,9 @@ let currentVersion = Number(currentCanonical.worldVersion || 1.20601);
 let specifiedVersion = process.env.WORLD_VERSION || process.argv[2];
 let nextVersion = specifiedVersion
   ? parseFloat(specifiedVersion)
-  : Math.round((currentVersion + 0.001) * 100000) / 100000;
+  : currentVersion >= 1e4
+    ? currentVersion + 1 // số kiểu mới (src/utils/worldVersion.ts), do bản dev của app ghi lại
+    : Math.round((currentVersion + 0.001) * 100000) / 100000;
 
 console.log(`📦 Bundling Lingervox World Codex from ${currentVersion} -> ${nextVersion}...`);
 

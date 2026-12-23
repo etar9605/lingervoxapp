@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatVersion } from '../../utils/worldVersion';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
@@ -211,7 +212,7 @@ export const SettingsIndexView: React.FC = () => {
                     {strings.t('Phiên Bản Điển Tịch', 'World Codex Version')}
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[var(--color-astral)]/15 text-[var(--color-astral)]">
-                    v{worldUpdates.worldVersion}
+                    v{formatVersion(worldUpdates.worldVersion)}
                   </span>
                 </div>
               </div>
