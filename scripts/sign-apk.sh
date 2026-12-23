@@ -7,6 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${SIGNING_PASSWORD:?Thiếu SIGNING_PASSWORD (xem PACKAGING-ANDROID.md, mục Khóa ký)}"
+SIGNING_PASSWORD=${SIGNING_PASSWORD//[[:space:]]/} # dán vào GitHub dễ dính dấu xuống dòng
+export SIGNING_PASSWORD
 export OLD_PASSWORD=android
 old=(--ks signing/debug.keystore --ks-key-alias androiddebugkey --ks-pass env:OLD_PASSWORD)
 new=(--ks signing/lingervox.keystore --ks-key-alias lingervox --ks-pass env:SIGNING_PASSWORD)
