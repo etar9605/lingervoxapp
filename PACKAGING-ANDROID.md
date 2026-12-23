@@ -72,7 +72,7 @@ hoặc khóa ký APK thì sửa luôn `.well-known/assetlinks.json` của kho `e
 `App-By-Etar`; trang `etarbox.onrender.com/alchemy/lingervox` tự lấy bản mới nhất. Cần secret `APP_BY_ETAR_TOKEN`
 trong kho `lingervoxapp`: fine-grained token chỉ chọn kho `App-By-Etar`, quyền **Contents: Read and write**.
 
-**Khóa ký:** từ bản 0.50.22 app có khóa riêng, `signing/lingervox.keystore`. Mật khẩu **không** nằm trong kho mã mà ở
+**Khóa ký:** từ bản 0.50.23 app có khóa riêng, `signing/lingervox.keystore`. Mật khẩu **không** nằm trong kho mã mà ở
 secret `SIGNING_PASSWORD` của kho `lingervoxapp`. GitHub không cho xem lại secret, nên phải tự cất thêm một bản: mất mật
 khẩu là không ra bản cập nhật được nữa.
 
