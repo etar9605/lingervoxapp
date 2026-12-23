@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
@@ -16,6 +16,7 @@ import {
   validateBackup,
   restoreAtomically,
   loadRecoverySnapshot,
+  ValidatedBackup,
 } from '../../services/backupService';
 import { saveTextFile } from '../../utils/nativePlatform';
 
@@ -36,7 +37,10 @@ export const BackupRestoreView: React.FC = () => {
     description: string;
   } | null>(null);
 
-  const preRestoreSnapshot = loadRecoverySnapshot();
+  const [preRestoreSnapshot, setPreRestoreSnapshot] = useState<ValidatedBackup | null>(null);
+  useEffect(() => {
+    void loadRecoverySnapshot().then(setPreRestoreSnapshot);
+  }, []);
 
   const handleExport = async () => {
     try {
@@ -89,11 +93,11 @@ export const BackupRestoreView: React.FC = () => {
     setStatusMessage(null);
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const content = event.target?.result as string;
         const validated = validateBackup(content);
-        restoreAtomically(validated);
+        await restoreAtomically(validated);
         reloadAllFromStorage();
 
         setStatusMessage({
@@ -122,7 +126,7 @@ export const BackupRestoreView: React.FC = () => {
     e.target.value = '';
   };
 
-  const handlePasteRestore = () => {
+  const handlePasteRestore = async () => {
     if (!jsonPasteInput.trim()) {
       setStatusMessage({
         type: 'error',
@@ -136,7 +140,7 @@ export const BackupRestoreView: React.FC = () => {
 
     try {
       const validated = validateBackup(jsonPasteInput);
-      restoreAtomically(validated);
+      await restoreAtomically(validated);
       reloadAllFromStorage();
 
       setStatusMessage({
@@ -156,10 +160,11 @@ export const BackupRestoreView: React.FC = () => {
     }
   };
 
-  const executeRollback = () => {
-    if (!preRestoreSnapshot) return;
+  const executeRollback = async () => {
+    if (!preRestoreSnapshot || isProcessing) return;
+    setIsProcessing(true);
     try {
-      restoreAtomically(preRestoreSnapshot);
+      await restoreAtomically(preRestoreSnapshot);
       reloadAllFromStorage();
       setConfirmModal(null);
       setStatusMessage({
@@ -174,6 +179,8 @@ export const BackupRestoreView: React.FC = () => {
         type: 'error',
         text: `${strings.t('Hoàn tác thất bại', 'Undo failed')}: ${err?.message || ''}`,
       });
+      setConfirmModal(null);
+      setIsProcessing(false);
     }
   };
 

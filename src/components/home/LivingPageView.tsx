@@ -40,7 +40,7 @@ export const LivingPageView: React.FC = () => {
     const entries = recordsRuntime?.progress ? Object.values(recordsRuntime.progress) : [];
     return entries
       .filter((p) => {
-        if (!p || !p.recordId) return false;
+        if (!p || !p.recordId || !p.lastSectionId) return false; // chưa mở đọc lần nào
         if (deletedIds.has(p.recordId)) return false;
         const overlay = worldOverlayRecords[p.recordId];
         if (overlay?.deleted) return false;

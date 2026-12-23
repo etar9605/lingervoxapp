@@ -296,57 +296,75 @@ export function validateBackup(source: string): ValidatedBackup {
   };
 }
 
-export function loadRecoverySnapshot(): ValidatedBackup | null {
-  const val = localStorage.getItem(STORAGE_KEYS.RECOVERY_SNAPSHOT);
-  if (!val || !val.trim()) return null;
+// Bản dự phòng nằm ở IndexedDB: localStorage chỉ khoảng 5 MB, không chứa nổi hai bản dữ liệu
+function withRecoveryStore<T>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => IDBRequest<T>
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('lingervox_recovery', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('snapshot');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('snapshot', mode);
+      const req = run(tx.objectStore('snapshot'));
+      tx.oncomplete = () => {
+        db.close();
+        resolve(req.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+
+export async function loadRecoverySnapshot(): Promise<ValidatedBackup | null> {
   try {
-    return validateBackup(val);
+    const saved = await withRecoveryStore<string | undefined>('readonly', (s) => s.get('last'));
+    // Bản app cũ cất ở localStorage
+    const val = saved || localStorage.getItem(STORAGE_KEYS.RECOVERY_SNAPSHOT);
+    return val ? validateBackup(val) : null;
   } catch {
     return null;
   }
 }
 
-function writeRecoverySnapshot(): void {
-  const snapshot = buildBackup(false);
-  localStorage.setItem(
-    STORAGE_KEYS.RECOVERY_SNAPSHOT,
-    encodeBackup(snapshot)
-  );
+async function writeRecoverySnapshot(): Promise<void> {
+  const snapshot = encodeBackup(buildBackup(false));
+  await withRecoveryStore('readwrite', (s) => s.put(snapshot, 'last'));
+  localStorage.removeItem(STORAGE_KEYS.RECOVERY_SNAPSHOT);
 }
 
-export function restoreAtomically(backup: ValidatedBackup): void {
-  writeRecoverySnapshot();
+/** Xoá hết rồi mới ghi, để dữ liệu cũ và mới không cùng chiếm chỗ. */
+function replaceUserData(data: Record<string, string | null>): void {
+  for (const key of ALLOWED_KEYS) localStorage.removeItem(key);
+  for (const key of ALLOWED_KEYS) {
+    const val = data[key];
+    if (typeof val === 'string') localStorage.setItem(key, val);
+  }
+}
+
+export async function restoreAtomically(backup: ValidatedBackup): Promise<void> {
+  await writeRecoverySnapshot();
 
   const before: Record<string, string | null> = {};
   for (const key of ALLOWED_KEYS) {
     before[key] = localStorage.getItem(key);
   }
 
+  const next = { ...backup.userData };
+  // Always strip authority levels & credentials when restoring from a user data backup file
+  const identity = next[STORAGE_KEYS.IDENTITY_STATE];
+  if (identity) next[STORAGE_KEYS.IDENTITY_STATE] = sanitizeIdentityWithoutAuthority(identity);
+
   try {
-    for (const key of ALLOWED_KEYS) {
-      let val = backup.userData[key];
-      // Always strip authority levels & credentials when restoring from a user data backup file
-      if (key === STORAGE_KEYS.IDENTITY_STATE && val) {
-        val = sanitizeIdentityWithoutAuthority(val);
-      }
-      if (val === null || val === undefined) {
-        localStorage.removeItem(key);
-      } else {
-        localStorage.setItem(key, val);
-      }
-    }
+    replaceUserData(next);
     clearUnsaved();
   } catch (err) {
-    // Rollback
-    for (const key of ALLOWED_KEYS) {
-      const oldVal = before[key];
-      if (oldVal === null) {
-        localStorage.removeItem(key);
-      } else {
-        localStorage.setItem(key, oldVal);
-      }
-    }
+    replaceUserData(before);
     throw err;
   }
 }
-

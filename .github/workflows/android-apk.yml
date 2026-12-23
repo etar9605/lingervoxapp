@@ -1,4 +1,4 @@
-name: Build APK Android (debug)
+name: Build APK Android
 
 on:
   # push (không dùng pull_request): token của sự kiện PR chỉ được đọc nên không đưa APK lên release được
@@ -30,6 +30,7 @@ jobs:
 
       # Runner ubuntu-latest có sẵn Android SDK; Gradle tự tải bản platform còn thiếu
       - run: npm ci
+      - run: npm test
 
       # Mỗi APK một số mới: số lớn nhất đã phát + 1, hoặc số trong package.json nếu lớn hơn
       - name: Tăng số phiên bản
@@ -42,28 +43,23 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
 
-      # Mọi bản APK ký cùng một khoá debug (chung với etar-mini-apps) để cài bản mới đè bản cũ mà không mất dữ liệu
-      - name: Dùng khoá debug chung
-        run: |
-          mkdir -p ~/.android
-          cp signing/debug.keystore ~/.android/debug.keystore
-
-      - name: Build APK debug
+      # Bản release: không cho gỡ lỗi qua USB. Khoá ký khai trong android/app/build.gradle
+      - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
 
       # Đưa APK lên bản phát hành thử (không tính vào dung lượng Artifacts của Actions)
       - name: Upload APK to release apk-debug
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk lingervox-debug.apk
+          cp android/app/build/outputs/apk/release/app-release.apk lingervox-debug.apk
           gh release view apk-debug >/dev/null 2>&1 || \
             gh release create apk-debug --prerelease --target "${{ github.sha }}" \
-              --title "APK debug" --notes "APK debug tự build để thử, không phải bản phát hành."
+              --title "APK bản thử" --notes "APK tự build để thử, không phải bản phát hành."
           gh release upload apk-debug lingervox-debug.apk --clobber
           # Tên bản phát hành giữ số đã dùng, lượt build sau đọc lại để tăng tiếp
-          gh release edit apk-debug --title "APK debug v$(node -p "require('./package.json').version") (bản thử)" --notes "APK debug tự build để thử. Commit: ${{ github.sha }}"
+          gh release edit apk-debug --title "APK v$(node -p "require('./package.json').version") (bản thử)" --notes "APK tự build để thử. Commit: ${{ github.sha }}"
 
       # Trên main: mỗi lần build có 1 bản phát hành v<số> kèm APK. Còn đầu 0 nên đánh dấu bản thử.
       - name: Release v<version> on main

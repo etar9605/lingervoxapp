@@ -85,7 +85,7 @@ scripts/        bundle dữ liệu, tải font, công cụ .lgv
 Xem [PACKAGING-ANDROID.md](PACKAGING-ANDROID.md): các bước build APK, ký bản phát hành, cấu hình NFC trong
 `AndroidManifest.xml`, cách ghi thẻ ký danh và giới hạn của chứng chỉ mã hóa.
 
-APK debug: workflow `Build APK Android (debug)` chạy sau mỗi lần push. Tải APK ở bản phát hành thử `apk-debug`.
+APK: workflow `Build APK Android` chạy sau mỗi lần push. Tải APK ở bản phát hành thử `apk-debug`.
 Mỗi lần build tự tăng số phiên bản (0.50.0 → 0.50.1). Muốn nhảy lên số lớn hơn thì sửa `version` trong `package.json`.
 Trên `main`, mỗi lần build có thêm bản phát hành `v<số>` kèm APK.
 

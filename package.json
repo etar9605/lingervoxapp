@@ -10,7 +10,8 @@
     "lgv": "node scripts/lgv-tool.js",
     "build": "node scripts/download-google-fonts.js --if-missing && node scripts/bundle-world-canonical.js && tsc && vite build",
     "lint": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",
@@ -18,11 +19,9 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
     "@capgo/capacitor-nfc": "^9.0.0",
-    "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.0.2"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.1",

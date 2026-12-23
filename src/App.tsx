@@ -25,6 +25,8 @@ import { AboutView } from './components/settings/AboutView';
 import { OnlineUpdatePromptModal } from './components/settings/OnlineUpdatePromptModal';
 import { GlobalSearchView } from './components/search/GlobalSearchView';
 import { MediaViewerModal } from './components/media/MediaViewerModal';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { EmptyNote, primaryBtn } from './components/common/PageKit';
 import { ToastNotification } from './components/common/ToastNotification';
 import { OpeningRitualOverlay } from './components/common/OpeningRitualOverlay';
 import { useNfcAutoVerify } from './hooks/useNfcAutoVerify';
@@ -36,7 +38,7 @@ import {
 } from './utils/nativePlatform';
 
 const AppContent: React.FC = () => {
-  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack, showToast, strings } = useApp();
+  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack, showToast, strings, navigate } = useApp();
 
   // Nút Back của Android (chỉ có tác dụng khi chạy trong APK; trên trình duyệt không làm gì).
   // Thứ tự: sự kiện riêng cho modal → đóng trình xem ảnh → đóng hộp thoại nổi → lùi trang
@@ -173,7 +175,29 @@ const AppContent: React.FC = () => {
   return (
     <>
       {!settings.reduceMotion && <OpeningRitualOverlay />}
-      <LingervoxShell>{renderCurrentView()}</LingervoxShell>
+      <LingervoxShell>
+        <ErrorBoundary
+          resetKey={route}
+          fallback={
+            <div className="max-w-3xl mx-auto px-4 py-16">
+              <EmptyNote
+                action={
+                  <button onClick={() => navigate('home')} className={primaryBtn}>
+                    {strings.t('Về trang chủ', 'Go home')}
+                  </button>
+                }
+              >
+                {strings.t(
+                  'Trang này gặp lỗi. Dữ liệu của bạn vẫn còn.',
+                  'This page hit an error. Your data is still here.'
+                )}
+              </EmptyNote>
+            </div>
+          }
+        >
+          {renderCurrentView()}
+        </ErrorBoundary>
+      </LingervoxShell>
       <OnlineUpdatePromptModal />
       <MediaViewerModal
         isOpen={Boolean(activeMediaList && activeMediaList.length > 0)}

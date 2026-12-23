@@ -1,7 +1,6 @@
 import { RemoteWorldManifest, WorldUpdatePackage } from '../types';
 import {
   parseWorldUpdatePackage,
-  createSignedWorldUpdatePackage,
   parseVersionValue,
 } from './worldUpdateParser';
 
@@ -10,125 +9,6 @@ export interface OnlineUpdateCheckResult {
   manifest?: RemoteWorldManifest;
   directPackage?: WorldUpdatePackage;
   error?: string;
-}
-
-/**
- * Built-in v3 expansion package used for default sample and online OTA demonstration
- */
-export function buildDefaultV3WorldPackage(): WorldUpdatePackage & {
-  format: string;
-  schemaVersion: number;
-} {
-  return createSignedWorldUpdatePackage({
-    packageId: 'wu_blood_moon_chronicles_v3',
-    fromVersion: 2,
-    toVersion: 3,
-    title: 'Biên Niên Sử Vụ Nguyệt v3: Tinh Đồ Kẻ Gác Sao',
-    description:
-      'Mở rộng chương bí mật của Ayinviel, hiệu đính lịch sử Zerbrechens và khai mở Điển tịch mới: Đài Quan Tinh Vô Tận.',
-    createdAt: '2026-09-30T00:00:00.000Z',
-    signature: 'LVX-STARKEEPER-GENESIS-SIG-V1',
-    changes: [
-      {
-        operation: 'update',
-        recordId: 'record_ayinviel',
-        recordTitle: 'Ayinviel',
-        summary:
-          'Bổ sung ghi chép mật về Khế Ước Tinh Đồ và sự kiện đối thoại cùng Kẻ Gác Sao nơi rìa thời không.',
-        payload: {
-          recordId: 'record_ayinviel',
-          title: 'Ayinviel',
-          subtitle: 'Hiền Triết Ảo Ảnh · Á Thần Thời Quang',
-          summary:
-            'Bản hiệu đính v3: Khai mở chương "Đối Thoại Nơi Rìa Tinh Hà" — ghi lại khoảnh khắc Ayinviel nhận ra sự tồn tại của Kẻ Gác Sao.',
-          revision: 3,
-          category: 'characters',
-          sections: [
-            {
-              id: 'starkeeper_dialogue',
-              title: 'Đối Thoại Nơi Rìa Tinh Hà (Bản Cập Nhật v3)',
-              blocks: [
-                {
-                  kind: 'flavor',
-                  text: 'Trích mảnh vỡ ký ức được giải mã từ Đài Quan Tinh Vô Tận.',
-                },
-                {
-                  kind: 'paragraph',
-                  text: 'Khi những nhánh thời gian của Vụ Nguyệt Thành bắt đầu chồng lấp, Ayinviel đã bước qua bức màn sương nằm ngoài biên giới của Chúa Tể Dối Trá. Tại đó, hắn không nhìn thấy vực thẳm, mà nhìn thấy những dòng chữ đang tự khắc lên hư không.',
-                },
-                {
-                  kind: 'quote',
-                  text: '“Hóa ra thế giới của chúng ta không phải một vở kịch tự sinh, mà là những trang cổ thư được canh giữ bởi Kẻ Gác Sao.”',
-                  attribution: 'Ayinviel — Ghi chép v3',
-                },
-              ],
-            },
-          ],
-        },
-      },
-      {
-        operation: 'add',
-        recordId: 'record_dai_quan_tinh',
-        recordTitle: 'Đài Quan Tinh Vô Tận',
-        summary:
-          'Điển tịch địa điểm mới: Thánh địa nằm giữa các tầng không gian, nơi Kẻ Gác Sao lưu giữ chân bản của vạn vật.',
-        payload: {
-          recordId: 'record_dai_quan_tinh',
-          title: 'Đài Quan Tinh Vô Tận',
-          subtitle: 'Thánh Địa Biên Giới · Trạm Gác Biển Sao',
-          summary:
-            'Kiến trúc cổ xưa lơ lửng ngoài dòng chảy lịch sử thông thường, nơi hội tụ ánh sáng của mọi vì sao đã tắt.',
-          revision: 1,
-          category: 'places',
-          typeLabel: 'OFFICIAL RECORD · PLACE',
-          lead: 'Nằm ngoài bản đồ của [[record_zerbrechens|Zerbrechens]] lẫn [[record_vu_nguyet_thanh|Vụ Nguyệt Thành]], Đài Quan Tinh Vô Tận chỉ hiện diện trước những ai nắm giữ Ấn Ký Kẻ Gác Sao hoặc đọc qua những trang biên niên sử được truyền về từ cõi trên.',
-          relationships: [
-            {
-              targetId: 'record_ayinviel',
-              name: 'Ayinviel',
-              relation: 'Lữ Khách Vượt Biên Giới',
-              detail: 'Thuật sĩ đầu tiên bước qua màn sương của Chúa Tể Dối Trá để nhìn thấy Đài Quan Tinh.',
-            },
-            {
-              targetId: 'record_illiasviel',
-              name: 'Illiasviel',
-              relation: 'Chân Hồn Trên Tinh Đồ',
-              detail: 'Ký ức về Hiệp Sĩ Vụ Nguyệt thứ 12 được bảo toàn vĩnh cửu tại tâm điểm Vòng Tinh Đồ.',
-            },
-            {
-              targetId: 'record_zerbrechens',
-              name: 'Zerbrechens',
-              relation: 'Cõi Thế Gian Được Quan Sát',
-              detail: 'Vương quốc nơi các biến cố lịch sử được ghi nhận về Đài Quan Tinh.',
-            },
-          ],
-          sections: [
-            {
-              id: 'architecture',
-              title: 'Kiến trúc & Huyền năng',
-              blocks: [
-                {
-                  kind: 'paragraph',
-                  text: 'Toàn bộ đài quan tinh được dựng nên từ đá hắc diện thạch phản chiếu bầu trời đêm vĩnh cửu. Ở tâm điểm của đài là Vòng Tinh Đồ — nơi mỗi ngôi sao tương ứng với một sinh mệnh như [[record_ayinviel|Ayinviel]], [[record_illiasviel|Illiasviel]] hay [[record_tel_charvia|Tel-charvia]] được ghi chép trong Lingervox.',
-                },
-                {
-                  kind: 'infoCard',
-                  label: 'THÔNG TIN ĐỊA ĐIỂM · ĐIỂN TỊCH MỞ RỘNG V3',
-                  value:
-                    'Vị trí: Rìa Biển Sao\nNgười cai quản: Kẻ Gác Sao (Sáng Thế Thần)\nĐặc tính: Bất biến trước [[record_thoi_quang_thuat|Thuật Thức Thời Quang]]',
-                },
-                {
-                  kind: 'callout',
-                  title: 'Dấu ấn Sáng Thế',
-                  body: 'Mỗi khi Sáng Thế Thần ban bố một gói Điển tịch mới từ Đài Quan Tinh, mực mới sẽ tự động thấm vào các quyển Codex của các Ký giả trên khắp thế gian mà không làm xáo trộn trang viết riêng của họ.',
-                },
-              ],
-            },
-          ],
-        },
-      },
-    ],
-  });
 }
 
 /**
@@ -441,9 +321,6 @@ export async function downloadAndVerifyOnlinePackage(
   }
 
   const rawText = fetched.text;
-  if (rawText.includes('"AUTO_V3_ENCRYPTED_STREAM"')) {
-    return buildDefaultV3WorldPackage();
-  }
   const parsed = parseWorldUpdatePackage(rawText, {
     latestVersion: manifest.latestVersion,
     minVersion: manifest.minVersion,

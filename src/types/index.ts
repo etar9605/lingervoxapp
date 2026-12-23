@@ -503,7 +503,6 @@ export interface WorldUpdateStateData {
   autoCheckEnabled?: boolean;
   lastCheckedAt?: string | null;
   dismissedVersion?: number | null;
-  lastBackup?: WorldCodexBackup | null;
 }
 
 // Search

@@ -114,7 +114,6 @@ export const BASELINE_V2_WORLD_UPDATES: WorldUpdateStateData = {
   autoCheckEnabled: true,
   lastCheckedAt: null,
   dismissedVersion: null,
-  lastBackup: null,
 };
 
 export const DEFAULT_WORLD_UPDATES: WorldUpdateStateData = {
@@ -272,17 +271,18 @@ export function mergeWithCanonicalWorldState(
     })
     .slice(0, 3);
 
-  const localBackup =
-    local.lastBackup || loadItem(STORAGE_KEYS.WORLD_BACKUP, null);
+  // Bản app cũ cất thêm một bản sao ở đây; nay chỉ giữ ở khoá WORLD_BACKUP
+  const { lastBackup: _legacyBackup, ...localState } = local as WorldUpdateStateData & {
+    lastBackup?: unknown;
+  };
 
   return {
-    ...local,
+    ...localState,
     worldVersion: Math.max(canonVer, localVer),
     overlays: mergedOverlays,
     achievements: mergedAchievements,
     deletedAchievementIds: Array.from(deletedAchSet),
     history: latestHistory,
-    lastBackup: localBackup,
   };
 }
 
