@@ -186,7 +186,8 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
   }, [routeKey, navigationDirection, isReaderMode, route.scrollPosition]);
 
   const toggleTheme = () => {
-    const next = settings.appearance === 'dark' ? 'light' : 'dark';
+    // Xem giao diện đang hiện, vì 'system' cũng có thể đang tối
+    const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
     updateSettings({ appearance: next });
   };
 
@@ -416,11 +417,8 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
               className="p-2 rounded-lg text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)] border border-transparent transition-all cursor-pointer"
               title="Chuyển chế độ sáng / tối"
             >
-              {settings.appearance === 'dark' ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
+              <Sun className="w-4 h-4 hidden dark:block" />
+              <Moon className="w-4 h-4 dark:hidden" />
             </button>
             <button
               onClick={() => navigate('home', 'settings')}
@@ -670,16 +668,10 @@ export const LingervoxShell: React.FC<LingervoxShellProps> = ({ children }) => {
                   }}
                   className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:bg-[var(--color-hover-tint)] transition-all cursor-pointer"
                 >
-                  {settings.appearance === 'dark' ? (
-                    <Sun className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <Moon className="w-4 h-4 shrink-0" />
-                  )}
-                  <span>
-                    {settings.appearance === 'dark'
-                      ? strings.t('Chế độ sáng', 'Light mode')
-                      : strings.t('Chế độ tối', 'Dark mode')}
-                  </span>
+                  <Sun className="w-4 h-4 shrink-0 hidden dark:block" />
+                  <Moon className="w-4 h-4 shrink-0 dark:hidden" />
+                  <span className="hidden dark:inline">{strings.t('Chế độ sáng', 'Light mode')}</span>
+                  <span className="dark:hidden">{strings.t('Chế độ tối', 'Dark mode')}</span>
                 </button>
 
                 <button

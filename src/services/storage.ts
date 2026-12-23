@@ -286,17 +286,54 @@ export function mergeWithCanonicalWorldState(
   };
 }
 
-export function loadItem<T>(key: string, fallback: T): T {
+const CORRUPT_SUFFIX = '.corrupt';
+let corruptNotice = false;
+
+/** Dời dữ liệu không đọc được sang khoá khác, để lần lưu sau không ghi đè lên nó. */
+function keepCorrupt(key: string, raw: string): void {
   try {
-    const raw = localStorage.getItem(key);
+    localStorage.removeItem(key); // xoá trước: bộ nhớ có thể không chứa nổi hai bản
+    localStorage.setItem(key + CORRUPT_SUFFIX, raw);
+    corruptNotice = true;
+  } catch (err) {
+    console.error(`Failed to keep corrupt data of ${key}:`, err);
+  }
+}
+
+/** true một lần sau khi vừa gặp dữ liệu hỏng. */
+export function takeCorruptNotice(): boolean {
+  const had = corruptNotice;
+  corruptNotice = false;
+  return had;
+}
+
+export function loadCorruptData(): Record<string, string> {
+  return Object.fromEntries(
+    Object.values(STORAGE_KEYS).flatMap((key) => {
+      const raw = localStorage.getItem(key + CORRUPT_SUFFIX);
+      return raw ? [[key, raw]] : [];
+    })
+  );
+}
+
+export function deleteCorruptData(): void {
+  for (const key of Object.values(STORAGE_KEYS)) localStorage.removeItem(key + CORRUPT_SUFFIX);
+}
+
+export function loadItem<T>(key: string, fallback: T): T {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(key);
     if (!raw || raw === 'undefined' || raw === 'null') return fallback;
     const parsed = JSON.parse(raw);
     if (parsed === null || parsed === undefined) return fallback;
     if (Array.isArray(fallback)) {
+      if (!Array.isArray(parsed)) keepCorrupt(key, raw);
       return (Array.isArray(parsed) ? parsed : fallback) as T;
     }
     if (typeof fallback === 'object' && fallback !== null) {
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        keepCorrupt(key, raw);
         return fallback;
       }
       // Deep merge one level for sub-objects like progress, lives, etc.
@@ -321,6 +358,7 @@ export function loadItem<T>(key: string, fallback: T): T {
     }
     return parsed as T;
   } catch {
+    if (raw) keepCorrupt(key, raw);
     return fallback;
   }
 }

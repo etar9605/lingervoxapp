@@ -44,6 +44,7 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const backup = await vite.ssrLoadModule('/src/services/backupService.ts');
+const storage = await vite.ssrLoadModule('/src/services/storage.ts');
 const { parseVersionValue } = await vite.ssrLoadModule('/src/services/worldUpdateParser.ts');
 
 const LIVES = 'lingervox.lives.collection';
@@ -88,4 +89,18 @@ test('phiên bản điển tịch tăng đúng thứ tự, số đã lưu trên 
   assert.equal(parseVersionValue('2.1.53'), 2.153);
   const order = ['2.1.53', '2.1.99', '2.1.100', '2.1.101', '2.1.250', '2.2.0', '3.0.0'].map(parseVersionValue);
   assert.deepEqual(order, [...new Set(order)].sort((a, b) => a - b));
+});
+
+test('dữ liệu hỏng được giữ lại, không bị lần lưu sau ghi đè', () => {
+  items.clear();
+  const broken = '{"lives":{"a":' + 'A'.repeat(3_000_000);
+  localStorage.setItem(LIVES, broken);
+  const empty = { lives: {}, order: [] };
+  assert.deepEqual(storage.loadItem(LIVES, empty), empty);
+  storage.saveItem(LIVES, empty);
+  assert.equal(storage.takeCorruptNotice(), true);
+  assert.equal(storage.takeCorruptNotice(), false);
+  assert.deepEqual(storage.loadCorruptData(), { [LIVES]: broken });
+  storage.deleteCorruptData();
+  assert.deepEqual(storage.loadCorruptData(), {});
 });
