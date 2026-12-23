@@ -29,6 +29,7 @@ import {
 import {
   STORAGE_KEYS,
   SAVE_FAILED_EVENT,
+  takeCorruptNotice,
   DEFAULT_SETTINGS,
   DEFAULT_SCRIPT_DRAFT,
   DEFAULT_BOOKSHELF_STATE,
@@ -371,23 +372,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Persistent States
   const [settings, setSettings] = useState<AppSettings>(() => {
     const loaded = loadItem<AppSettings>(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-    const rawStored = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-    let hasExplicitAppearance = false;
-    try {
-      if (rawStored) {
-        const parsed = JSON.parse(rawStored);
-        if (parsed?.appearance && parsed.appearance !== 'system') {
-          hasExplicitAppearance = true;
-        }
-      }
-    } catch {
-      // ignore
-    }
-
-    if (!hasExplicitAppearance && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      loaded.appearance = 'dark';
-    }
-
     const pageTurnEnabled =
       loaded.pageTurnEffect !== undefined ? loaded.pageTurnEffect : !loaded.reduceMotion;
     const isLegacyFontDefault = (loaded.readerFontPresetVersion || 0) < 3;
@@ -491,59 +475,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     let cancelled = false;
     const runRepair = async () => {
-      const entries = Object.entries(livesCollection.lives || {});
-      let changed = false;
-      const updatedLives: Record<string, LifeProfile> = { ...livesCollection.lives };
-
-      for (const [id, life] of entries) {
-        if (!life) continue;
-        const hasJpegFeatured =
-          typeof life.featuredImage === 'string' &&
-          life.featuredImage.startsWith('data:image/jpeg');
-        const hasJpegInList =
-          Array.isArray(life.images) &&
-          life.images.some((img) => typeof img === 'string' && img.startsWith('data:image/jpeg'));
-
-        if (!hasJpegFeatured && !hasJpegInList) continue;
-
-        let lifeChanged = false;
-        let nextFeatured = life.featuredImage;
-        if (hasJpegFeatured && life.featuredImage) {
-          const fixed = await repairLegacyBlackJpegImage(life.featuredImage, life.name);
-          if (fixed !== life.featuredImage) {
-            nextFeatured = fixed;
-            lifeChanged = true;
-          }
-        }
-
-        let nextImages = life.images;
-        if (hasJpegInList && Array.isArray(life.images)) {
-          const repairedArr: string[] = [];
-          for (const img of life.images) {
-            if (typeof img === 'string' && img.startsWith('data:image/jpeg')) {
-              const fixed = await repairLegacyBlackJpegImage(img, life.name);
-              if (fixed !== img) lifeChanged = true;
-              repairedArr.push(fixed);
-            } else {
-              repairedArr.push(img);
-            }
-          }
-          nextImages = repairedArr;
-        }
-
-        if (lifeChanged) {
-          changed = true;
-          updatedLives[id] = {
-            ...life,
-            featuredImage: nextFeatured,
-            images: nextImages,
-          };
+      // Chỉ nhớ ảnh nào đổi thành ảnh nào: lúc ghép vào, nhân vật có thể đã được sửa hoặc xoá
+      const fixes = new Map<string, Map<string, string>>();
+      for (const [id, life] of Object.entries(livesCollection.lives || {})) {
+        for (const img of new Set([life?.featuredImage, ...(life?.images || [])])) {
+          if (typeof img !== 'string' || !img.startsWith('data:image/jpeg')) continue;
+          const fixed = await repairLegacyBlackJpegImage(img, life.name);
+          if (fixed === img) continue;
+          if (!fixes.has(id)) fixes.set(id, new Map());
+          fixes.get(id)!.set(img, fixed);
         }
       }
 
-      if (changed && !cancelled) {
+      if (fixes.size > 0 && !cancelled) {
         setLivesCollection((prev) => {
-          const next = { ...prev, lives: { ...prev.lives, ...updatedLives } };
+          const lives = { ...prev.lives };
+          for (const [id, map] of fixes) {
+            const life = lives[id];
+            if (!life) continue;
+            lives[id] = {
+              ...life,
+              featuredImage: life.featuredImage && (map.get(life.featuredImage) ?? life.featuredImage),
+              images: life.images?.map((img) => map.get(img) ?? img),
+            };
+          }
+          const next = { ...prev, lives };
           saveItem(STORAGE_KEYS.LIVES_COLLECTION, next);
           return next;
         });
@@ -938,6 +894,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     () => getStrings(settings.languageCode),
     [settings.languageCode]
   );
+
+  useEffect(() => {
+    if (!takeCorruptNotice()) return;
+    showToast(
+      strings.t(
+        'Một phần dữ liệu bị hỏng nên không mở được. Bản gốc được giữ trong Cài đặt → Sao lưu & Khôi phục.',
+        'Some data was damaged and could not be opened. The original is kept in Settings → Backup & Restore.'
+      )
+    );
+  }, [showToast, strings]);
 
   // Cảnh báo khi không lưu được, tối đa 30 giây một lần
   useEffect(() => {

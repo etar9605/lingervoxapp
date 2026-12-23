@@ -18,6 +18,7 @@ import {
   loadRecoverySnapshot,
   ValidatedBackup,
 } from '../../services/backupService';
+import { deleteCorruptData, loadCorruptData } from '../../services/storage';
 import { saveTextFile } from '../../utils/nativePlatform';
 
 export const BackupRestoreView: React.FC = () => {
@@ -32,7 +33,7 @@ export const BackupRestoreView: React.FC = () => {
 
   // Confirmation dialog state for destructive actions
   const [confirmModal, setConfirmModal] = useState<{
-    type: 'rollback_snapshot';
+    type: 'rollback_snapshot' | 'delete_corrupt';
     title: string;
     description: string;
   } | null>(null);
@@ -41,6 +42,8 @@ export const BackupRestoreView: React.FC = () => {
   useEffect(() => {
     void loadRecoverySnapshot().then(setPreRestoreSnapshot);
   }, []);
+
+  const [corruptData, setCorruptData] = useState(loadCorruptData);
 
   const handleExport = async () => {
     try {
@@ -313,6 +316,55 @@ export const BackupRestoreView: React.FC = () => {
         </section>
       )}
 
+      {/* Dữ liệu hỏng được giữ lại */}
+      {Object.keys(corruptData).length > 0 && (
+        <section className="mt-8">
+          <div className={sectionLabel}>{strings.t('Dữ liệu hỏng', 'Damaged data')}</div>
+          <div className="border-y border-[var(--color-border)] py-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="text-sm font-reading text-[var(--color-ink)]">
+                {strings.t('App không đọc được phần này nên giữ lại bản gốc.', 'The app could not read this, so the original is kept.')}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    void saveTextFile(
+                      'lingervox-du-lieu-hong.json',
+                      JSON.stringify(corruptData, null, 2),
+                      'application/json'
+                    ).catch((err) =>
+                      setStatusMessage({
+                        type: 'error',
+                        text: `${strings.t('Không tạo được tệp', 'Export failed')}: ${err?.message || ''}`,
+                      })
+                    )
+                  }
+                  className={secondaryBtn}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{strings.t('Lưu bản gốc', 'Save original')}</span>
+                </button>
+                <button
+                  onClick={() =>
+                    setConfirmModal({
+                      type: 'delete_corrupt',
+                      title: strings.t('Xoá dữ liệu hỏng?', 'Delete damaged data?'),
+                      description: strings.t(
+                        'Không lấy lại được. Hãy lưu bản gốc trước nếu còn muốn cứu.',
+                        'This cannot be undone. Save the original first if you may want to recover it.'
+                      ),
+                    })
+                  }
+                  className={secondaryBtn}
+                >
+                  {strings.t('Xoá', 'Delete')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {confirmModal && (
         <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-sm p-5   space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl">
@@ -322,6 +374,18 @@ export const BackupRestoreView: React.FC = () => {
               <button onClick={() => setConfirmModal(null)} className={secondaryBtn}>
                 {strings.t('Huỷ', 'Cancel')}
               </button>
+              {confirmModal.type === 'delete_corrupt' && (
+                <button
+                  onClick={() => {
+                    deleteCorruptData();
+                    setCorruptData({});
+                    setConfirmModal(null);
+                  }}
+                  className={primaryBtn}
+                >
+                  {strings.t('Xoá hẳn', 'Delete')}
+                </button>
+              )}
               {confirmModal.type === 'rollback_snapshot' && (
                 <button onClick={executeRollback} className={primaryBtn}>
                   <History className="w-3.5 h-3.5" />
