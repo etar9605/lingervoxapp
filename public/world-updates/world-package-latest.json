@@ -1,11 +1,11 @@
 {
   "format": "lingervox-world-update",
-  "packageId": "wu_snapshot_v2_109",
-  "title": "Bản Tổng Hợp Điển Tịch v2.109",
+  "packageId": "wu_snapshot_v2_11",
+  "title": "Bản Tổng Hợp Điển Tịch v2.11",
   "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (58 điển tịch).",
   "fromVersion": 1,
-  "toVersion": 2.109,
-  "createdAt": "2026-12-22T13:39:04.546Z",
+  "toVersion": 2.11,
+  "createdAt": "2026-12-23T18:12:18.704Z",
   "changes": [
     {
       "recordId": "record_ao_choang_an_nau",
@@ -2592,7 +2592,7 @@
               {
                 "kind": "image",
                 "text": "Shadow Stalker",
-                "url": "https://etarbox.onrender.com/static/31cfb3.png"
+                "url": "shadow_stalker"
               }
             ]
           },
@@ -3769,7 +3769,7 @@
               {
                 "kind": "image",
                 "text": "Tờ nháp của Ayin",
-                "url": "https://etarbox.onrender.com/static/kraf.png"
+                "url": "kraf"
               },
               {
                 "kind": "paragraph",
@@ -4325,7 +4325,7 @@
               {
                 "kind": "image",
                 "text": "Vân Tự Cát Ngữ",
-                "url": "https://etarbox.onrender.com/static/etherila_tatoo.png"
+                "url": "etherila_tatoo"
               },
               {
                 "kind": "paragraph",
@@ -4409,7 +4409,7 @@
               {
                 "kind": "image",
                 "text": "Winter Rabbit",
-                "url": "https://etarbox.onrender.com/static/1h-rabit.png"
+                "url": "winter_rabbit"
               },
               {
                 "kind": "stats",

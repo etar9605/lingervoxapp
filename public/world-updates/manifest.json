@@ -1,11 +1,11 @@
 {
   "format": "lingervox-world-manifest",
-  "latestVersion": 2.109,
+  "latestVersion": 2.11,
   "minVersion": 1,
-  "packageId": "wu_snapshot_v2_109",
-  "title": "Bản Tổng Hợp Điển Tịch v2.109",
+  "packageId": "wu_snapshot_v2_11",
+  "title": "Bản Tổng Hợp Điển Tịch v2.11",
   "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (58 điển tịch).",
-  "releasedAt": "2026-12-22T13:39:04.546Z",
+  "releasedAt": "2026-12-23T18:12:18.704Z",
   "packageUrl": "/world-updates/world-package-latest.json",
   "encrypted": false,
   "changeCount": 58
