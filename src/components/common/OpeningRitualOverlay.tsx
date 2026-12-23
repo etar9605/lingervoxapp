@@ -3,6 +3,7 @@ import { lastNfcVerification } from '../../hooks/useNfcAutoVerify';
 import { useApp } from '../../context/AppContext';
 import { getFrameUrl } from '../../data/frames';
 import { GrimoireCornerFiligree } from '../layout/CodexFrame';
+import { HandwrittenText, handwritingMs } from './HandwrittenText';
 
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 
@@ -10,10 +11,8 @@ type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 // Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
 const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
 const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
-/** Thời điểm 3 trang cũ bắt đầu lật khi có 2 trang chào (khớp nhịp viết chữ & lật của trang chào 2). */
-const GREETING_DELAY_MS = 7950;
-const GREETING_PAGE1_FLIP_MS = 3150;
-const GREETING_PAGE2_FLIP_MS = 7650;
+/** Trang chào lật xong hẳn (khớp .animate-grimoire-greeting-flip 1.35s). */
+const GREETING_FLIP_MS = 1350;
 
 function localDayKey(d = new Date()): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -23,6 +22,36 @@ interface NfcGreetingData {
   returning: boolean;
   name: string;
   title: string;
+}
+
+/** Nhịp 2 trang chào: viết xong từng dòng mới sang dòng sau, đọc kịp rồi mới lật. Tính theo độ dài chữ thật. */
+function greetingTimeline(g: NfcGreetingData, t: (vi: string, en: string) => string) {
+  const hello = g.returning
+    ? t('Chào mừng quay lại,', 'Welcome back,')
+    : t('Đáp lại lệnh người,', 'Answering your call,');
+  const sentence = g.returning
+    ? t(
+        'Danh tính này sẽ vĩnh viễn lưu lại trong biển sao vô tận.',
+        'This name shall endure eternally within the endless starry sea.'
+      )
+    : t('Bản Thảo Du Ngữ đã khắc danh tính', 'The Lingervox Codex has inscribed the name');
+  const welcome = t('Chào mừng ghé thăm.', 'Welcome, traveler.');
+  let at = 950; // bìa lật xong (880ms) mới đặt bút
+  const line = (text: string, msPerChar: number, maxMs: number) => {
+    const l = { text, at, ms: handwritingMs(text, msPerChar, maxMs) };
+    at += l.ms + 220;
+    return l;
+  };
+  const helloLine = line(hello, 68, 1300);
+  const titleLine = line(g.title, 115, 1500);
+  const flip1 = at + 450;
+  at = flip1 + GREETING_FLIP_MS - 100;
+  const page2 = at;
+  const firstLine = g.returning ? line(g.name, 150, 1500) : line(sentence, 50, 1500);
+  const secondLine = g.returning ? line(sentence, 46, 2300) : line(g.name, 150, 1500);
+  const welcomeLine = g.returning ? null : line(welcome, 60, 1000);
+  const flip2 = at + 700;
+  return { helloLine, titleLine, flip1, page2, firstLine, secondLine, welcomeLine, flip2, leaves: flip2 + 300 };
 }
 
 /** Kiểm tra xem có trang chào chờ hiển thị không (không ghi localStorage để có thể dựng sẵn lớp dưới bìa). */
@@ -134,76 +163,6 @@ const OpeningParchmentLeaf: React.FC<{
     </div>
   </div>
 );
-
-/** Tách cụm ký tự giữ nguyên dấu tiếng Việt (NFC + combining marks) để không bao giờ tách rời dấu khi hiện từng chữ. */
-function splitGraphemes(word: string): string[] {
-  const normalized = word.normalize('NFC');
-  return normalized.match(/\P{M}\p{M}*/gu) ?? Array.from(normalized);
-}
-
-/**
- * Hiệu ứng viết mực từng chữ siêu nhẹ bằng CSS animation thuần (không dùng setInterval/setState):
- * - Mỗi chữ đã giữ sẵn kích thước thật từ khung hình đầu → không reflow/relayout.
- * - Chỉ animate opacity + translate3d ngắn, hoàn tất trước khi trang bắt đầu lật 3D.
- */
-const InkWriteText: React.FC<{
-  text: string;
-  startDelayMs: number;
-  stepMs?: number;
-  maxDurationMs?: number;
-  active: boolean;
-  className?: string;
-}> = ({ text, startDelayMs, stepMs = 32, maxDurationMs = 1100, active, className }) => {
-  const tokens = useMemo(() => {
-    const parts = text.normalize('NFC').split(/(\s+)/);
-    const items: Array<{ isSpace: boolean; raw: string; chars: string[] }> = [];
-    let totalSteps = 0;
-    for (const part of parts) {
-      if (!part) continue;
-      if (/^\s+$/.test(part)) {
-        items.push({ isSpace: true, raw: part, chars: [] });
-        totalSteps += 0.6;
-      } else {
-        const chars = splitGraphemes(part);
-        items.push({ isSpace: false, raw: part, chars });
-        totalSteps += chars.length;
-      }
-    }
-    const effectiveStep =
-      totalSteps > 1 ? Math.min(stepMs, maxDurationMs / totalSteps) : stepMs;
-    return { items, effectiveStep };
-  }, [text, stepMs, maxDurationMs]);
-
-  let cursor = 0;
-  return (
-    <span className={className} aria-label={text}>
-      {tokens.items.map((tok, wIdx) => {
-        if (tok.isSpace) {
-          cursor += 0.6;
-          return <React.Fragment key={`s-${wIdx}`}>{tok.raw}</React.Fragment>;
-        }
-        return (
-          <span key={`w-${wIdx}`} className="inline-block whitespace-nowrap">
-            {tok.chars.map((ch, cIdx) => {
-              const delay = Math.round(startDelayMs + cursor * tokens.effectiveStep);
-              cursor += 1;
-              return (
-                <span
-                  key={cIdx}
-                  aria-hidden="true"
-                  className={active ? 'animate-grimoire-ink-char' : 'opacity-0'}
-                  style={active ? { animationDelay: `${delay}ms` } : undefined}
-                >
-                  {ch}
-                </span>
-              );
-            })}
-          </span>
-        );
-      })}
-    </span>
-  );
-};
 
 interface SpinePoint {
   x: number;
@@ -794,6 +753,11 @@ export const OpeningRitualOverlay: React.FC = () => {
   const videoEndRef = useRef<(() => void) | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [greeting, setGreeting] = useState<NfcGreetingData | null>(() => peekNfcGreeting());
+  const timeline = useMemo(
+    () => (greeting ? greetingTimeline(greeting, strings.t) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [greeting]
+  );
   // Giai đoạn dọn lớp GPU: ẩn bìa & từng trang chào ngay khi lật xong, chỉ kích hoạt 3 trang sau đúng nhịp
   const [coverDone, setCoverDone] = useState(false);
   const [greeting1Done, setGreeting1Done] = useState(false);
@@ -970,7 +934,7 @@ export const OpeningRitualOverlay: React.FC = () => {
     if (phase !== 'opening') return;
     const timers: number[] = [];
 
-    if (!greeting) {
+    if (!timeline) {
       setMountExtraLeaves(true);
       setLeavesActive(true);
       window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
@@ -979,28 +943,28 @@ export const OpeningRitualOverlay: React.FC = () => {
     } else {
       // Ẩn bìa ngay sau khi lật xong (880ms) → giải phóng lớp toàn màn hình
       timers.push(window.setTimeout(() => setCoverDone(true), 960));
-      // Trang chào 1 lật từ 3150ms (1.35s → xong 4500ms): gỡ bỏ & dựng sẵn Leaf 2–3 dưới Leaf 1
+      // Trang chào 1 lật xong: gỡ bỏ & dựng sẵn Leaf 2–3 dưới Leaf 1
       timers.push(
         window.setTimeout(() => {
           setGreeting1Done(true);
           setMountExtraLeaves(true);
-        }, GREETING_PAGE1_FLIP_MS + 1430)
+        }, timeline.flip1 + GREETING_FLIP_MS + 80)
       );
-      // Trang chào 2 lật từ 7150ms (1.35s): tại 7450ms nối mượt sang 3 trang cũ + hiện trang chủ
+      // Trang chào 2 vừa nhấc lên thì nối mượt sang 3 trang cũ + hiện trang chủ
       timers.push(
         window.setTimeout(() => {
           setLeavesActive(true);
           window.dispatchEvent(new CustomEvent('lingervox:book-opening-start'));
-        }, GREETING_DELAY_MS)
+        }, timeline.leaves)
       );
-      timers.push(window.setTimeout(() => setGreeting2Done(true), GREETING_PAGE2_FLIP_MS + 1430));
-      timers.push(window.setTimeout(() => setPhase('done'), GREETING_DELAY_MS + 1760));
+      timers.push(window.setTimeout(() => setGreeting2Done(true), timeline.flip2 + GREETING_FLIP_MS + 80));
+      timers.push(window.setTimeout(() => setPhase('done'), timeline.leaves + 1760));
     }
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [phase, greeting]);
+  }, [phase, timeline]);
 
   const handleSkipToBookOpen = useCallback(() => {
     if (phase !== 'ritual') return;
@@ -1477,21 +1441,17 @@ export const OpeningRitualOverlay: React.FC = () => {
 
             {/* 2 TRANG CHÀO DANH VỊ (mở app bằng thẻ NFC, 1 lần/ngày):
                 Chỉ dùng họa tiết hình thoi nhỏ & đường kẻ mảnh cổ điển, viết mực từng chữ mượt trên GPU */}
-            {greeting && (() => {
+            {greeting && timeline && (() => {
               const isWriting = phase === 'opening';
-              const nameWriteDuration = Math.min(640, Math.max(220, greeting.name.length * 52));
-              const returnSubStart = 3700 + nameWriteDuration + 260;
-              const firstNameStart = 4800;
-              // Giãn thêm nhịp nghỉ sau khi tên hiện trọn vẹn rồi mới viết "Chào mừng ghé thăm."
-              const firstWelcomeStart = firstNameStart + nameWriteDuration + 680;
-              const bottomRuleDelay = greeting.returning ? returnSubStart + 360 : firstWelcomeStart + 180;
+              const nameClass = 'text-[4rem] sm:text-[5rem] text-[#5B452B] dark:text-[#AEB3C0]';
+              const sentenceClass = 'text-[1.9rem] sm:text-[2.2rem] text-[#7A6144] dark:text-[#9096A6]';
               return (
               <React.Fragment key={`nfc-greeting-${runKey}`}>
                 {!greeting2Done && (
                   <OpeningParchmentLeaf
                     zClass="z-[32]"
                     flipClass={isWriting ? 'animate-grimoire-greeting-flip' : ''}
-                    animationDelay={isWriting ? `${GREETING_PAGE2_FLIP_MS}ms` : undefined}
+                    animationDelay={isWriting ? `${timeline.flip2}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
                     <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#A4ACC4]/55">
@@ -1504,96 +1464,32 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={`flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? '3520ms' : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.page2 - 200}ms` : undefined }}
                       >
                         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
                         <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#B5BED6]/75">◇</span>
                         <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
                       </div>
 
-                      {greeting.returning ? (
-                        <>
-                          {/* Quay lại: Tên lớn → đường kẻ → câu lưu danh vĩnh viễn */}
-                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#AEB3C0] max-w-[82vw] mx-auto">
-                            <InkWriteText
-                              text={greeting.name}
-                              startDelayMs={3700}
-                              stepMs={52}
-                              maxDurationMs={640}
-                              active={isWriting}
-                            />
-                          </div>
-
-                          <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
-                              isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
-                            }`}
-                            style={{ animationDelay: isWriting ? `${returnSubStart - 160}ms` : undefined }}
-                          />
-
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#9096A6]/90 max-w-md mx-auto">
-                            <InkWriteText
-                              text={strings.t(
-                                'Danh tính này sẽ vĩnh viễn lưu lại trong biển sao vô tận.',
-                                'This name shall endure eternally within the endless starry sea.'
-                              )}
-                              startDelayMs={returnSubStart}
-                              stepMs={27}
-                              maxDurationMs={1520}
-                              active={isWriting}
-                            />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          {/* Lần đầu: Bản Thảo Du Ngữ đã khắc danh tính → đường kẻ → Tên lớn → đường kẻ → Chào mừng ghé thăm. */}
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.08em] leading-relaxed text-[#7A6144]/90 dark:text-[#9096A6]/90 max-w-md mx-auto">
-                            <InkWriteText
-                              text={strings.t(
-                                'Bản Thảo Du Ngữ đã khắc danh tính',
-                                'The Lingervox Codex has inscribed the name'
-                              )}
-                              startDelayMs={3700}
-                              stepMs={28}
-                              maxDurationMs={920}
-                              active={isWriting}
-                            />
-                          </div>
-
-                          <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
-                              isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
-                            }`}
-                            style={{ animationDelay: isWriting ? `${firstNameStart - 180}ms` : undefined }}
-                          />
-
-                          <div className="font-codex font-semibold not-italic text-4xl sm:text-5xl tracking-[0.08em] leading-snug text-[#5B452B] dark:text-[#AEB3C0] max-w-[82vw] mx-auto">
-                            <InkWriteText
-                              text={greeting.name}
-                              startDelayMs={firstNameStart}
-                              stepMs={52}
-                              maxDurationMs={640}
-                              active={isWriting}
-                            />
-                          </div>
-
-                          <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
-                              isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
-                            }`}
-                            style={{ animationDelay: isWriting ? `${firstWelcomeStart - 220}ms` : undefined }}
-                          />
-
-                          <div className="font-codex italic text-base sm:text-lg tracking-[0.12em] text-[#8A7255]/90 dark:text-[#9CA5BE]/88">
-                            <InkWriteText
-                              text={strings.t('Chào mừng ghé thăm.', 'Welcome, traveler.')}
-                              startDelayMs={firstWelcomeStart}
-                              stepMs={30}
-                              maxDurationMs={560}
-                              active={isWriting}
-                            />
-                          </div>
-                        </>
+                      {/* Quay lại: tên → câu lưu danh. Lần đầu: câu khắc danh tính → tên → chào mừng ghé thăm */}
+                      <HandwrittenText
+                        {...timeline.firstLine}
+                        active={isWriting}
+                        className={greeting.returning ? nameClass : sentenceClass}
+                      />
+                      <div
+                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
+                          isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
+                        }`}
+                        style={{ animationDelay: isWriting ? `${timeline.secondLine.at - 200}ms` : undefined }}
+                      />
+                      <HandwrittenText
+                        {...timeline.secondLine}
+                        active={isWriting}
+                        className={greeting.returning ? sentenceClass : nameClass}
+                      />
+                      {timeline.welcomeLine && (
+                        <HandwrittenText {...timeline.welcomeLine} active={isWriting} className={sentenceClass} />
                       )}
 
                       {/* Đường kẻ dưới + hình thoi nhỏ */}
@@ -1601,7 +1497,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={`flex items-center justify-center gap-3 w-36 sm:w-48 mx-auto pt-1 ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? `${bottomRuleDelay}ms` : undefined }}
+                        style={{ animationDelay: isWriting ? `${(timeline.welcomeLine ?? timeline.secondLine).at}ms` : undefined }}
                       >
                         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/40 dark:to-[#8994B2]/40" />
                         <span className="font-codex text-[10px] text-[#8A7255]/60 dark:text-[#9CA5BE]/60">◇</span>
@@ -1619,7 +1515,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                   <OpeningParchmentLeaf
                     zClass="z-[34]"
                     flipClass={isWriting ? 'animate-grimoire-greeting-flip' : ''}
-                    animationDelay={isWriting ? `${GREETING_PAGE1_FLIP_MS}ms` : undefined}
+                    animationDelay={isWriting ? `${timeline.flip1}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
                     <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#888FA4]/55">
@@ -1632,50 +1528,32 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={`flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? '320ms' : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.helloLine.at - 200}ms` : undefined }}
                       >
                         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
                         <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#9CA5BE]/75">◇</span>
                         <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
                       </div>
 
-                      <div className="font-codex italic text-xl sm:text-2xl tracking-[0.1em] leading-relaxed text-[#7A6144] dark:text-[#9096A6]">
-                        <InkWriteText
-                          text={
-                            greeting.returning
-                              ? strings.t('Chào mừng quay lại,', 'Welcome back,')
-                              : strings.t('Đáp lại lệnh người,', 'Answering your call,')
-                          }
-                          startDelayMs={460}
-                          stepMs={34}
-                          maxDurationMs={720}
-                          active={isWriting}
-                        />
-                      </div>
-
+                      <HandwrittenText
+                        {...timeline.helloLine}
+                        active={isWriting}
+                        className="text-[2.4rem] sm:text-[3rem] text-[#7A6144] dark:text-[#9096A6]"
+                      />
                       <div
                         className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? '1060ms' : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.titleLine.at - 200}ms` : undefined }}
                       />
-
-                      <div className="font-codex font-semibold not-italic text-3xl sm:text-5xl tracking-[0.1em] text-[#5B452B] dark:text-[#AEB3C0]">
-                        <InkWriteText
-                          text={greeting.title}
-                          startDelayMs={1240}
-                          stepMs={46}
-                          maxDurationMs={740}
-                          active={isWriting}
-                        />
-                      </div>
+                      <HandwrittenText {...timeline.titleLine} active={isWriting} className={nameClass} />
 
                       {/* Đường kẻ dưới + hình thoi nhỏ */}
                       <div
                         className={`flex items-center justify-center gap-3 w-48 sm:w-64 mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? '1180ms' : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.titleLine.at}ms` : undefined }}
                       >
                         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45 dark:to-[#8994B2]/45" />
                         <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#9CA5BE]/65">◇</span>

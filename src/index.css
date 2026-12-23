@@ -1673,22 +1673,6 @@ body.ritual-desktop-transparent {
   will-change: transform, opacity;
 }
 
-/* Hiệu ứng mực viết từng chữ siêu nhẹ: chỉ dùng opacity + translate3d, không reflow, xong trước khi trang lật */
-.animate-grimoire-ink-char {
-  display: inline-block;
-  animation: grimoireInkChar 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes grimoireInkChar {
-  0% {
-    opacity: 0;
-    transform: translate3d(-1.5px, 2.5px, 0);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .animate-grimoire-rule-draw {
   animation: grimoireRuleDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
