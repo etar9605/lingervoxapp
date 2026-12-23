@@ -96,9 +96,6 @@ Lấy từ [VIEC-CAN-LAM.md](VIEC-CAN-LAM.md). Làm xong mục nào thì đánh 
 **Thẻ NFC** (thẻ NTAG216 đã về, thẻ thử không khóa đã xác thực được)
 - [ ] Ghi thẻ chính thức có bật "Khóa thẻ chỉ-đọc".
 
-**Đóng gói APK**
-- [ ] Tạo keystore và build APK release (ký) trong Android Studio.
-
 **Bảo mật**
 - [ ] Xoá hoặc cất kỹ tệp `etar.lgv` gốc (chưa mã hóa). Chỉ dùng `etar-encrypted.lgv`.
 

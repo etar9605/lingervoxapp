@@ -26,18 +26,9 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Cùng khoá với các bản trước để cài đè được. Đổi khoá thì mọi máy phải gỡ app (mất dữ liệu).
-    signingConfigs {
-        shared {
-            storeFile file('../../signing/debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
-    }
     buildTypes {
         release {
-            signingConfig signingConfigs.shared
+            // APK chưa ký; scripts/sign-apk.sh ký sau, vì Gradle không hỗ trợ đổi khoá
             minifyEnabled false
         }
     }

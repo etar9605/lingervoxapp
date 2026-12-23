@@ -31,7 +31,7 @@ Ghi chú giữa các phiên làm việc. Làm xong mục nào thì đánh dấu 
 ## Đóng gói APK
 
 - [x] Cài plugin, tạo `android/`, sửa `AndroidManifest.xml` cho NFC, GitHub tự build APK debug (09/12/2026).
-- [ ] Tạo keystore và build APK release (ký) trong Android Studio.
+- [x] Khóa ký riêng và APK release, GitHub tự ký (23/12/2026).
 - [x] Chạy `npm run fonts` một lần (cần mạng) và commit `public/fonts/google`.
 
 ## Bảo mật

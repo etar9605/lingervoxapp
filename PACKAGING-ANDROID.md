@@ -66,19 +66,23 @@ npx cap open android               # mở bằng Android Studio
 
 `required="false"` để máy không có NFC vẫn cài được app (chỉ không dùng được mục thẻ NFC).
 Manifest còn 2 intent-filter cho link trên thẻ (`https://etarbox.onrender.com/alchemy/lingervox`). Nếu đổi `appId`
-hoặc khóa ký APK thì sửa luôn `/.well-known/assetlinks.json` trong `server.js` của kho `etarbox3.1`.
+hoặc khóa ký APK thì sửa luôn `.well-known/assetlinks.json` của kho `etarbox3.1`.
 
 **Đưa APK lên trang tải:** mỗi lần build trên `main`, workflow chép APK sang bản phát hành `invii` của kho công khai
 `App-By-Etar`; trang `etarbox.onrender.com/alchemy/lingervox` tự lấy bản mới nhất. Cần secret `APP_BY_ETAR_TOKEN`
 trong kho `lingervoxapp`: fine-grained token chỉ chọn kho `App-By-Etar`, quyền **Contents: Read and write**.
 
-**Khóa ký:** APK là bản release (không gỡ lỗi được qua USB), ký bằng `signing/debug.keystore` (chung với `etar-mini-apps`) để bản mới cài đè được bản cũ. Các bản
-từ 0.50.1 trở về trước ký khóa khác nhau: phải xuất sao lưu, gỡ app rồi mới cài bản mới.
+**Khóa ký:** từ bản 0.50.22 app có khóa riêng, `signing/lingervox.keystore`. Mật khẩu **không** nằm trong kho mã mà ở
+secret `SIGNING_PASSWORD` của kho `lingervoxapp`. GitHub không cho xem lại secret, nên phải tự cất thêm một bản: mất mật
+khẩu là không ra bản cập nhật được nữa.
 
-Trong Android Studio: **Build → Generate Signed App Bundle / APK…** → chọn APK → tạo keystore (lưu kỹ file
-keystore và mật khẩu, mất là không cập nhật app được nữa) → Release.
+- `scripts/sign-apk.sh` ký bằng cả khóa mới lẫn khóa cũ (`signing/debug.keystore`, chung với `etar-mini-apps`). Khóa cũ
+  chứng nhận khóa mới nên máy đang dùng bản cũ cài đè được, không mất dữ liệu. **Đừng xóa khóa cũ.**
+- Android 9 trở lên dùng khóa mới. Android 8 không hiểu việc đổi khóa nên vẫn dùng khóa cũ.
+- Các bản từ 0.50.1 trở về trước ký khóa khác nhau: phải xuất sao lưu, gỡ app rồi mới cài bản mới.
 
-Mỗi lần sửa mã web sau này: `npm run build && npx cap sync android`, rồi build lại trong Android Studio.
+Mỗi lần sửa mã web sau này: đẩy lên GitHub để tự build và ký. APK build trong Android Studio chỉ để thử, không cài đè lên bản
+tải về được vì khác khóa.
 
 Build APK **không cần** máy ảo, nên không bị ảnh hưởng chuyện ảo hóa (VT-x) trong BIOS. Muốn chạy thử thì cắm
 điện thoại thật qua USB (bật Gỡ lỗi USB) và bấm Run.
