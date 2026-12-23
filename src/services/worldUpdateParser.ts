@@ -13,6 +13,7 @@ import { findRecordIdByName } from '../utils/relationshipResolver';
 import { registerDynamicFrames } from '../data/frames';
 import { saveOfflineCodexImageMap } from './offlineImageCache';
 import { normalizeRecordThemes } from '../utils/recordThemes';
+import { formatVersion, parseVersionValue } from '../utils/worldVersion';
 
 export const VALID_WORLD_SIGNATURES = [
   'prototype-ayin-signature-v1',
@@ -20,30 +21,6 @@ export const VALID_WORLD_SIGNATURES = [
   'LVX-STARKEEPER-GENESIS-SIG-V1',
   'LVX-AUTO-GEN-SIG',
 ];
-
-/**
- * Parses either an integer version (e.g. 2, 3) or semantic version string (e.g. "1.0.0", "1.1.0", "1.0.1")
- * into a comparable numeric value.
- */
-export function parseVersionValue(raw: any): number {
-  if (typeof raw === 'number' && !isNaN(raw)) return Number(raw.toFixed(6));
-  const str = String(raw ?? '').trim().replace(/^v/i, '');
-  if (!str) return NaN;
-  if (/^\d+(\.\d+)+$/.test(str)) {
-    const parts = str.split('.').map((n) => parseInt(n, 10) || 0);
-    const val =
-      parts[0] +
-      (parts[1] || 0) * 0.1 +
-      // Quá 99 thì tăng bước nhỏ, để 2.1.100 vẫn nằm giữa 2.1.99 và 2.2.0 mà số đã lưu trên máy không đổi.
-      // shortcut: số giữa từ 10 trở lên (2.10.0) vẫn trùng 3.0.0, đổi cách lưu phiên bản khi tới đó
-      Math.min(parts[2] || 0, 99) * 0.001 +
-      Math.max((parts[2] || 0) - 99, 0) * 0.000001 +
-      (parts[3] || 0) * 0.00001;
-    return Number(val.toFixed(6));
-  }
-  const num = parseFloat(str);
-  return isNaN(num) ? NaN : Number(num.toFixed(6));
-}
 
 const ASTRAL_CIPHER_KEY = 'LVX-STARKEEPER-GENESIS-SEAL-KEY-2026-AYINVIEL';
 
@@ -286,9 +263,9 @@ export function parseWorldUpdatePackage(
   const toVersion = parseVersionValue(decoded.toVersion ?? decoded.version ?? 2.1);
   const fromVersion = decoded.fromVersion !== undefined
     ? parseVersionValue(decoded.fromVersion)
-    : Math.max(1, Math.floor(toVersion));
-  const packageId = String(decoded.packageId || `wu_update_v${toVersion}`).trim();
-  const title = String(decoded.title || decoded.name || `Bản Cập Nhật Điển Tịch v${toVersion}`).trim();
+    : parseVersionValue(parseInt(formatVersion(toVersion), 10));
+  const packageId = String(decoded.packageId || `wu_update_v${formatVersion(toVersion)}`).trim();
+  const title = String(decoded.title || decoded.name || `Bản Cập Nhật Điển Tịch v${formatVersion(toVersion)}`).trim();
   const description = String(decoded.description || 'Gói cập nhật điển tịch và thành tựu').trim();
   const signature = String(decoded.signature || 'LVX-GENESIS-SIG-V1').trim();
   const checksum = String(decoded.checksum || 'custom').trim();
@@ -536,7 +513,7 @@ export function parseWorldUpdatePackage(
     const payloadSummary = String(
       rawPayload.summary || lead || summary || payloadSubtitle || payloadTitle
     ).trim();
-    const parsedRev = parseVersionValue(rawPayload.revision);
+    const parsedRev = parseFloat(rawPayload.revision);
     const revision = !isNaN(parsedRev) && parsedRev > 0 ? parsedRev : 1;
 
     if (payloadId !== recordId || !payloadTitle || !payloadSummary) {

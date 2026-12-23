@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { formatVersion } from '../../utils/worldVersion';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
@@ -108,8 +109,8 @@ export const WorldUpdateView: React.FC = () => {
       if (ok) {
         setSuccessMsg(
           strings.t(
-            `Đã áp dụng "${parsedPreview.title}" (v${parsedPreview.toVersion}).`,
-            `Applied "${parsedPreview.title}" (v${parsedPreview.toVersion}).`
+            `Đã áp dụng "${parsedPreview.title}" (v${formatVersion(parsedPreview.toVersion)}).`,
+            `Applied "${parsedPreview.title}" (v${formatVersion(parsedPreview.toVersion)}).`
           )
         );
         setParsedPreview(null);
@@ -273,7 +274,7 @@ export const WorldUpdateView: React.FC = () => {
           {strings.t('Cập Nhật Điển Tịch', 'Codex Updates')}
         </h1>
         <span className="text-xs font-mono text-[var(--color-ink-muted)]">
-          v{worldUpdates.worldVersion} · {totalActiveRecordsCount} {strings.t('điển tịch', 'records')}
+          v{formatVersion(worldUpdates.worldVersion)} · {totalActiveRecordsCount} {strings.t('điển tịch', 'records')}
         </span>
       </div>
       <AstralDivider verticalPadding="pt-2" />
@@ -337,7 +338,7 @@ export const WorldUpdateView: React.FC = () => {
             <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3 flex-wrap">
               <div className="text-xs text-[var(--color-ink-secondary)]">
                 {strings.t('Bản sao lưu', 'Backup')}{' '}
-                <span className="font-mono text-[var(--color-ink)]">v{lastBackup.version}</span>
+                <span className="font-mono text-[var(--color-ink)]">v{formatVersion(lastBackup.version)}</span>
                 <span className="text-[var(--color-ink-muted)]">
                   {' '}· {new Date(lastBackup.createdAt).toLocaleString()}
                 </span>
@@ -391,7 +392,7 @@ export const WorldUpdateView: React.FC = () => {
                 </p>
               )}
               <div className="text-[11px] font-mono text-[var(--color-ink-muted)] mt-1">
-                v{parsedPreview.fromVersion} → v{parsedPreview.toVersion} · {parsedPreview.changes.length}{' '}
+                v{formatVersion(parsedPreview.fromVersion)} → v{formatVersion(parsedPreview.toVersion)} · {parsedPreview.changes.length}{' '}
                 {strings.t('điển tịch', 'records')}
                 {parsedPreview.achievements && parsedPreview.achievements.length > 0
                   ? ` · ${parsedPreview.achievements.length} ${strings.t('thành tựu', 'achievements')}`
@@ -558,7 +559,7 @@ export const WorldUpdateView: React.FC = () => {
                 <div className="min-w-0">
                   <div className="text-[var(--color-ink)] font-semibold truncate">{hist.title}</div>
                   <div className="font-mono text-[11px] text-[var(--color-ink-muted)]">
-                    v{hist.fromVersion} → v{hist.toVersion} · {new Date(hist.appliedAt).toLocaleDateString()}
+                    v{formatVersion(hist.fromVersion)} → v{formatVersion(hist.toVersion)} · {new Date(hist.appliedAt).toLocaleDateString()}
                   </div>
                 </div>
                 <span className="shrink-0 text-[11px] text-[var(--color-ink-muted)]">
@@ -578,7 +579,7 @@ export const WorldUpdateView: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <RotateCcw className="w-5 h-5 text-[var(--color-astral)]" />
               <h3 className="font-reading font-bold text-base text-[var(--color-ink)]">
-                {strings.t(`Khôi phục bản v${lastBackup.version}?`, `Restore v${lastBackup.version}?`)}
+                {strings.t(`Khôi phục bản v${formatVersion(lastBackup.version)}?`, `Restore v${formatVersion(lastBackup.version)}?`)}
               </h3>
             </div>
             <p className="text-xs text-[var(--color-ink-secondary)] font-reading">

@@ -9,6 +9,7 @@ import {
 import canonicalWorldJson from '../data/worldCanonicalState.json';
 import { CODEX_RECORDS } from '../data/codex';
 import { registerDynamicFrames } from '../data/frames';
+import { parseVersionValue } from '../utils/worldVersion';
 
 export const STORAGE_KEYS = {
   SCRIPTS_DRAFT: 'lingervox.scripts.draft',
@@ -132,8 +133,8 @@ export function mergeWithCanonicalWorldState(
     registerDynamicFrames(canonical.frameMap);
   }
 
-  const canonVer = Number(canonical.worldVersion || 2);
-  const localVer = Number(local.worldVersion || 2);
+  const canonVer = parseVersionValue(canonical.worldVersion || 2);
+  const localVer = parseVersionValue(local.worldVersion || 2);
   const canonWins = canonVer >= localVer;
 
   const localOverlays = local.overlays || {};
@@ -279,6 +280,7 @@ export function mergeWithCanonicalWorldState(
   return {
     ...localState,
     worldVersion: Math.max(canonVer, localVer),
+    dismissedVersion: local.dismissedVersion ? parseVersionValue(local.dismissedVersion) : null,
     overlays: mergedOverlays,
     achievements: mergedAchievements,
     deletedAchievementIds: Array.from(deletedAchSet),

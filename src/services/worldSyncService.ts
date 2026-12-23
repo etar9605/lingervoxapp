@@ -1,8 +1,6 @@
 import { RemoteWorldManifest, WorldUpdatePackage } from '../types';
-import {
-  parseWorldUpdatePackage,
-  parseVersionValue,
-} from './worldUpdateParser';
+import { parseWorldUpdatePackage } from './worldUpdateParser';
+import { formatVersion, parseVersionValue } from '../utils/worldVersion';
 
 export interface OnlineUpdateCheckResult {
   hasUpdate: boolean;
@@ -194,8 +192,9 @@ export async function checkOnlineWorldUpdate(
         json.manifestVersion ||
         (json.version && (json.name || json.title || json.packageUrl)))
     ) {
-      const rawVerStr = String(json.latestVersion ?? json.version ?? '2.1').trim();
-      const latestVersion = parseVersionValue(rawVerStr);
+      const rawVersion = json.latestVersion ?? json.version ?? '2.1';
+      const rawVerStr = String(rawVersion).trim();
+      const latestVersion = parseVersionValue(rawVersion);
       const releasedAtStr = String(json.releasedAt || '').trim();
       // Include releasedAt in packageId when packageId isn't explicitly set so every GitHub Action run is uniquely identified
       const pkgId = String(
@@ -211,7 +210,7 @@ export async function checkOnlineWorldUpdate(
           latestVersion,
           minVersion: json.minVersion ? parseVersionValue(json.minVersion) : currentWorldVersion,
           packageId: pkgId,
-          title: String(json.title || json.name || `Bản Cập Nhật Thế Giới v${rawVerStr}`),
+          title: String(json.title || json.name || `Bản Cập Nhật Thế Giới v${formatVersion(latestVersion)}`),
           description: String(json.description || 'Bổ sung nội dung Điển tịch mới.'),
           releasedAt: releasedAtStr || new Date().toISOString(),
           packageUrl: resolveRelativeUrl(cleanUrl, String(json.packageUrl || '')),
@@ -266,8 +265,8 @@ export async function checkOnlineWorldUpdate(
             format: 'lingervox-world-manifest',
             latestVersion: remoteVer,
             minVersion: currentWorldVersion,
-            packageId: `wu_canonical_v${remoteVer}`,
-            title: String(json.title || `Biên Niên Sử Lingervox v${remoteVer}`),
+            packageId: `wu_canonical_v${formatVersion(remoteVer)}`,
+            title: String(json.title || `Biên Niên Sử Lingervox v${formatVersion(remoteVer)}`),
             description: String(
               json.description || 'Bản phát hành dữ liệu Điển tịch mới từ Cloud Repository.'
             ),

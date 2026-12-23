@@ -26,6 +26,7 @@ import {
   checkOnlineWorldUpdate,
   downloadAndVerifyOnlinePackage,
 } from '../services/worldSyncService';
+import { formatVersion, parseVersionValue } from '../utils/worldVersion';
 import {
   STORAGE_KEYS,
   SAVE_FAILED_EVENT,
@@ -2386,8 +2387,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             } else {
               showToast(
                 strings.t(
-                  `Điển tịch hiện tại (v${worldUpdates.worldVersion}) đã là bản mới nhất.`,
-                  `World Codex (v${worldUpdates.worldVersion}) is already up to date.`
+                  `Điển tịch hiện tại (v${formatVersion(worldUpdates.worldVersion)}) đã là bản mới nhất.`,
+                  `World Codex (v${formatVersion(worldUpdates.worldVersion)}) is already up to date.`
                 )
               );
             }
@@ -2429,8 +2430,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPendingOnlineUpdate(null);
         showToast(
           strings.t(
-            `Đã cập nhật Điển tịch thế giới lên v${pkg.toVersion}: "${pkg.title}"!`,
-            `Updated World Codex to v${pkg.toVersion}: "${pkg.title}"!`
+            `Đã cập nhật Điển tịch thế giới lên v${formatVersion(pkg.toVersion)}: "${pkg.title}"!`,
+            `Updated World Codex to v${formatVersion(pkg.toVersion)}: "${pkg.title}"!`
           )
         );
         return true;
@@ -2527,7 +2528,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const restored: WorldUpdateStateData = {
         ...prev,
-        worldVersion: backup.data.worldVersion,
+        worldVersion: parseVersionValue(backup.data.worldVersion),
         history: backup.data.history || [],
         overlays: restoredOverlays,
         achievements: backup.data.achievements || {},
@@ -2556,8 +2557,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     showToast(
       strings.t(
-        `Đã khôi phục thành công Điển tịch về bản sao lưu v${backup.version}!`,
-        `Successfully restored World Codex to backup v${backup.version}!`
+        `Đã khôi phục thành công Điển tịch về bản sao lưu v${formatVersion(backup.version)}!`,
+        `Successfully restored World Codex to backup v${formatVersion(backup.version)}!`
       )
     );
     return true;
@@ -2597,8 +2598,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const ok = applyWorldUpdate(pkg, 'online');
             if (ok) {
               const msg = strings.t(
-                `Đã tải và cập nhật Điển tịch thành công lên v${pkg.toVersion}: "${pkg.title}"! (Bản cũ đã lưu sao lưu an toàn)`,
-                `Successfully downloaded & updated Codex to v${pkg.toVersion}: "${pkg.title}"! (Previous version backed up safely)`
+                `Đã tải và cập nhật Điển tịch thành công lên v${formatVersion(pkg.toVersion)}: "${pkg.title}"! (Bản cũ đã lưu sao lưu an toàn)`,
+                `Successfully downloaded & updated Codex to v${formatVersion(pkg.toVersion)}: "${pkg.title}"! (Previous version backed up safely)`
               );
               showToast(msg);
               return { success: true, message: msg, version: pkg.toVersion };
@@ -2619,8 +2620,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             return { success: false, message: res.error };
           } else {
             const msg = strings.t(
-              `Điển tịch hiện tại (v${worldUpdates.worldVersion}) đã là phiên bản mới nhất từ đám mây.`,
-              `Current World Codex (v${worldUpdates.worldVersion}) is already the latest version from cloud.`
+              `Điển tịch hiện tại (v${formatVersion(worldUpdates.worldVersion)}) đã là phiên bản mới nhất từ đám mây.`,
+              `Current World Codex (v${formatVersion(worldUpdates.worldVersion)}) is already the latest version from cloud.`
             );
             showToast(msg);
             return { success: true, message: msg, version: worldUpdates.worldVersion };
