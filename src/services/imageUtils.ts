@@ -4,7 +4,15 @@
  */
 import { CODEX_IMAGE_BASE64_MAP } from '../data/codex-images';
 
+/** GIF và SVG được giữ nguyên nên phải chặn từ đầu: cả app chỉ có khoảng 5 MB để lưu. */
+export const MAX_RAW_IMAGE_BYTES = 1024 * 1024;
+export const IMAGE_TOO_LARGE = 'image-too-large';
+
 export function processImageFile(file: File): Promise<string> {
+  const keepOriginal = file.type === 'image/svg+xml' || file.type === 'image/gif';
+  if (keepOriginal && file.size > MAX_RAW_IMAGE_BYTES) {
+    return Promise.reject(new Error(IMAGE_TOO_LARGE));
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -15,7 +23,7 @@ export function processImageFile(file: File): Promise<string> {
       }
 
       // If svg or gif, keep original
-      if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+      if (keepOriginal) {
         resolve(result);
         return;
       }
@@ -58,7 +66,8 @@ export function processImageFile(file: File): Promise<string> {
           resolve(result);
         }
       };
-      img.onerror = () => resolve(result);
+      // Máy không đọc được thì có lưu cũng không hiện được, chỉ tốn chỗ
+      img.onerror = () => reject(new Error('Unreadable image'));
       img.src = result;
     };
     reader.onerror = reject;

@@ -34,7 +34,10 @@ export function parseVersionValue(raw: any): number {
     const val =
       parts[0] +
       (parts[1] || 0) * 0.1 +
-      (parts[2] || 0) * 0.001 +
+      // Quá 99 thì tăng bước nhỏ, để 2.1.100 vẫn nằm giữa 2.1.99 và 2.2.0 mà số đã lưu trên máy không đổi.
+      // shortcut: số giữa từ 10 trở lên (2.10.0) vẫn trùng 3.0.0, đổi cách lưu phiên bản khi tới đó
+      Math.min(parts[2] || 0, 99) * 0.001 +
+      Math.max((parts[2] || 0) - 99, 0) * 0.000001 +
       (parts[3] || 0) * 0.00001;
     return Number(val.toFixed(6));
   }
@@ -182,50 +185,6 @@ export function computePackageChecksum(params: {
     changes: canonicalChanges,
   });
   return fnv1a32(expectedPayload);
-}
-
-export function createSignedWorldUpdatePackage(params: {
-  packageId: string;
-  fromVersion: number;
-  toVersion: number;
-  title: string;
-  description: string;
-  changes: WorldUpdateChange[];
-  achievements?: Achievement[];
-  createdAt?: string;
-  signature?: string;
-}): WorldUpdatePackage & { format: string; schemaVersion: number } {
-  const createdAt = params.createdAt
-    ? new Date(params.createdAt).toISOString()
-    : new Date().toISOString();
-  const signature = params.signature || 'LVX-STARKEEPER-GENESIS-SIG-V1';
-  const checksum = computePackageChecksum({
-    packageId: params.packageId,
-    fromVersion: params.fromVersion,
-    toVersion: params.toVersion,
-    title: params.title,
-    description: params.description,
-    createdAt,
-    signature,
-    changes: params.changes,
-  });
-
-  return {
-    format: 'lingervox-world-update',
-    schemaVersion: 2,
-    packageId: params.packageId,
-    fromVersion: params.fromVersion,
-    toVersion: params.toVersion,
-    title: params.title,
-    description: params.description,
-    createdAt,
-    signature,
-    checksum,
-    changes: params.changes,
-    ...(params.achievements && params.achievements.length > 0
-      ? { achievements: params.achievements }
-      : {}),
-  };
 }
 
 export function parseWorldUpdatePackage(

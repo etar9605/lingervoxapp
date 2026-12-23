@@ -25,9 +25,8 @@ và **chưa cần cài Capacitor** cho tới khi đóng gói.
 - `src/main.tsx` import các plugin trên để chúng tự đăng ký vào `window.Capacitor.Plugins`. Thiếu bước này thì trong
   APK mọi plugin đều "không có" (NFC báo thiếu plugin, nút Back/Chia sẻ không chạy).
 - **Capacitor 9 cần Node 24 trở lên** cho các lệnh `npx cap ...`.
-- GitHub tự build APK debug cho mỗi PR (workflow `Build APK Android (debug)`, hoặc bấm Run workflow trong tab
-  Actions). Tải file ở mục **Artifacts** của lần chạy, giải nén rồi cài lên điện thoại (cho phép cài app không rõ
-  nguồn). APK debug chỉ để thử; bản phát hành vẫn cần ký bằng keystore riêng như hướng dẫn dưới.
+- GitHub tự build APK sau mỗi lần push (workflow `Build APK Android`, hoặc bấm Run workflow trong tab
+  Actions). Tải file ở bản phát hành thử `apk-debug` rồi cài lên điện thoại (cho phép cài app không rõ nguồn).
 
 Còn lại khi làm trên máy: `npm install`, `npm run build`, `npx cap sync android`, rồi mở Android Studio.
 
@@ -73,7 +72,7 @@ hoặc khóa ký APK thì sửa luôn `/.well-known/assetlinks.json` trong `serv
 `App-By-Etar`; trang `etarbox.onrender.com/alchemy/lingervox` tự lấy bản mới nhất. Cần secret `APP_BY_ETAR_TOKEN`
 trong kho `lingervoxapp`: fine-grained token chỉ chọn kho `App-By-Etar`, quyền **Contents: Read and write**.
 
-**Khóa ký:** CI ký bằng `signing/debug.keystore` (chung với `etar-mini-apps`) để bản mới cài đè được bản cũ. Các bản
+**Khóa ký:** APK là bản release (không gỡ lỗi được qua USB), ký bằng `signing/debug.keystore` (chung với `etar-mini-apps`) để bản mới cài đè được bản cũ. Các bản
 từ 0.50.1 trở về trước ký khóa khác nhau: phải xuất sao lưu, gỡ app rồi mới cài bản mới.
 
 Trong Android Studio: **Build → Generate Signed App Bundle / APK…** → chọn APK → tạo keystore (lưu kỹ file

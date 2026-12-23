@@ -19,7 +19,7 @@ import {
   Sparkles,
   Search,
 } from 'lucide-react';
-import { processImageFile } from '../../services/imageUtils';
+import { IMAGE_TOO_LARGE, processImageFile } from '../../services/imageUtils';
 import { AstralDivider } from '../layout/AstralDivider';
 import { analyzeCharacterLinks } from './timelineUtils';
 import { recordCatalog } from '../../data/recordCatalog';
@@ -257,11 +257,15 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
     setIsUploading(true);
     try {
       const newUrls: string[] = [];
+      let failure: unknown = null;
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         if (file.type.startsWith('image/')) {
-          const dataUrl = await processImageFile(file);
-          newUrls.push(dataUrl);
+          try {
+            newUrls.push(await processImageFile(file));
+          } catch (err) {
+            failure = err;
+          }
         }
       }
 
@@ -275,6 +279,13 @@ export const LifeEditorModal: React.FC<LifeEditorModalProps> = ({ life, onClose 
         });
         showToast(
           strings.t(`Đã tải lên ${newUrls.length} ảnh`, `Uploaded ${newUrls.length} photos`)
+        );
+      }
+      if (failure) {
+        showToast(
+          (failure as Error)?.message === IMAGE_TOO_LARGE
+            ? strings.t('Ảnh GIF hoặc SVG phải dưới 1 MB', 'GIF and SVG images must be under 1 MB')
+            : strings.t('Có ảnh không đọc được', 'Some images could not be read')
         );
       }
     } catch (err) {

@@ -78,11 +78,6 @@ export const StorageMediaView: React.FC = () => {
         labelVi: 'Danh tính & thành tựu',
         labelEn: 'Bearer Identity & Achievements',
       },
-      {
-        key: STORAGE_KEYS.RECOVERY_SNAPSHOT,
-        labelVi: 'Điểm hoàn tác',
-        labelEn: 'Recovery Snapshot',
-      },
     ];
 
     const userKeySet = new Set(userKeyMap.map((u) => u.key));

@@ -463,10 +463,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [scriptDraft, setScriptDraft] = useState<ScriptDraft>(() => {
     const loaded = loadItem<ScriptDraft>(STORAGE_KEYS.SCRIPTS_DRAFT, DEFAULT_SCRIPT_DRAFT);
     if (
-      (loaded.title === 'The Night We Met' &&
-        loaded.body.startsWith('Đêm ấy tại bìa rừng Zerbrechens')) ||
-      loaded.title.includes('Aria') ||
-      loaded.body.includes('Aria')
+      loaded.title === 'The Night We Met' &&
+      loaded.body.startsWith('Đêm ấy tại bìa rừng Zerbrechens')
     ) {
       saveItem(STORAGE_KEYS.SCRIPTS_DRAFT, DEFAULT_SCRIPT_DRAFT);
       return DEFAULT_SCRIPT_DRAFT;
@@ -600,9 +598,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     )
   );
 
-  const [lastBackup, setLastBackup] = useState<WorldCodexBackup | null>(() =>
-    loadItem<WorldCodexBackup | null>(STORAGE_KEYS.WORLD_BACKUP, null)
-  );
+  const [lastBackup, setLastBackup] = useState<WorldCodexBackup | null>(() => {
+    const saved = loadItem<WorldCodexBackup | null>(STORAGE_KEYS.WORLD_BACKUP, null);
+    if (saved) return saved;
+    // Bản app cũ còn cất bản này trong WORLD_UPDATES: chuyển ra trước khi trường đó bị bỏ
+    const legacy = loadItem<{ lastBackup?: WorldCodexBackup | null }>(
+      STORAGE_KEYS.WORLD_UPDATES,
+      {}
+    ).lastBackup;
+    if (legacy) saveItem(STORAGE_KEYS.WORLD_BACKUP, legacy);
+    return legacy ?? null;
+  });
 
   // In-text keyword link confirmation rules state
 
@@ -1387,7 +1393,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const newlyUnlocked: Achievement[] = [];
 
-    const readIds = Object.keys(recordsRuntime.progress || {});
+    // Bản cập nhật cũng thêm mục vào progress; chỉ điển tịch đã mở đọc mới có lastSectionId
+    const readIds = Object.values(recordsRuntime.progress || {})
+      .filter((p) => p?.lastSectionId)
+      .map((p) => p.recordId);
 
     // Điển tịch mà từng OC (nhân vật Sinh Mệnh) đã liên kết: liên kết đã xác nhận + liên kết trong sự kiện
     const lifeLinkedRecordIds: string[][] = Object.values(livesCollection.lives || {}).map((life: LifeProfile) => {
@@ -2078,12 +2087,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (id: string): BookshelfItem | null => {
       if (bookshelfCatalog[id]) return bookshelfCatalog[id];
       const ov = worldOverlayRecords[id];
-      if (recordCatalog[id] || ov) {
-        const r = recordCatalog[id];
+      if (ov?.deleted || worldUpdates.deletedRecordIds?.includes(id)) return null;
+      const r = recordCatalog[id];
+      if (r || ov) {
         return {
-          id: ov?.recordId || r.id,
-          title: ov?.title || r.title,
-          subtitle: ov?.subtitle || r.subtitle,
+          id,
+          title: ov?.title || r?.title || id,
+          subtitle: ov?.subtitle || r?.subtitle || '',
           type: 'record',
           route: recordRouteOrIndex(id),
         };
@@ -2109,7 +2119,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return null;
     },
-    [livesCollection, scriptDraft.title, worldOverlayRecords]
+    [livesCollection, scriptDraft.title, worldOverlayRecords, worldUpdates.deletedRecordIds]
   );
 
   // World Updates (Strictly isolated from User Lives, Scripts, and Bookshelf)
@@ -2147,8 +2157,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             let combinedSections = change.payload.sections || existingOv.sections;
             const isPartialPatch =
               Array.isArray(change.payload.sections) &&
-              (change.payload.sections.some((s) => s.deleted || s.operation === 'delete') ||
-                pkg.packageId === 'wu_blood_moon_chronicles_v3');
+              change.payload.sections.some((s) => s.deleted || s.operation === 'delete');
 
             if (isPartialPatch && existingOv.sections && change.payload.sections) {
               const secList = [...existingOv.sections];
@@ -2324,7 +2333,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             achievements: mergedAchievements,
             deletedAchievementIds: Array.from(deletedAchSet),
             dismissedVersion: null,
-            lastBackup: backupSnapshot,
             history: [
               {
                 packageId: pkg.packageId,
@@ -2496,8 +2504,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const restoreWorldBackup = useCallback((): boolean => {
     const backup =
       loadItem<WorldCodexBackup | null>(STORAGE_KEYS.WORLD_BACKUP, null) ||
-      lastBackup ||
-      worldUpdates.lastBackup;
+      lastBackup;
 
     if (!backup || !backup.data) {
       showToast(
@@ -2561,7 +2568,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deletedRecordIds: nextDeletedRecordIds,
         deletedAchievementIds: backup.data.deletedAchievementIds || [],
         remoteEndpointUrl: backup.data.remoteEndpointUrl || prev.remoteEndpointUrl,
-        lastBackup: backup,
       };
 
       saveItem(STORAGE_KEYS.WORLD_UPDATES, restored);
@@ -2589,7 +2595,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
     return true;
-  }, [lastBackup, worldUpdates.lastBackup, showToast, strings]);
+  }, [lastBackup, showToast, strings]);
 
   const syncWorldCodexFromCloud = useCallback(
     async (
