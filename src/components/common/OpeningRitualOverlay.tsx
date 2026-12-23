@@ -13,6 +13,9 @@ const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
 const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
 /** Trang chào lật xong hẳn (khớp .animate-grimoire-greeting-flip 1.35s). */
 const GREETING_FLIP_MS = 1350;
+/** Nhịp nghỉ giữa các dòng, như người nói ngừng lại trước và sau khi xướng tên; đường kẻ hiện ra trong lúc nghỉ. */
+const GREETING_PAUSE_MS = 850;
+const GREETING_RULE_LEAD_MS = GREETING_PAUSE_MS - 100;
 
 function localDayKey(d = new Date()): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -39,18 +42,18 @@ function greetingTimeline(g: NfcGreetingData, t: (vi: string, en: string) => str
   let at = 950; // bìa lật xong (880ms) mới đặt bút
   const line = (text: string, msPerChar: number, maxMs: number) => {
     const l = { text, at, ms: handwritingMs(text, msPerChar, maxMs) };
-    at += l.ms + 220;
+    at += l.ms + GREETING_PAUSE_MS;
     return l;
   };
   const helloLine = line(hello, 68, 1300);
   const titleLine = line(g.title, 115, 1500);
-  const flip1 = at + 450;
+  const flip1 = at;
   at = flip1 + GREETING_FLIP_MS - 100;
   const page2 = at;
   const firstLine = g.returning ? line(g.name, 150, 1500) : line(sentence, 50, 1500);
   const secondLine = g.returning ? line(sentence, 46, 2300) : line(g.name, 150, 1500);
   const welcomeLine = g.returning ? null : line(welcome, 60, 1000);
-  const flip2 = at + 700;
+  const flip2 = at + 150;
   return { helloLine, titleLine, flip1, page2, firstLine, secondLine, welcomeLine, flip2, leaves: flip2 + 300 };
 }
 
@@ -1481,7 +1484,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? `${timeline.secondLine.at - 200}ms` : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.secondLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
                       />
                       <HandwrittenText
                         {...timeline.secondLine}
@@ -1489,7 +1492,15 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={greeting.returning ? sentenceClass : nameClass}
                       />
                       {timeline.welcomeLine && (
-                        <HandwrittenText {...timeline.welcomeLine} active={isWriting} className={sentenceClass} />
+                        <>
+                          <div
+                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
+                              isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
+                            }`}
+                            style={{ animationDelay: isWriting ? `${timeline.welcomeLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
+                          />
+                          <HandwrittenText {...timeline.welcomeLine} active={isWriting} className={sentenceClass} />
+                        </>
                       )}
 
                       {/* Đường kẻ dưới + hình thoi nhỏ */}
@@ -1544,7 +1555,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
-                        style={{ animationDelay: isWriting ? `${timeline.titleLine.at - 200}ms` : undefined }}
+                        style={{ animationDelay: isWriting ? `${timeline.titleLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
                       />
                       <HandwrittenText {...timeline.titleLine} active={isWriting} className={nameClass} />
 
