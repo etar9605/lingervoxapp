@@ -14,7 +14,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Thẻ ký danh đã mở app (intent NDEF_DISCOVERED). Plugin NFC chỉ bắt thẻ sau khi app chạy,
+ * Thẻ ký danh đã mở app (intent NDEF_DISCOVERED hoặc VIEW). Plugin NFC chỉ bắt thẻ sau khi app chạy,
  * nên thẻ dùng để mở app bị mất; plugin này giữ lại để JS lấy một lần qua take().
  */
 @CapacitorPlugin(name = "LaunchTag")
@@ -43,7 +43,8 @@ public class LaunchTagPlugin extends Plugin {
     }
 
     private static JSObject fromIntent(Intent intent) {
-        if (intent == null || !NfcAdapter.ACTION_NDEF_DISCOVERED.equals(intent.getAction())) return null;
+        // Không xét action: thẻ có link tới bằng NDEF_DISCOVERED hoặc VIEW (Android 16+)
+        if (intent == null) return null;
         Parcelable[] raw = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES);
         if (raw == null || raw.length == 0) return null;
         JSArray records = new JSArray();

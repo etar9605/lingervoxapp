@@ -42,7 +42,7 @@ type WriteCandidate = {
   fileName: string;
   parsed: ParsedLgvCredential;
   verifiedLevel: string;
-  /** Số byte ước tính trên thẻ (chứng chỉ mã hóa + số seri + bản ghi mở app) */
+  /** Số byte ước tính trên thẻ (chứng chỉ mã hóa + số seri + link trang tải) */
   bytes: number;
 };
 

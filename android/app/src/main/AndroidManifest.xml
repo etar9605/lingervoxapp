@@ -29,6 +29,21 @@
                 <data android:mimeType="application/vnd.lingervox.lgv+enc" />
             </intent-filter>
 
+            <!-- Link trên thẻ (CARD_URL_HOST_PATH trong nfcService.ts): Android 15 trở xuống -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" android:host="etarbox.onrender.com" android:path="/alchemy/lingervox" />
+            </intent-filter>
+
+            <!-- Android 16 trở lên mở link trên thẻ bằng VIEW; etarbox xác nhận app qua /.well-known/assetlinks.json -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="etarbox.onrender.com" android:path="/alchemy/lingervox" />
+            </intent-filter>
+
         </activity>
 
         <provider

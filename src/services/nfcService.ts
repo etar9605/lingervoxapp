@@ -9,9 +9,10 @@
  * iPhone (Safari) và máy tính không có Web NFC.
  *
  * Định dạng trên thẻ (NTAG215):
- *  1. Bản ghi MIME `application/vnd.lingervox.lgv+enc`: chứng chỉ ĐÃ MÃ HÓA (lgvCipher.ts), có gắn số seri (UID)
+ *  1. Bản ghi link (CARD_URL_HOST_PATH): máy chưa có app thì mở trang tải trên etarbox, máy có app thì mở Lingervox.
+ *  2. Bản ghi MIME `application/vnd.lingervox.lgv+enc`: chứng chỉ ĐÃ MÃ HÓA (lgvCipher.ts), có gắn số seri (UID)
  *     của chính thẻ đó → chép sang thẻ khác là bị từ chối.
- *  2. Bản ghi Android Application Record (AAR) → chạm thẻ khi chưa mở app thì Android tự mở Lingervox.
+ * Không ghi Android Application Record: máy chưa có app sẽ bị đưa sang Google Play thay vì mở link.
  */
 
 import { registerPlugin } from '@capacitor/core';
@@ -23,9 +24,11 @@ import { isEncryptedLgvBytes, isEncryptedLgvText } from './lgvCipher';
 export const LGV_NFC_MIME = 'application/vnd.lingervox.lgv+enc';
 /** Bản ghi chữ thường đời đầu (chỉ đọc để báo lỗi rõ ràng). */
 const LGV_NFC_MIME_PLAIN = 'application/vnd.lingervox.lgv';
-/** Mã gói Android của app (phải trùng appId trong capacitor.config.json). */
-export const ANDROID_PACKAGE_ID = 'com.lingervox.codex';
-const AAR_TYPE = 'android.com:pkg';
+/**
+ * Trang Lingervox trên etarbox. Phải trùng intent-filter trong AndroidManifest.xml.
+ * Thẻ đã khóa không sửa được link nên đừng đổi địa chỉ này.
+ */
+const CARD_URL_HOST_PATH = 'etarbox.onrender.com/alchemy/lingervox';
 
 export type NfcSupport =
   | { available: true; mode: 'native' | 'web' }
@@ -79,7 +82,6 @@ interface LaunchTagPlugin {
 
 const TNF_WELL_KNOWN = 1;
 const TNF_MIME = 2;
-const TNF_EXTERNAL = 4;
 
 const utf8Encoder = new TextEncoder();
 
@@ -368,7 +370,7 @@ export async function startNfcCredentialScan(handlers: NfcScanHandlers): Promise
 
 /**
  * Nghe thẻ suốt lúc app đang mở (chỉ trong APK) để chạm thẻ là tự xác thực, ở bất kỳ màn hình nào.
- * Khi chạm thẻ lúc app chưa mở, Android mở app (nhờ bản ghi AAR + intent-filter) và phiên này
+ * Khi chạm thẻ lúc app chưa mở, Android mở app (nhờ link trên thẻ + intent-filter) và phiên này
  * bắt lại thẻ vẫn đang áp vào máy. Trên trình duyệt hàm này không làm gì. Trả về hàm huỷ.
  */
 export function startBackgroundCredentialListener(handlers: NfcScanHandlers): () => void {
@@ -417,30 +419,30 @@ function ndefRecordSize(typeLength: number, payloadLength: number): number {
   return 2 + (payloadLength > 255 ? 4 : 1) + typeLength + payloadLength;
 }
 
-/** Số byte cả thông điệp NDEF sẽ chiếm trên thẻ (chứng chỉ + bản ghi mở app). */
+/** Số byte cả thông điệp NDEF sẽ chiếm trên thẻ (link + chứng chỉ). */
 export function estimateNdefBytes(cardPayload: Uint8Array | number): number {
   const payloadLength = typeof cardPayload === 'number' ? cardPayload : cardPayload.length;
   const message =
-    ndefRecordSize(LGV_NFC_MIME.length, payloadLength) +
-    ndefRecordSize(AAR_TYPE.length, ANDROID_PACKAGE_ID.length);
+    ndefRecordSize(1, 1 + CARD_URL_HOST_PATH.length) +
+    ndefRecordSize(LGV_NFC_MIME.length, payloadLength);
   const tlv = message > 254 ? 4 : 2;
   return message + tlv + 1;
 }
 
 function nativeRecords(payload: Uint8Array): NativeNdefRecord[] {
   return [
+    // Link đặt đầu vì Android chỉ xét bản ghi đầu tiên để chọn thứ sẽ mở
+    {
+      tnf: TNF_WELL_KNOWN,
+      type: Array.from(utf8Encoder.encode('U')),
+      id: [],
+      payload: [0x04, ...utf8Encoder.encode(CARD_URL_HOST_PATH)], // 0x04 = "https://"
+    },
     {
       tnf: TNF_MIME,
       type: Array.from(utf8Encoder.encode(LGV_NFC_MIME)),
       id: [],
       payload: Array.from(payload),
-    },
-    // AAR đặt cuối để bản ghi đầu quyết định loại dữ liệu khi Android mở app
-    {
-      tnf: TNF_EXTERNAL,
-      type: Array.from(utf8Encoder.encode(AAR_TYPE)),
-      id: [],
-      payload: Array.from(utf8Encoder.encode(ANDROID_PACKAGE_ID)),
     },
   ];
 }
@@ -541,17 +543,8 @@ export async function writeNfcCredential(
         const payload = await buildPayload(uid);
         if (!payload) return finish(() => reject('write-failed' as NfcScanError));
         const credentialRecord = { recordType: 'mime', mediaType: LGV_NFC_MIME, data: payload };
-        const aarRecord = { recordType: AAR_TYPE, data: utf8Encoder.encode(ANDROID_PACKAGE_ID) };
-        try {
-          await reader.write({ records: [credentialRecord, aarRecord] }, { overwrite: true });
-        } catch (err: any) {
-          if (String(err?.name) === 'TypeError') {
-            // Trình duyệt không cho ghi bản ghi AAR → chỉ ghi chứng chỉ (vẫn xác thực được, chỉ không tự mở app)
-            await reader.write({ records: [credentialRecord] }, { overwrite: true });
-          } else {
-            throw err;
-          }
-        }
+        const urlRecord = { recordType: 'url', data: `https://${CARD_URL_HOST_PATH}` };
+        await reader.write({ records: [urlRecord, credentialRecord] }, { overwrite: true });
         let locked = false;
         if (options.makeReadOnly && 'makeReadOnly' in reader) {
           try {
