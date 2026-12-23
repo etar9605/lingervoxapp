@@ -19,7 +19,7 @@ const LANG = process.argv[3] === 'en' ? 'en' : 'vi';
 const SUFFIX = LANG === 'en' ? '-en' : '';
 const FPS = 60;
 const DURATION_MS = 3080 + 1400; // pháp trận + bìa da hiện ra (khớp OpeningRitualOverlay)
-const W = 360, H = 800, DPR = 2; // 720×1600 (tỉ lệ 9:20, gần như mọi điện thoại Android mới)
+const W = 360, H = 800, DPR = 3; // 1080×2400 (tỉ lệ 9:20, bằng màn hình phần lớn điện thoại Android, không bị phóng to nên không mờ)
 const OUT = path.join(__dirname, '..', 'public', 'assets', 'ritual');
 
 (async () => {
@@ -64,7 +64,9 @@ const OUT = path.join(__dirname, '..', 'public', 'assets', 'ritual');
 
   fs.mkdirSync(OUT, { recursive: true });
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, 'f%04d.png'),
-    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '24', '-preset', 'slow',
+    // bt709 + gắn nhãn màu: thiếu thì máy tự đoán, video lệch màu với ảnh bìa thay vào lúc cuối
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+    '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'slow',
     '-movflags', '+faststart', '-an', path.join(OUT, `opening${SUFFIX}.mp4`)]);
   const last = path.join(tmp, `f${String(frames).padStart(4, '0')}.png`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(tmp, 'f0000.png'), '-quality', '80', path.join(OUT, `opening${SUFFIX}-first.webp`)]);
