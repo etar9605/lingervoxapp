@@ -475,6 +475,7 @@
 
 @keyframes bookPageFlipForward {
   0% {
+    animation-timing-function: linear;
     opacity: 0.2;
     transform: perspective(2400px) rotateY(18deg) scale(0.98);
   }
@@ -490,6 +491,7 @@
 
 @keyframes bookPageFlipBackward {
   0% {
+    animation-timing-function: linear;
     opacity: 0.2;
     transform: perspective(2400px) rotateY(-18deg) scale(0.98);
   }
@@ -505,10 +507,12 @@
 
 @keyframes bookCurlSheenForward {
   0% {
+    animation-timing-function: linear;
     opacity: 0.75;
     transform: translateX(25%);
   }
   50% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 0.35;
     transform: translateX(-35%);
   }
@@ -520,10 +524,12 @@
 
 @keyframes bookCurlSheenBackward {
   0% {
+    animation-timing-function: linear;
     opacity: 0.75;
     transform: translateX(-25%);
   }
   50% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 0.35;
     transform: translateX(35%);
   }
@@ -576,12 +582,12 @@
   animation-name: bookFlipDimFade;
 }
 @keyframes bookFlipLayerFade {
-  0% { opacity: 1; }
+  0% { animation-timing-function: linear; opacity: 1; }
   35% { opacity: 0.57; }
   100% { opacity: 0; }
 }
 @keyframes bookFlipDimFade {
-  0% { opacity: 0.07; }
+  0% { animation-timing-function: linear; opacity: 0.07; }
   35% { opacity: 0.02; }
   100% { opacity: 0; }
 }
@@ -1336,11 +1342,14 @@ body.ritual-desktop-transparent {
   }
 }
 
+/* Lật trang: CSS áp nhịp (easing) cho TỪNG đoạn giữa hai mốc, nên một nhịp chậm dần chung làm trang khựng ở mỗi mốc.
+   Vì vậy đoạn giữa chạy đều (linear), chỉ đoạn đầu nhanh dần và đoạn cuối chậm dần. */
 /* Deeply Curved Right-to-Left 3D Book Cover & Page Flip Keyframes
    Oversized vertical sheets (-top-14vh, h-128vh) + skewY + rotateZ + scaleX make the leaf bend as it peels open.
    Chỉ animate transform/opacity; bóng đổ nằm ở ::after (xem cuối file). */
 @keyframes grimoireCoverOpenRTL {
   0% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.65);
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) scaleX(1);
   }
@@ -1349,6 +1358,7 @@ body.ritual-desktop-transparent {
     transform: perspective(2200px) rotateY(-46deg) skewY(2.2deg) scaleX(0.97);
   }
   75% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 1;
     transform: perspective(2200px) rotateY(-136deg) skewY(1deg) scaleX(0.99);
   }
@@ -1360,6 +1370,7 @@ body.ritual-desktop-transparent {
 
 @keyframes grimoireLeafFlip1 {
   0%, 10% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.65);
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
   }
@@ -1372,6 +1383,7 @@ body.ritual-desktop-transparent {
     transform: perspective(2200px) rotateY(-82deg) skewY(7.5deg) rotateZ(-2.4deg) scaleX(0.9);
   }
   76% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 1;
     transform: perspective(2200px) rotateY(-138deg) skewY(3.2deg) rotateZ(-0.8deg) scaleX(0.96);
   }
@@ -1383,6 +1395,7 @@ body.ritual-desktop-transparent {
 
 @keyframes grimoireLeafFlip2 {
   0%, 24% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.65);
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
   }
@@ -1395,6 +1408,7 @@ body.ritual-desktop-transparent {
     transform: perspective(2200px) rotateY(-86deg) skewY(8.2deg) rotateZ(-2.6deg) scaleX(0.89);
   }
   86% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 1;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.4deg) rotateZ(-0.9deg) scaleX(0.96);
   }
@@ -1408,6 +1422,7 @@ body.ritual-desktop-transparent {
    then lifts and bends into a deep, soft paper arch from right to left, revealing Page 4 underneath! */
 @keyframes grimoireLeafFlip3 {
   0%, 38% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.65);
     opacity: 1;
     transform: perspective(2200px) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
   }
@@ -1420,6 +1435,7 @@ body.ritual-desktop-transparent {
     transform: perspective(2200px) rotateY(-88deg) skewY(8.6deg) rotateZ(-2.8deg) scaleX(0.885);
   }
   92% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 0.95;
     transform: perspective(2200px) rotateY(-142deg) skewY(3.5deg) rotateZ(-1deg) scaleX(0.96);
   }
@@ -1588,22 +1604,22 @@ body.ritual-desktop-transparent {
 }
 
 .animate-grimoire-cover-open-rtl {
-  animation: grimoireCoverOpenRTL 0.88s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+  animation: grimoireCoverOpenRTL 0.88s linear forwards;
   will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-1 {
-  animation: grimoireLeafFlip1 1.15s cubic-bezier(0.3, 0.1, 0.22, 1) forwards;
+  animation: grimoireLeafFlip1 1.15s linear forwards;
   will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-2 {
-  animation: grimoireLeafFlip2 1.42s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
+  animation: grimoireLeafFlip2 1.42s linear forwards;
   will-change: transform, opacity;
 }
 
 .animate-grimoire-leaf-flip-3 {
-  animation: grimoireLeafFlip3 1.72s cubic-bezier(0.25, 0.1, 0.22, 1) forwards;
+  animation: grimoireLeafFlip3 1.72s linear forwards;
   will-change: transform, opacity;
 }
 
@@ -1629,6 +1645,7 @@ body.ritual-desktop-transparent {
 /* Trang chào Ma Thần: đường cong lật riêng mượt mà (không khựng đầu nhịp), chỉ dùng transform/opacity trên GPU */
 @keyframes grimoireGreetingFlip {
   0% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.65);
     opacity: 1;
     transform: perspective(2200px) translate3d(0, 0, 0) rotateY(0deg) skewY(0deg) rotateZ(0deg) scaleX(1);
   }
@@ -1641,6 +1658,7 @@ body.ritual-desktop-transparent {
     transform: perspective(2200px) translate3d(0, 0, 0) rotateY(-84deg) skewY(5.6deg) rotateZ(-1.6deg) scaleX(0.92);
   }
   80% {
+    animation-timing-function: cubic-bezier(0.3, 0.3, 0.6, 1);
     opacity: 1;
     transform: perspective(2200px) translate3d(0, 0, 0) rotateY(-140deg) skewY(2.4deg) rotateZ(-0.6deg) scaleX(0.97);
   }
@@ -1651,7 +1669,7 @@ body.ritual-desktop-transparent {
 }
 
 .animate-grimoire-greeting-flip {
-  animation: grimoireGreetingFlip 1.35s cubic-bezier(0.32, 0.08, 0.22, 1) both;
+  animation: grimoireGreetingFlip 1.35s linear both;
   will-change: transform, opacity;
 }
 
