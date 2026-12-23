@@ -935,6 +935,8 @@ export const OpeningRitualOverlay: React.FC = () => {
       minRitualTimer,
       fontsReady,
       preloadImg(logoUrl),
+      // Ảnh thay cho video khi bìa bắt đầu mở
+      preloadImg(useVideo ? video.last : null),
       // Ảnh da & lá vàng chỉ cần cho bản vẽ trực tiếp, video đã có sẵn bìa
       preloadImg(useVideo ? null : BLACK_LEATHER_REF_URL),
       preloadImg(useVideo ? null : GOLD_LEAF_FOIL_URL),
@@ -953,7 +955,7 @@ export const OpeningRitualOverlay: React.FC = () => {
       cancelled = true;
       videoEndRef.current = null;
     };
-  }, [runKey, logoUrl, useVideo]);
+  }, [runKey, logoUrl, useVideo, video.last]);
 
   // Step 2: During 'converging' (1400ms), the rotating rings & starfield dissolve (1.20s–1.35s)
   // in exact sync with the two comets flying off-screen (~1.28s) as the leather book cover solidifies.
@@ -1701,7 +1703,12 @@ export const OpeningRitualOverlay: React.FC = () => {
             absolute inset-0 w-full h-full z-40 flex items-center justify-center overflow-hidden
             ${phase === 'opening' ? 'animate-grimoire-cover-open-rtl' : ''}
           `}
-          style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+          style={{
+            transformOrigin: 'left center',
+            backfaceVisibility: 'hidden',
+            // Che các trang sách bên dưới khi video chưa kịp hiện (cùng màu màn chờ của Android)
+            backgroundColor: useVideo ? '#0b0f1e' : undefined,
+          }}
         >
           {useVideo ? (
             phase === 'opening' ? (

@@ -28,7 +28,8 @@
   <link rel="stylesheet" href="/fonts/google/google-fonts.css">
 </head>
 <body class="bg-[var(--color-paper)] text-[var(--color-ink)] antialiased selection:bg-[#66727D]/25 selection:text-inherit">
-  <div id="root"></div>
+  <!-- Nền tối nối tiếp màn chờ của Android, React tự gỡ khi app hiện lên -->
+  <div id="root"><div style="position:fixed;inset:0;background:#0b0f1e"></div></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
