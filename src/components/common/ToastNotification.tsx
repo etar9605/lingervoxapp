@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Check } from 'lucide-react';
+import { FourPointStarIcon } from './FourPointStarIcon';
+import { GrimoireCornerFiligree } from '../layout/CodexFrame';
 
 interface ToastNotificationProps {
   id: string;
@@ -201,28 +202,28 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
         }
         didSwipeRef.current = false;
       }}
-      className="fixed left-1/2 bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-24 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[90vw] sm:max-w-md w-max rounded-xl bg-[#E8ECFA]/95 dark:bg-[#1E2230]/95 text-[#22294A] dark:text-[#AEB3C0] border border-[#B8C4EC] dark:border-[#3E4558] shadow-lg shadow-[#4A589E]/15 dark:shadow-[0_12px_30px_rgba(0,0,0,0.55)] backdrop-blur-md overflow-hidden"
+      className="fixed left-1/2 bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-24 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[88vw] sm:max-w-md w-max drop-shadow-lg"
     >
-      <div className="flex items-center gap-2.5 px-4 py-2.5">
-        {/* Status icon with soft smoky pastel badge */}
-        <div className="w-5 h-5 rounded-full bg-[#D5DDF7] dark:bg-[#2A2F42] text-[#4B599E] dark:text-[#9CA5BE] flex items-center justify-center shrink-0 border border-[#B0BEE8] dark:border-[#474F66]">
-          <Check className="w-3 h-3" />
-        </div>
+      <div className="grimoire-double-frame bg-[var(--color-paper-raised)] px-5 pt-3.5 pb-4">
+        <GrimoireCornerFiligree position="tl" />
+        <GrimoireCornerFiligree position="tr" />
+        <GrimoireCornerFiligree position="bl" />
+        <GrimoireCornerFiligree position="br" />
 
-        {/* Message */}
-        <div className="flex-1 min-w-0">
-          <span className="text-xs sm:text-[13px] font-reading font-medium text-[#22294A] dark:text-[#AEB3C0] leading-snug block">
+        <div className="flex items-center gap-2.5">
+          <FourPointStarIcon className="w-4 h-4 shrink-0 text-[var(--color-astral)]" />
+          <span className="min-w-0 break-words text-pretty font-reading text-[13px] font-medium leading-snug text-[var(--color-ink)]">
             {message}
           </span>
         </div>
-      </div>
 
-      {/* Subtle timer bar at bottom */}
-      <div className="h-0.5 w-full bg-[#D0D9F5]/65 dark:bg-[#2A2F40] overflow-hidden">
-        <div
-          className="h-full bg-[#6877C2] dark:bg-[#8994B2] transition-all duration-75 ease-linear"
-          style={{ width: `${progress}%` }}
-        />
+        {/* Nét mực đếm giờ: ngắn dần về giữa rồi ô tự đóng */}
+        <div aria-hidden="true" className="absolute inset-x-8 bottom-[8px] flex justify-center">
+          <div
+            className="h-px bg-gradient-to-r from-transparent via-[var(--color-astral)] to-transparent transition-all duration-75 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
     </div>
   );
