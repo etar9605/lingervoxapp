@@ -1126,7 +1126,7 @@ html.dark::-webkit-scrollbar-corner,
     0 4px 16px -2px rgba(5, 7, 12, 0.48);
 }
 
-/* Ô thông báo: ngược màu với trang để không chìm (mực đậm trên giấy, giấy trên nền đêm) */
+/* Ô thông báo: màu riêng để không chìm vào trang (mực đậm trên giấy, xanh đêm viền vàng trên nền tối) */
 .grimoire-double-frame.toast-ink {
   --color-paper-raised: #3B3026;
   --color-paper-card: #2F261E;
@@ -1140,11 +1140,11 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-double-frame.toast-ink {
-  --color-paper-raised: #C6BAA6;
-  --color-paper-card: #B8AB95;
-  --color-ink: #2A231C;
-  --color-astral: #6B5232;
-  --color-border: #94836A;
+  --color-paper-raised: #33406A;
+  --color-paper-card: #293456;
+  --color-ink: #E3E7F3;
+  --color-astral: #D3B87E;
+  --color-border: #A98F5C;
 }
 
 /* Antique 2D Flat Active Toggle Button */
