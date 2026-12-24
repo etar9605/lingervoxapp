@@ -402,7 +402,7 @@ export const LivingPageView: React.FC = () => {
                 ('id' in continueRecord
                   ? (continueRecord as any).id
                   : (continueRecord as any).recordId),
-              anchor: continueReading?.lastSectionId || '',
+              sectionId: continueReading?.lastSectionId || '',
             })
           }
           className={`flex w-full flex-col text-left group p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${

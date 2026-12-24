@@ -2299,7 +2299,8 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
 
   // Resolve target section anchor from initialAnchor or searchQuery
   const resolvedAnchor = useMemo(() => {
-    if (initialAnchor) return initialAnchor;
+    // Quay lại trang đang đọc: về đúng chỗ vừa rời đi, không nhảy lại mục lúc mới mở
+    if (initialAnchor) return route.scrollPosition === undefined ? initialAnchor : undefined;
     if (!searchQuery || !searchQuery.trim()) return undefined;
     const q = searchQuery.trim().toLowerCase();
     const keywords = q.split(/\s+/).filter(Boolean);
@@ -2320,7 +2321,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
       }
     }
     return undefined;
-  }, [initialAnchor, searchQuery, richDoc.sections]);
+  }, [initialAnchor, route.scrollPosition, searchQuery, richDoc.sections]);
 
   // One-time continuous scroll restoration on record load (mount or recordId change)
   const lastRestoredRecordIdRef = useRef<string>('');
