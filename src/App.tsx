@@ -4,6 +4,7 @@ import { getFrameUrl } from './data/frames';
 import { CODEX_RECORDS } from './data/codex';
 import { LingervoxShell } from './components/layout/LingervoxShell';
 import { LivingPageView } from './components/home/LivingPageView';
+import { RecentRecordsView } from './components/home/RecentRecordsView';
 import { RecordsIndexView } from './components/records/RecordsIndexView';
 import { RecordReaderView } from './components/records/RecordReaderView';
 import { RelationshipView } from './components/records/RelationshipView';
@@ -106,6 +107,8 @@ const AppContent: React.FC = () => {
     // 1. Subpage Routing
     if (route.subpage) {
       switch (route.subpage) {
+        case 'home/recent':
+          return <RecentRecordsView />;
         case 'search':
           return <GlobalSearchView />;
         case 'settings':

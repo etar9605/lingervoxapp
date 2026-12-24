@@ -12,6 +12,7 @@ import {
 import { recordCatalog } from '../../data/recordCatalog';
 import { getFrameUrl } from '../../data/frames';
 import { richRecordCatalog } from '../../data/richRecordCatalog';
+import { useRecentRecords } from './RecentRecordsView';
 
 export const LivingPageView: React.FC = () => {
   const {
@@ -27,6 +28,7 @@ export const LivingPageView: React.FC = () => {
     scriptDraft,
     livesCollection,
   } = useApp();
+  const recentRecords = useRecentRecords();
 
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
 
@@ -220,15 +222,9 @@ export const LivingPageView: React.FC = () => {
 
   // Điển tịch vừa mở đọc (mới nhất trước)
   const continueRecordId = continueReading?.recordId;
-  for (const recId of bookshelfState?.recentItemIds || []) {
+  for (const { id: recId, title, subtitle } of recentRecords) {
     if (recentItems.length >= MAX_RECENT_ITEMS) break;
-    if (recId === continueRecordId || deletedIds.has(recId)) continue;
-    const ov = worldOverlayRecords[recId];
-    if (ov?.deleted) continue;
-    const rec = recordCatalog[recId];
-    const title = ov?.title || rec?.title;
-    if (!title) continue;
-    const subtitle = ov?.subtitle || rec?.subtitle || '';
+    if (recId === continueRecordId) continue;
     recentItems.push({
       id: `recent_${recId}`,
       title,
@@ -251,6 +247,10 @@ export const LivingPageView: React.FC = () => {
             : (featuredUpdatedRecord as any).recordId);
 
         return (
+          <div className="my-8">
+          <div className="text-sm text-[var(--color-ink-muted)] font-semibold mb-3">
+            {strings.t('Nét mực mới', 'New Ink')}
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -258,8 +258,8 @@ export const LivingPageView: React.FC = () => {
                 recordId: featuredRecId,
               })
             }
-            className={`flex w-full flex-col text-left group my-8 p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
-              featuredUpdatedImage ? 'min-h-[154px] sm:min-h-[168px]' : ''
+            className={`flex w-full flex-col text-left group p-6 rounded-2xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-md relative overflow-hidden ${
+              featuredUpdatedImage ? 'min-h-[140px] sm:min-h-[150px]' : ''
             }`}
           >
             <GrimoireCornerFiligree position="tl" />
@@ -270,7 +270,7 @@ export const LivingPageView: React.FC = () => {
             {featuredUpdatedImage && (
               <div
                 aria-hidden="true"
-                className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[142px] sm:h-[160px] pointer-events-none select-none overflow-hidden z-0 codex-card-art-mask"
+                className="absolute top-[4px] right-[4px] w-[54%] sm:w-[44%] max-w-[260px] h-[132px] sm:h-[142px] pointer-events-none select-none overflow-hidden z-0 codex-card-art-mask"
               >
                 <img
                   src={featuredUpdatedImage}
@@ -283,11 +283,6 @@ export const LivingPageView: React.FC = () => {
             )}
 
             <div className={`relative z-10 ${featuredUpdatedImage ? 'pr-[52%] sm:pr-[38%]' : ''}`}>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-sm text-[var(--color-astral-soft)] font-semibold">
-                  {strings.t('Nét mực mới', 'New Ink')}
-                </span>
-              </div>
               <h3 className="font-grimoire-title text-2xl sm:text-3xl leading-snug! font-bold text-[var(--color-ink)] mb-1 group-hover:text-[var(--color-astral)] transition-colors">
                 {featuredUpdatedRecord.title}
               </h3>
@@ -298,6 +293,7 @@ export const LivingPageView: React.FC = () => {
               )}
             </div>
           </button>
+          </div>
         );
       })()}
 
@@ -556,11 +552,11 @@ export const LivingPageView: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('bookshelf')}
+            onClick={() => navigate('home', 'home/recent')}
             className="p-3 rounded-lg bg-[var(--color-paper-sunken)]/60 cursor-pointer hover:bg-[var(--color-paper-sunken)] transition-colors"
           >
             <div className="font-reading text-2xl font-semibold text-[var(--color-ink)]">
-              {bookshelfState.recentItemIds.length}
+              {recentRecords.length}
             </div>
             <div className="text-xs text-[var(--color-ink-secondary)] mt-0.5">
               {strings.recent}
