@@ -1126,6 +1126,27 @@ html.dark::-webkit-scrollbar-corner,
     0 4px 16px -2px rgba(5, 7, 12, 0.48);
 }
 
+/* Ô thông báo: màu riêng để không chìm vào trang (mực đậm trên giấy, xanh đêm viền vàng trên nền tối) */
+.grimoire-double-frame.toast-ink {
+  --color-paper-raised: #3B3026;
+  --color-paper-card: #2F261E;
+  --color-ink: #F3E9DA;
+  --color-astral: #D3B47C;
+  --color-border: #8A7255;
+  border-color: var(--color-border);
+  box-shadow:
+    inset 0 0 0 3px var(--color-paper-card),
+    inset 0 0 0 4px var(--color-border);
+}
+
+.dark .grimoire-double-frame.toast-ink {
+  --color-paper-raised: #33406A;
+  --color-paper-card: #293456;
+  --color-ink: #E3E7F3;
+  --color-astral: #D3B87E;
+  --color-border: #A98F5C;
+}
+
 /* Antique 2D Flat Active Toggle Button */
 .grimoire-toggle-active {
   background-color: #D2C4B0 !important; /* Màu trà sữa nâu nhàn nhạt, không vàng */
