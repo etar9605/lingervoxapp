@@ -204,7 +204,7 @@ export const ToastNotification: React.FC<ToastNotificationProps> = ({
       }}
       className="fixed left-1/2 bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] md:bottom-24 z-[9999] pointer-events-auto select-none cursor-grab active:cursor-grabbing max-w-[88vw] sm:max-w-md w-max drop-shadow-lg"
     >
-      <div className="grimoire-double-frame bg-[var(--color-paper-raised)] px-5 pt-3.5 pb-4">
+      <div className="grimoire-double-frame toast-ink bg-[var(--color-paper-raised)] px-5 pt-3.5 pb-4">
         <GrimoireCornerFiligree position="tl" />
         <GrimoireCornerFiligree position="tr" />
         <GrimoireCornerFiligree position="bl" />
