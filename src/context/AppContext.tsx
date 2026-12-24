@@ -140,6 +140,7 @@ export interface RouteState {
   tab: 'home' | 'records' | 'scripts' | 'bookshelf';
   subpage?:
     | 'search'
+    | 'home/recent'
     | 'settings'
     | 'settings/backup'
     | 'settings/about'

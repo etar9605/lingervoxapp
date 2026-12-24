@@ -212,7 +212,7 @@ export const RecordsIndexView: React.FC = () => {
             onClick={() =>
               navigate('records', 'records/reader', {
                 recordId: latestProgress.recordId,
-                anchor: latestProgress.lastSectionId,
+                sectionId: latestProgress.lastSectionId,
               })
             }
             className="group relative flex items-center justify-between p-4 rounded-xl grimoire-double-frame bg-[var(--color-paper-card)] hover:bg-[var(--color-hover-bg)] hover:border-[var(--color-hover-border)] transition-all cursor-pointer shadow-xs hover:shadow-sm"
