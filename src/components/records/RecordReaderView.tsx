@@ -1482,13 +1482,19 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
             break;
           }
           case 'table': {
-            const rawHeaders = Array.isArray((block as any).headers) ? (block as any).headers : [];
-            const rawRows = Array.isArray((block as any).rows) ? (block as any).rows : [];
+            const useEn = readerLang === 'en';
+            // Ô tiếng Anh để trống thì dùng ô tiếng Việt
+            const pickEn = (vi: string[], en?: string[]) =>
+              useEn && en ? vi.map((cell, i) => en[i]?.trim() || cell) : vi;
+            const rawHeaders = Array.isArray(block.headers) ? pickEn(block.headers, block.headers_en) : [];
+            const rawRows = Array.isArray(block.rows)
+              ? block.rows.map((row, i) => pickEn(row, block.rows_en?.[i]))
+              : [];
             items.push({
               id: baseId,
               type: 'table',
-              title: (block as any).title,
-              caption: (block as any).caption,
+              title: (useEn && block.title_en?.trim()) || block.title,
+              caption: (useEn && block.caption_en?.trim()) || block.caption,
               headers: rawHeaders,
               rows: rawRows,
               sectionId: section.id,
