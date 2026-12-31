@@ -44,7 +44,7 @@ function getPlugin<T = any>(name: string): T | null {
 export type SaveFileResult = 'downloaded' | 'shared' | 'saved' | 'cancelled';
 
 /**
- * Lưu một tệp văn bản (vd. bản sao lưu .json) cho người dùng.
+ * Lưu một tệp văn bản (vd. bản sao lưu, tệp OC) cho người dùng.
  * - Trình duyệt: tải file về như cũ.
  * - APK Android: ghi file vào bộ nhớ app rồi mở bảng Chia sẻ của Android
  *   để người dùng lưu vào Files/Drive hoặc gửi qua Zalo, Messenger…
@@ -70,7 +70,7 @@ export async function saveTextFile(
       try {
         await Share.share({
           title: filename,
-          dialogTitle: 'Lưu hoặc gửi tệp sao lưu',
+          dialogTitle: 'Lưu hoặc gửi tệp',
           files: [written.uri],
         });
         return 'shared';

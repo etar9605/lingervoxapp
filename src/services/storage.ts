@@ -10,6 +10,7 @@ import canonicalWorldJson from '../data/worldCanonicalState.json';
 import { CODEX_RECORDS } from '../data/codex';
 import { registerDynamicFrames } from '../data/frames';
 import { parseVersionValue } from '../utils/worldVersion';
+import { newBearerCode } from '../utils/bearerCode';
 
 export const STORAGE_KEYS = {
   SCRIPTS_DRAFT: 'lingervox.scripts.draft',
@@ -64,7 +65,7 @@ export const DEFAULT_BOOKSHELF_STATE: BookshelfStateData = {
 
 export const DEFAULT_IDENTITY_STATE: IdentityStateData = {
   digitalIdentity: {
-    identityId: 'LVX-BEARER-001',
+    identityId: newBearerCode(),
     bearer: 'Bearer',
     title: 'Người gìn giữ ký ức',
     createdAt: new Date().toISOString(),

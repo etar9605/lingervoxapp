@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Plus, Feather, Trash2, ChevronRight, User, PenLine } from 'lucide-react';
+import { Plus, Feather, Trash2, ChevronRight, User, PenLine, Upload } from 'lucide-react';
 import {
   SectionLabel,
   LabelAction,
@@ -9,11 +9,12 @@ import {
   Thumb,
   ConfirmDialog,
   primaryBtn,
+  secondaryBtn,
   iconBtnDanger,
 } from '../common/PageKit';
 
 export const ScriptsIndexView: React.FC = () => {
-  const { strings, navigate, livesCollection, createLife, scriptDraft, deleteScriptDraft, showToast } = useApp();
+  const { strings, navigate, livesCollection, createLife, importOc, scriptDraft, deleteScriptDraft, showToast } = useApp();
 
   const [showDeleteScriptModal, setShowDeleteScriptModal] = useState(false);
 
@@ -28,6 +29,28 @@ export const ScriptsIndexView: React.FC = () => {
     navigate('scripts', 'scripts/life-profile', { lifeId: newId, edit: 'true' });
   };
 
+  const ocInputRef = useRef<HTMLInputElement>(null);
+  const handleOcFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { life, isNew } = importOc(await file.text());
+      showToast(
+        isNew
+          ? strings.t(`Đã thêm “${life.name}”`, `Added “${life.name}”`)
+          : strings.t(`“${life.name}” đã có trong máy`, `“${life.name}” is already on this device`)
+      );
+      navigate('scripts', 'scripts/life-profile', { lifeId: life.id });
+    } catch (err: any) {
+      showToast(
+        err?.name === 'QuotaExceededError'
+          ? strings.t('Bộ nhớ của app không đủ chỗ cho nhân vật này', 'Not enough app storage for this character')
+          : err?.message || strings.t('Không đọc được tệp', 'Could not read the file')
+      );
+    }
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-5 pt-6 pb-28 animate-fade-in space-y-8">
       {/* Nhân vật */}
@@ -35,22 +58,34 @@ export const ScriptsIndexView: React.FC = () => {
         <SectionLabel
           right={
             lives.length > 0 && (
-              <LabelAction onClick={handleCreateNewLife} icon={<Plus className="w-3.5 h-3.5" />}>
-                {strings.t('Mới', 'New')}
-              </LabelAction>
+              <div className="flex items-center gap-4">
+                <LabelAction onClick={() => ocInputRef.current?.click()} icon={<Upload className="w-3.5 h-3.5" />}>
+                  {strings.t('Nhập OC', 'Import OC')}
+                </LabelAction>
+                <LabelAction onClick={handleCreateNewLife} icon={<Plus className="w-3.5 h-3.5" />}>
+                  {strings.t('Mới', 'New')}
+                </LabelAction>
+              </div>
             )
           }
         >
           {strings.yourLives}
         </SectionLabel>
+        <input ref={ocInputRef} type="file" accept=".json,application/json" onChange={handleOcFile} className="hidden" />
 
         {lives.length === 0 ? (
           <EmptyNote
             action={
-              <button onClick={handleCreateNewLife} className={primaryBtn}>
-                <Plus className="w-3.5 h-3.5" />
-                <span>{strings.newLife}</span>
-              </button>
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <button onClick={() => ocInputRef.current?.click()} className={secondaryBtn}>
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{strings.t('Nhập OC', 'Import OC')}</span>
+                </button>
+                <button onClick={handleCreateNewLife} className={primaryBtn}>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{strings.newLife}</span>
+                </button>
+              </div>
             }
           >
             {strings.t('Chưa có nhân vật.', 'No lives yet.')}

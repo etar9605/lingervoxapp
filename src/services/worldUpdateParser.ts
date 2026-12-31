@@ -8,7 +8,7 @@ import {
 } from '../types';
 import { ACHIEVEMENTS, Achievement, AchievementUnlockType } from '../data/achievements';
 import { recordCatalog } from '../data/recordCatalog';
-import { fnv1a32 } from './backupService';
+import { fnv1a32 } from '../utils/fnv1a32';
 import { findRecordIdByName } from '../utils/relationshipResolver';
 import { registerDynamicFrames } from '../data/frames';
 import { saveOfflineCodexImageMap } from './offlineImageCache';

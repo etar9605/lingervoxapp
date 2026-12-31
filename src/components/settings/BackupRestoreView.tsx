@@ -17,7 +17,7 @@ import {
   validateBackup,
   restoreAtomically,
   mergeBackup,
-  isFromOtherBearer,
+  readBackupOwner,
   loadRecoverySnapshot,
   ValidatedBackup,
 } from '../../services/backupService';
@@ -40,6 +40,7 @@ export const BackupRestoreView: React.FC = () => {
     type: 'restore_choice' | 'rollback_snapshot' | 'delete_corrupt';
     title: string;
     description: string;
+    canMerge?: boolean;
   } | null>(null);
   const [pendingBackup, setPendingBackup] = useState<ValidatedBackup | null>(null);
 
@@ -93,26 +94,33 @@ export const BackupRestoreView: React.FC = () => {
     }
   };
 
-  /** Kiểm tra tệp rồi hỏi gộp hay thay thế; chưa đụng tới dữ liệu trong máy. */
+  /** Kiểm tra tệp rồi hỏi người dùng; chưa đụng tới dữ liệu trong máy. */
   const askRestore = (content: string) => {
     setStatusMessage(null);
     try {
       const backup = validateBackup(content);
-      const otherBearerNote = isFromOtherBearer(backup)
-        ? strings.t(
-            ' Tệp này của ký giả khác nên thành tựu và tiến độ đọc không được gộp.',
-            ' This file belongs to another scribe, so achievements and reading progress are not merged.'
-          )
-        : '';
+      const { isMine, name } = readBackupOwner(backup);
       setPendingBackup(backup);
-      setConfirmModal({
-        type: 'restore_choice',
-        title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
-        description: strings.t(
-          `Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.${otherBearerNote}\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.`,
-          `Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.${otherBearerNote}\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.`
-        ),
-      });
+      setConfirmModal(
+        isMine
+          ? {
+              type: 'restore_choice',
+              canMerge: true,
+              title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
+              description: strings.t(
+                'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.',
+                'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.'
+              ),
+            }
+          : {
+              type: 'restore_choice',
+              title: strings.t('Thay thế dữ liệu trong máy?', 'Replace the data on this device?'),
+              description: strings.t(
+                `Bản sao lưu này${name ? ` của “${name}”,` : ''} không thuộc ký giả đang ở máy này nên không gộp được.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp. Điển tịch không thay đổi.\n\nNếu chỉ muốn nhận nhân vật, hãy dùng tệp OC.`,
+                `This backup${name ? ` of “${name}”` : ''} does not belong to the scribe on this device, so it cannot be merged.\n\nReplace: delete the data on this device and use only the file. Records do not change.\n\nTo receive just a character, use an OC file.`
+              ),
+            }
+      );
     } catch (err: any) {
       setStatusMessage({
         type: 'error',
@@ -245,6 +253,9 @@ export const BackupRestoreView: React.FC = () => {
               </div>
               <div className="text-[11px] text-[var(--color-ink-muted)]">
                 {strings.t('Bản thảo · Nhân vật · Tàng thư · Tiến độ đọc · Danh tính', 'Scripts · Lives · Bookshelf · Progress · Identity')}
+              </div>
+              <div className="text-[11px] text-[var(--color-ink-muted)]">
+                {strings.t('Giữ riêng cho bạn. Muốn gửi nhân vật, hãy xuất tệp OC ở trang nhân vật.', 'Keep it private. To send a character, export an OC file from its page.')}
               </div>
             </div>
             <button onClick={handleExport} className={primaryBtn}>
@@ -394,9 +405,11 @@ export const BackupRestoreView: React.FC = () => {
                   <button onClick={() => void executeRestore('replace')} className={dangerBtn}>
                     {strings.t('Thay thế', 'Replace')}
                   </button>
-                  <button onClick={() => void executeRestore('merge')} className={primaryBtn}>
-                    {strings.t('Gộp', 'Merge')}
-                  </button>
+                  {confirmModal.canMerge && (
+                    <button onClick={() => void executeRestore('merge')} className={primaryBtn}>
+                      {strings.t('Gộp', 'Merge')}
+                    </button>
+                  )}
                 </>
               )}
               {confirmModal.type === 'delete_corrupt' && (

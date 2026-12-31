@@ -11,10 +11,11 @@ import {
 import { ACHIEVEMENTS } from '../data/achievements';
 import type { Achievement } from '../data/achievements';
 import { getFrameUrl } from '../data/frames';
+import { fnv1a32 } from '../utils/fnv1a32';
+import { upgradeBearerCode } from '../utils/bearerCode';
 import { initialLives } from '../data/initialLives';
 import type {
   BookshelfStateData,
-  DigitalIdentity,
   IdentityStateData,
   LifeProfile,
   LivesCollection,
@@ -24,6 +25,7 @@ import type {
 } from '../types';
 
 export const BACKUP_FORMAT = 'lingervox-backup';
+export const OC_FORMAT = 'lingervox-oc';
 export const BACKUP_SCHEMA_VERSION = 4;
 
 /** Không có điển tịch: điển tịch chỉ do Etar phát hành, tệp của người dùng không được đụng tới. */
@@ -59,22 +61,6 @@ export interface BackupPreview {
 export interface ValidatedBackup {
   preview: BackupPreview;
   userData: Record<string, string | null>;
-}
-
-export function fnv1a32(input: string): string {
-  const offset = 0x811c9dc5;
-  const prime = 0x01000193;
-
-  let hash = offset;
-  const encoder = new TextEncoder();
-  const bytes = encoder.encode(input);
-
-  for (let i = 0; i < bytes.length; i++) {
-    hash ^= bytes[i];
-    hash = Math.imul(hash, prime) >>> 0;
-  }
-
-  return hash.toString(16).padStart(8, '0');
 }
 
 function canonicalPayloadWithKeys(
@@ -142,7 +128,7 @@ export function sanitizeIdentityWithoutAuthority(source: string | null): string 
       ...identity,
       creatorCredential: null,
       digitalIdentity: {
-        identityId: String(di.identityId ?? '').replace(/^LVX-(DEMON|GUARDIAN)-/i, 'LVX-BEARER-'),
+        identityId: upgradeBearerCode(di.identityId, di.createdAt),
         bearer,
         title: 'Bearer',
         createdAt: di.createdAt,
@@ -207,6 +193,10 @@ export function validateBackup(source: string): ValidatedBackup {
 
   if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
     throw new Error('Backup phải là một JSON object.');
+  }
+
+  if (decoded.format === OC_FORMAT) {
+    throw new Error('Đây là tệp OC. Hãy nhập ở trang Bản thảo, mục Nhân vật.');
   }
 
   if (decoded.format !== BACKUP_FORMAT) {
@@ -388,15 +378,14 @@ function addMissing<T>(mine: T[], theirs: T[], keyOf: (item: T) => unknown): T[]
 function mergeLives(
   mine: LivesCollection,
   theirs: LivesCollection,
-  copyLabel: string,
-  isOwn: boolean
+  copyLabel: string
 ): LivesCollection {
   const lives = { ...mine.lives };
   const order = [...mine.order];
   const textOf = (life: LifeProfile) => JSON.stringify({ ...life, imported: undefined });
   for (const id of new Set([...theirs.order, ...Object.keys(theirs.lives)])) {
-    if (!theirs.lives[id]) continue;
-    const life = isOwn ? theirs.lives[id] : { ...theirs.lives[id], imported: true };
+    const life = theirs.lives[id];
+    if (!life) continue;
     const text = textOf(life);
     if (!lives[id]) {
       lives[id] = life;
@@ -464,57 +453,51 @@ function mergeReading(mine: RecordsRuntimeData, theirs: RecordsRuntimeData): Rec
   };
 }
 
-const isNamed = (di?: DigitalIdentity | null) =>
-  Boolean(di?.bearer) && !['Bearer', 'Ký giả'].includes(di!.bearer);
-
-/** Máy chưa có ký giả nào thì nhận hồ sơ trong tệp. */
-const takesProfile = (mine: IdentityStateData | null, theirs: IdentityStateData | null) =>
-  !mine?.creatorCredential && !isNamed(mine?.digitalIdentity) && isNamed(theirs?.digitalIdentity);
-
-/** Ngày tạo danh tính giữ nguyên khi đổi tên hay chuyển máy, nên dùng để nhận ra cùng một ký giả. */
-const isSameBearer = (mine: IdentityStateData | null, theirs: IdentityStateData | null) =>
-  Boolean(theirs?.digitalIdentity?.createdAt) &&
-  mine?.digitalIdentity?.createdAt === theirs?.digitalIdentity?.createdAt;
-
 function readIdentities(backup: ValidatedBackup) {
   const parse = (raw: string | null): IdentityStateData | null => JSON.parse(raw || 'null');
   const key = STORAGE_KEYS.IDENTITY_STATE;
-  const mine = parse(readLatestRaw(key));
-  const theirs = parse(sanitizeIdentityWithoutAuthority(backup.userData[key]));
-  return { mine, theirs, isOwn: isSameBearer(mine, theirs) || takesProfile(mine, theirs) };
+  return {
+    mine: parse(readLatestRaw(key)),
+    theirs: parse(sanitizeIdentityWithoutAuthority(backup.userData[key])),
+  };
 }
 
-/** Tệp có hồ sơ của một ký giả khác với người trong máy. */
-export function isFromOtherBearer(backup: ValidatedBackup): boolean {
-  const { theirs, isOwn } = readIdentities(backup);
-  return Boolean(theirs?.digitalIdentity) && !isOwn;
-}
-
-function mergeIdentity(
-  mine: IdentityStateData | null,
-  theirs: IdentityStateData
-): IdentityStateData {
+/** Bản sao lưu là của ai, và có phải của ký giả đang ở máy này không. */
+export function readBackupOwner(backup: ValidatedBackup): { name: string; isMine: boolean } {
+  const { mine, theirs } = readIdentities(backup);
   const me = mine?.digitalIdentity;
-  const them = theirs.digitalIdentity!;
-  if (!mine || !me) return theirs;
+  const code = theirs?.digitalIdentity?.identityId;
+  return {
+    name: theirs?.digitalIdentity?.bearer ?? '',
+    isMine: Boolean(code) && code === upgradeBearerCode(me?.identityId, me?.createdAt),
+  };
+}
+
+/** Giữ hồ sơ trong máy (kể cả danh vị), chỉ thêm thành tựu trong tệp. */
+function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): IdentityStateData {
   return {
     ...mine,
     digitalIdentity: {
-      ...(takesProfile(mine, theirs) ? them : me),
+      ...mine.digitalIdentity!,
       unlockedAchievements: [
-        ...new Set([...(me.unlockedAchievements ?? []), ...(them.unlockedAchievements ?? [])]),
+        ...new Set([
+          ...(mine.digitalIdentity!.unlockedAchievements ?? []),
+          ...(theirs.digitalIdentity!.unlockedAchievements ?? []),
+        ]),
       ],
     },
   };
 }
 
 /**
- * Thêm dữ liệu trong tệp vào dữ liệu trong máy, không bỏ gì đang có.
- * Cài đặt giữ theo máy. Tệp của ký giả khác không góp gì vào thành tựu của ký giả trong máy.
+ * Thêm dữ liệu trong bản sao lưu của chính ký giả này vào máy, không bỏ gì đang có.
+ * Cài đặt giữ theo máy. Bản sao lưu của người khác thì không gộp, kẻo cộng nhầm thành tựu của họ.
  */
 export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): Promise<void> {
+  if (!readBackupOwner(backup).isMine) {
+    throw new Error('Chỉ gộp được bản sao lưu của ký giả đang ở máy này.');
+  }
   const file = backup.userData;
-  const { mine, theirs, isOwn } = readIdentities(backup);
   const next: Record<string, string | null> = {};
   for (const key of ALLOWED_KEYS) next[key] = readLatestRaw(key);
 
@@ -523,14 +506,10 @@ export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): P
     next[key] = JSON.stringify(run(parseSaved(next[key], empty), parseSaved(file[key], empty)));
   };
 
-  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) =>
-    mergeLives(a, b, copyLabel, isOwn)
-  );
+  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) => mergeLives(a, b, copyLabel));
   merge(STORAGE_KEYS.BOOKSHELF_STATE, DEFAULT_BOOKSHELF_STATE, mergeBookshelf);
-  // Tiến độ đọc tự mở thành tựu, nên chỉ gộp của chính mình
-  if (isOwn) merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
+  merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
 
-  // shortcut: bản thảo của người khác vẫn tính cho thành tựu `write_script`, đánh dấu như nhân vật khi có thành tựu loại này
   const versionsOf = (raw: string | null): ScriptVersion[] => JSON.parse(raw || '[]');
   const { draft, versions } = mergeScripts(
     parseSaved(next[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
@@ -542,9 +521,8 @@ export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): P
   next[STORAGE_KEYS.SCRIPTS_DRAFT] = JSON.stringify(draft);
   next[STORAGE_KEYS.SCRIPTS_VERSIONS] = JSON.stringify(versions);
 
-  if (theirs && isOwn) {
-    next[STORAGE_KEYS.IDENTITY_STATE] = JSON.stringify(mergeIdentity(mine, theirs));
-  }
+  const { mine, theirs } = readIdentities(backup);
+  next[STORAGE_KEYS.IDENTITY_STATE] = JSON.stringify(mergeIdentity(mine!, theirs!));
 
   await commitUserData(next);
 }

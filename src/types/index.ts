@@ -296,7 +296,7 @@ export interface LifeProfile {
   events: LifeEvent[];
   images?: string[];
   featuredImage?: string;
-  /** Gộp từ tệp của người khác: không tính vào thành tựu của ký giả trong máy. */
+  /** Nhập từ tệp OC: không tính vào thành tựu của ký giả trong máy. */
   imported?: boolean;
 }
 

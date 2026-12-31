@@ -27,6 +27,8 @@ import {
   downloadAndVerifyOnlinePackage,
 } from '../services/worldSyncService';
 import { formatVersion, parseVersionValue } from '../utils/worldVersion';
+import { newBearerCode, upgradeBearerCode } from '../utils/bearerCode';
+import { addOc, readOcFile } from '../services/ocFile';
 import {
   STORAGE_KEYS,
   SAVE_FAILED_EVENT,
@@ -299,6 +301,8 @@ interface AppContextType {
   // Lives
   livesCollection: LivesCollection;
   createLife: () => string;
+  /** Thêm nhân vật từ nội dung tệp OC; ném lỗi nếu tệp không dùng được. */
+  importOc: (source: string) => { life: LifeProfile; isNew: boolean };
   updateLife: (lifeId: string, profile: LifeProfile) => void;
   deleteLife: (lifeId: string) => void;
   upsertLifeEvent: (lifeId: string, event: LifeEvent) => void;
@@ -396,6 +400,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const loaded = loadItem<IdentityStateData>(STORAGE_KEYS.IDENTITY_STATE, DEFAULT_IDENTITY_STATE);
     const legacyTitles = ['Huyết Nguyệt Thống Ngự', 'Phong Quang Huyết Nguyệt'];
     if (loaded.digitalIdentity) {
+      loaded.digitalIdentity.identityId = upgradeBearerCode(
+        loaded.digitalIdentity.identityId,
+        loaded.digitalIdentity.createdAt
+      ) || newBearerCode();
       if (legacyTitles.includes(loaded.digitalIdentity.achievementTitle || '')) {
         loaded.digitalIdentity.achievementTitle = 'Huyết Nguyệt Phong Quang';
       }
@@ -1092,7 +1100,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Identity methods
   const createDigitalIdentity = useCallback((bearer: string) => {
-    const id = `LVX-BEARER-${Math.floor(Math.random() * 900 + 100)}`;
+    const id = newBearerCode();
     const newId = {
       identityId: id,
       bearer,
@@ -1120,7 +1128,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }) => {
       setIdentity((prev) => {
         const trimmed = updates.bearer !== undefined ? updates.bearer.trim() : undefined;
-        const currentId = prev.digitalIdentity?.identityId || `LVX-BEARER-${Math.floor(Math.random() * 900 + 100)}`;
+        const currentId = prev.digitalIdentity?.identityId || newBearerCode();
         const newBearer = trimmed !== undefined ? (trimmed || (strings.isVietnamese ? 'Ký giả' : 'Bearer')) : (prev.digitalIdentity?.bearer || 'Ký giả');
         const newAvatarUrl = updates.avatarUrl !== undefined ? (updates.avatarUrl || undefined) : prev.digitalIdentity?.avatarUrl;
         const newAvatarFrame = updates.avatarFrame !== undefined ? (updates.avatarFrame || undefined) : prev.digitalIdentity?.avatarFrame;
@@ -1233,8 +1241,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ? 'huyet-nguyet-phong-quang'
           : rawFrameCode;
       const currentId =
-        identity.digitalIdentity?.identityId ||
-        `LVX-DEMON-${Math.floor(Math.random() * 9000 + 1000)}`;
+        identity.digitalIdentity?.identityId || newBearerCode();
 
       const guardianCred: CreatorCredential = {
         format: 'lingervox-demon-god-lgv',
@@ -1869,6 +1876,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
     return id;
   }, []);
+
+  const importOc = useCallback(
+    (source: string) => {
+      const { lives, id, isNew } = addOc(
+        livesCollection,
+        readOcFile(source),
+        strings.t('từ tệp', 'from file')
+      );
+      if (isNew) {
+        // Ghi thử trước: hết chỗ thì báo lỗi khi dữ liệu trong máy còn nguyên
+        localStorage.setItem(STORAGE_KEYS.LIVES_COLLECTION, JSON.stringify(lives));
+        setLivesCollection(lives);
+      }
+      return { life: lives.lives[id], isNew };
+    },
+    [livesCollection, strings]
+  );
 
   const updateLife = useCallback((lifeId: string, profile: LifeProfile) => {
     setLivesCollection((prev) => ({
@@ -2700,6 +2724,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       candidatesForTerm,
       livesCollection,
       createLife,
+      importOc,
       updateLife,
       deleteLife,
       upsertLifeEvent,
@@ -2776,6 +2801,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       candidatesForTerm,
       livesCollection,
       createLife,
+      importOc,
       updateLife,
       deleteLife,
       upsertLifeEvent,

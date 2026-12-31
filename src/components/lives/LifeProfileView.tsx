@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ChevronDown,
   Edit2,
+  Share2,
   Trash2,
   Clock,
   Star,
@@ -35,6 +36,8 @@ import { Collapse,
   iconBtn,
   iconBtnDanger,
 } from '../common/PageKit';
+import { buildOcFile } from '../../services/ocFile';
+import { saveTextFile } from '../../utils/nativePlatform';
 import { LifeEvent, LifeStage, LifeEventLink, LifeLinkedItem } from '../../types';
 import {
   LIFE_STAGE_ORDER,
@@ -234,6 +237,21 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
   const scriptLinksCount = scriptDraft.confirmedLinks.filter((l) => l.target.id === life.id).length;
   const containingCollections = bookshelfState.collections.filter((c) => c.itemIds.includes(life.id));
   const isBookmarked = bookshelfState.bookmarks.some((b) => b.itemId === life.id);
+
+  const handleExportOc = async () => {
+    try {
+      const { filename, content } = buildOcFile(life);
+      const result = await saveTextFile(filename, content);
+      if (result === 'cancelled') return;
+      showToast(
+        result === 'saved'
+          ? strings.t('Đã lưu tệp OC vào thư mục Documents', 'OC file saved to Documents')
+          : strings.t('Đã tạo tệp OC', 'OC file created')
+      );
+    } catch (err: any) {
+      showToast(`${strings.t('Không tạo được tệp', 'Export failed')}: ${err?.message || ''}`);
+    }
+  };
 
   const handleDeleteLife = () => {
     setShowDeleteConfirmModal(true);
@@ -487,6 +505,9 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
         <div className="flex items-center gap-0.5">
           <button onClick={() => setShowEditModal(true)} title={strings.editLife} className={iconBtn}>
             <Edit2 className="w-4 h-4" />
+          </button>
+          <button onClick={() => void handleExportOc()} title={strings.t('Xuất tệp OC', 'Export OC file')} className={iconBtn}>
+            <Share2 className="w-4 h-4" />
           </button>
           <button onClick={handleDeleteLife} title={strings.deleteLife} className={iconBtnDanger}>
             <Trash2 className="w-4 h-4" />

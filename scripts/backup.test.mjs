@@ -44,6 +44,9 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const backup = await vite.ssrLoadModule('/src/services/backupService.ts');
+const oc = await vite.ssrLoadModule('/src/services/ocFile.ts');
+const { upgradeBearerCode, newBearerCode } = await vite.ssrLoadModule('/src/utils/bearerCode.ts');
+const { fnv1a32 } = await vite.ssrLoadModule('/src/utils/fnv1a32.ts');
 const storage = await vite.ssrLoadModule('/src/services/storage.ts');
 const { parseVersionValue, formatVersion } = await vite.ssrLoadModule('/src/utils/worldVersion.ts');
 
@@ -152,35 +155,31 @@ test('gộp: giữ mọi thứ trong máy, thêm phần mới, bản khác nội
   assert.deepEqual(items, once, 'gộp lại cùng một tệp không sinh bản trùng');
 });
 
-test('gộp vào máy trống thì nhận bản thảo và danh tính trong tệp', async () => {
-  const file = fileFrom({ [DRAFT]: { title: 'Tệp', body: '' }, [IDENTITY]: { digitalIdentity: { bearer: 'Âm' } } });
-  await backup.mergeBackup(file, 'từ tệp');
-  assert.equal(read(DRAFT).title, 'Tệp');
-  assert.equal(read(IDENTITY).digitalIdentity.bearer, 'Âm');
-  assert.equal(localStorage.getItem(LIVES), null);
-});
+const me = (extra) => ({ digitalIdentity: { bearer: 'Tôi', createdAt: 't1', ...extra } });
 
 test('gộp không đủ chỗ hoặc tệp hỏng bên trong thì dữ liệu đang có còn nguyên', async () => {
-  const big = fileFrom({ [LIVES]: { lives: { b: { img: 'A'.repeat(3_000_000) } }, order: ['b'] } });
-  const current = lives('đang có', 3_000_000);
-  localStorage.setItem(LIVES, current);
+  const big = fileFrom({ [IDENTITY]: me(), [LIVES]: { lives: { b: { img: 'A'.repeat(3_000_000) } }, order: ['b'] } });
+  save({ [IDENTITY]: me() });
+  localStorage.setItem(LIVES, lives('đang có', 3_000_000));
+  const before = new Map(items);
   await assert.rejects(backup.mergeBackup(big, 'từ tệp'), /QuotaExceededError/);
-  await assert.rejects(backup.mergeBackup({ userData: { [LIVES]: '{hỏng' } }, 'từ tệp'));
-  assert.deepEqual([...items], [[LIVES, current]]);
+  await assert.rejects(backup.mergeBackup({ userData: { ...big.userData, [LIVES]: '{hỏng' } }, 'từ tệp'), /JSON/);
+  assert.deepEqual(items, before);
 });
 
 test('tệp sao lưu không kèm điển tịch, tệp cũ có kèm cũng không đổi được điển tịch', async () => {
   items.clear();
-  save({ [WORLD]: { worldVersion: 9 }, [DRAFT]: { title: 'trong máy', body: '' } });
+  save({ [WORLD]: { worldVersion: 9 }, [DRAFT]: { title: 'trong máy', body: '' }, [IDENTITY]: me() });
   const mine = localStorage.getItem(WORLD);
   assert.ok(!backup.encodeBackup(backup.buildBackup()).includes('world_updates'));
 
   // Tệp do bản app cũ tạo: có gói điển tịch và địa chỉ tải riêng, checksum hợp lệ
   const createdAt = '2026-01-01T00:00:00.000Z';
   const userData = Object.fromEntries([...backup.ALLOWED_KEYS, WORLD].sort().map((k) => [k, null]));
+  userData[IDENTITY] = JSON.stringify(me());
   userData[DRAFT] = JSON.stringify({ title: 'trong tệp', body: '' });
   userData[WORLD] = JSON.stringify({ worldVersion: 99, overlays: { record_x: {} }, remoteEndpointUrl: 'https://noi-khac.test' });
-  const checksum = backup.fnv1a32(JSON.stringify({ schemaVersion: 4, createdAt, userData }));
+  const checksum = fnv1a32(JSON.stringify({ schemaVersion: 4, createdAt, userData }));
   const old = backup.validateBackup(JSON.stringify({ format: 'lingervox-backup', schemaVersion: 4, createdAt, checksum, userData }));
 
   await backup.mergeBackup(old, 'từ tệp');
@@ -203,7 +202,7 @@ test('danh vị và mọi thứ nhờ tệp xác thực mà có không đi theo 
   items.clear();
   const { digitalIdentity: di, creatorCredential } = exported({
     digitalIdentity: {
-      identityId: 'LVX-DEMON-1234', bearer: 'Etar', title: 'Kẻ Khởi Nguyên', authorityLevel: 'Kẻ Khởi Nguyên', domain: 'Sao',
+      identityId: 'LVX-DEMON-1234', createdAt: 't1', bearer: 'Etar', title: 'Kẻ Khởi Nguyên', authorityLevel: 'Kẻ Khởi Nguyên', domain: 'Sao',
       greetingVi: 'Chào mừng trở lại, Kẻ Khởi Nguyên Etar.', authorities: ['bearer', 'creator'], avatarUrl: 'data:image/png;base64,AA',
       avatarFrame: HUYET_NGUYET, bookmarkId: 'ma-than-giang-lam', achievementTitle: 'Ma Thần Giáng Lâm',
       unlockedAchievements: ['ma-than-giang-lam', 'huyet-nguyet-phong-quang', 'ke-det-anh-sao', 'hoang-kim-an-ky'],
@@ -213,7 +212,7 @@ test('danh vị và mọi thứ nhờ tệp xác thực mà có không đi theo 
   });
   assert.equal(creatorCredential, null);
   assert.deepEqual(di, {
-    identityId: 'LVX-BEARER-1234', bearer: 'Etar', title: 'Bearer', authorities: ['bearer'],
+    identityId: upgradeBearerCode('', 't1'), createdAt: 't1', bearer: 'Etar', title: 'Bearer', authorities: ['bearer'],
     greetingVi: 'Chào mừng trở lại, Etar.', greetingEn: 'Welcome back, Etar.',
     avatarUrl: 'data:image/png;base64,AA', unlockedAchievements: ['hoang-kim-an-ky'],
   });
@@ -232,51 +231,100 @@ test('tên, thành tựu và khung của ký giả đi theo tệp; thành tựu 
   assert.equal(exported(profile({ avatarFrame: 'none' })).digitalIdentity.avatarFrame, 'none');
 
   const file = fileFrom({ [IDENTITY]: profile() });
-  save({ [IDENTITY]: { digitalIdentity: { bearer: 'Bearer', unlockedAchievements: ['chu-but-sinh-menh'] } } });
-  await backup.mergeBackup(file, 'từ tệp');
-  const fresh = read(IDENTITY).digitalIdentity;
-  assert.deepEqual([fresh.bearer, fresh.avatarFrame], ['Âm', 'ke-det-anh-sao'], 'máy chưa đặt tên thì nhận hồ sơ');
-  assert.deepEqual(fresh.unlockedAchievements, ['chu-but-sinh-menh', 'ke-det-anh-sao', 'moi']);
+  await backup.restoreAtomically(file);
+  const moved = read(IDENTITY).digitalIdentity;
+  assert.deepEqual([moved.bearer, moved.avatarFrame], ['Âm', 'ke-det-anh-sao'], 'chuyển máy thì nhận hồ sơ');
 });
 
-test('gộp tệp của ký giả khác: nhận nhân vật nhưng không góp gì vào thành tựu', async () => {
-  const oc = (id) => ({ id, name: id });
-  const file = fileFrom({
-    [IDENTITY]: { digitalIdentity: { bearer: 'Người khác', createdAt: 't2', unlockedAchievements: ['ke-det-anh-sao'] } },
-    [LIVES]: { lives: { theirs: oc('theirs'), shared: oc('shared') }, order: ['theirs', 'shared'] },
-    [READING]: { progress: { r: { recordId: 'r', updatedAt: '2026-01-01', lastSectionId: 's' } } },
-  });
-  const me = { digitalIdentity: { bearer: 'Tôi', createdAt: 't1', unlockedAchievements: ['a'] } };
-  save({ [IDENTITY]: me, [LIVES]: { lives: { shared: oc('shared') }, order: ['shared'] }, [READING]: { progress: {} } });
-  assert.equal(backup.isFromOtherBearer(file), true);
-  for (let i = 0; i < 2; i++) {
-    await backup.mergeBackup(file, 'từ tệp');
-    assert.deepEqual(read(IDENTITY), me);
-    assert.deepEqual(read(READING), { progress: {} });
-    assert.deepEqual(read(LIVES), { lives: { shared: oc('shared'), theirs: { ...oc('theirs'), imported: true } }, order: ['shared', 'theirs'] });
+test('mỗi ký giả một mã; mã cũ trùng nhau được đổi theo ngày tạo, tệp cũ vẫn nhận ra chủ', () => {
+  const form = /^LVX-BEARER-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+  const codes = Array.from({ length: 1000 }, (_, i) => upgradeBearerCode('LVX-BEARER-001', new Date(1.78e12 + i).toISOString()));
+  assert.equal(new Set(codes).size, 1000);
+  assert.ok([...codes, newBearerCode()].every((c) => form.test(c)));
+  assert.notEqual(newBearerCode(), newBearerCode());
+  assert.equal(upgradeBearerCode(codes[0], 'ngày khác'), codes[0], 'mã mới giữ nguyên');
+  assert.equal(upgradeBearerCode('LVX-BEARER-001', undefined), '');
+
+  const old = { userData: { [IDENTITY]: JSON.stringify(me({ identityId: 'LVX-BEARER-001', bearer: 'Tên cũ' })) } };
+  items.clear();
+  save({ [IDENTITY]: me({ identityId: upgradeBearerCode('LVX-BEARER-001', 't1') }) });
+  assert.deepEqual(backup.readBackupOwner(old), { name: 'Tên cũ', isMine: true });
+  save({ [IDENTITY]: me({ identityId: 'LVX-BEARER-001', createdAt: 't2' }) });
+  assert.equal(backup.readBackupOwner(old).isMine, false, 'cùng mã 001 nhưng khác người');
+});
+
+test('bản sao lưu của ký giả khác, không rõ chủ, hay máy chưa có danh tính thì không gộp', async () => {
+  const theirs = fileFrom({ [IDENTITY]: me({ createdAt: 't2', unlockedAchievements: ['ke-det-anh-sao'] }), [LIVES]: { lives: { x: { id: 'x' } }, order: ['x'] } });
+  const unknown = { userData: { [LIVES]: theirs.userData[LIVES] } };
+  const noDate = { userData: { [IDENTITY]: JSON.stringify({ digitalIdentity: { bearer: 'X' } }) } };
+  for (const device of [{ [IDENTITY]: me() }, { [IDENTITY]: { digitalIdentity: { bearer: 'X' } } }, {}]) {
+    items.clear();
+    save(device);
+    const before = new Map(items);
+    for (const file of [theirs, unknown, noDate]) await assert.rejects(backup.mergeBackup(file, 'từ tệp'), /Chỉ gộp được/);
+    assert.deepEqual(items, before);
   }
-
-  // Tệp chỉ có OC, không có hồ sơ: vẫn không phải nhân vật tự tạo
-  const ocOnly = { userData: { [LIVES]: JSON.stringify({ lives: { x: oc('x') }, order: ['x'] }) } };
-  assert.equal(backup.isFromOtherBearer(ocOnly), false);
-  await backup.mergeBackup(ocOnly, 'từ tệp');
-  assert.equal(read(LIVES).lives.x.imported, true);
-
-  // Hai máy đều chưa đặt tên thì không coi là một người
-  save({ [IDENTITY]: { digitalIdentity: { bearer: 'Bearer', createdAt: 't3' } } });
-  const unnamed = { userData: { [IDENTITY]: JSON.stringify({ digitalIdentity: { bearer: 'Bearer', createdAt: 't4', unlockedAchievements: ['ke-det-anh-sao'] } }) } };
-  await backup.mergeBackup(unnamed, 'từ tệp');
-  assert.equal(read(IDENTITY).digitalIdentity.unlockedAchievements, undefined);
 });
 
 test('tệp chế sẵn không đưa được danh vị vào máy', async () => {
-  const forged = { creatorCredential: { keyId: 'giả', authorityLevel: 'Kẻ Khởi Nguyên' }, digitalIdentity: { bearer: 'X', unlockedAchievements: 5 } };
+  const forged = { creatorCredential: { keyId: 'giả', authorityLevel: 'Kẻ Khởi Nguyên' }, digitalIdentity: { bearer: 'X', createdAt: 't1', unlockedAchievements: ['ma-than-giang-lam'] } };
   const file = { userData: { [IDENTITY]: JSON.stringify(forged) } };
   for (const load of [backup.restoreAtomically, (f) => backup.mergeBackup(f, 'từ tệp')]) {
     items.clear();
+    save({ [IDENTITY]: me() });
     await load(file);
-    assert.ok(!(localStorage.getItem(IDENTITY) ?? '').includes('giả'));
+    assert.doesNotMatch(localStorage.getItem(IDENTITY), /giả|Khởi Nguyên|ma-than/);
   }
+  const broken = { userData: { [IDENTITY]: JSON.stringify({ ...forged, digitalIdentity: { unlockedAchievements: 5 } }) } };
+  await backup.restoreAtomically(broken);
+  assert.equal(localStorage.getItem(IDENTITY), null);
+});
+
+const PIC = 'data:image/png;base64,AA';
+const life = (extra) => ({
+  id: 'life_1', name: 'Tô Dư Âm', age: '23', ignoredLinkIds: ['script_draft'], images: [PIC], featuredImage: PIC,
+  linkedItems: [{ targetId: 'record_x', label: 'X', targetType: 'record' }, { targetId: 'script_draft', label: 'Bản thảo riêng', targetType: 'script' }],
+  events: [{ id: 'ev_1', title: 'Mở đầu', stage: 'finale', placementType: 'relative', links: [{ targetId: 'life_2', label: 'Nhân vật khác', typeLabel: '' }, { targetId: 'record_y', label: 'Y', typeLabel: 'Điển tịch' }] }],
+  ...extra,
+});
+
+test('tệp OC chỉ có nhân vật, nhập vào thì không tính thành tựu và không sinh bản trùng', () => {
+  const { filename, content } = oc.buildOcFile(life());
+  assert.equal(filename, 'lingervox-oc-to-du-am.json');
+  assert.equal(oc.buildOcFile(life({ name: '../?' })).filename, 'lingervox-oc-nhan-vat.json');
+  assert.deepEqual(Object.keys(JSON.parse(content)), ['format', 'schemaVersion', 'life']);
+  assert.doesNotMatch(content, /Bản thảo riêng|Nhân vật khác|script_draft/);
+
+  const got = oc.readOcFile(content);
+  const own = { lives: { life_1: life() }, order: ['life_1'] };
+  assert.deepEqual(oc.addOc(own, got, 'từ tệp'), { lives: own, id: 'life_1', isNew: false }, 'chính nhân vật của mình');
+
+  const fresh = oc.addOc({ lives: {}, order: [] }, got, 'từ tệp');
+  const added = fresh.lives.lives.life_1;
+  assert.deepEqual([fresh.isNew, added.imported, added.featuredImage, added.events[0].stage], [true, true, PIC, 'finale']);
+  assert.deepEqual([added.linkedItems.map((l) => l.targetId), added.events[0].links.map((l) => l.targetId)], [['record_x'], ['record_y']]);
+  assert.equal(oc.addOc(fresh.lives, got, 'từ tệp').isNew, false);
+
+  const edited = { lives: { life_1: life({ age: '24' }) }, order: ['life_1'] };
+  const both = oc.addOc(edited, got, 'từ tệp');
+  assert.deepEqual(both.lives.order.map((id) => [both.lives.lives[id].name, both.lives.lives[id].age]), [['Tô Dư Âm', '24'], ['Tô Dư Âm (từ tệp)', '23']]);
+  assert.equal(oc.addOc(both.lives, got, 'từ tệp').isNew, false);
+});
+
+test('tệp OC bị sửa không đưa được thứ lạ vào máy, và hai loại tệp chỉ đúng chỗ cho nhau', () => {
+  const file = (data) => JSON.stringify({ format: 'lingervox-oc', schemaVersion: 1, life: data });
+  const got = oc.readOcFile(file({
+    id: '__proto__', name: 5, extra: 'lạ', imported: false, images: ['https://noi-khac.test/a.png', '//noi-khac.test/a.png', '/\\noi-khac.test', 7, '/assets/a.webp'],
+    featuredImage: 'https://noi-khac.test/a.png', relationships: 'x', linkedItems: [null, {}], events: [null, { stage: 'lạ', placementType: 1, orderIndex: 'x', links: {} }],
+  }));
+  assert.match(got.id, /^life_[0-9a-f]{8}$/);
+  assert.deepEqual([got.name, got.images, got.featuredImage, got.relationships, got.linkedItems], ['', ['/assets/a.webp'], '', [], []]);
+  assert.deepEqual([got.extra, got.imported, got.events.length, got.events[0].stage, got.events[0].links], [undefined, undefined, 1, 'prologue', []]);
+
+  items.clear();
+  assert.throws(() => oc.readOcFile(backup.encodeBackup(backup.buildBackup())), /bản sao lưu cá nhân/);
+  assert.throws(() => backup.validateBackup(file(life())), /Đây là tệp OC/);
+  for (const bad of ['{', 'null', '[]', '{}', file(null), file(life()).replace('"schemaVersion":1', '"schemaVersion":2')]) assert.throws(() => oc.readOcFile(bad), Error);
 });
 
 test('tệp sao lưu bị sửa thì từ chối', () => {
