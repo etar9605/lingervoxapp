@@ -17,6 +17,7 @@ import {
   validateBackup,
   restoreAtomically,
   mergeBackup,
+  isFromOtherBearer,
   loadRecoverySnapshot,
   ValidatedBackup,
 } from '../../services/backupService';
@@ -96,13 +97,20 @@ export const BackupRestoreView: React.FC = () => {
   const askRestore = (content: string) => {
     setStatusMessage(null);
     try {
-      setPendingBackup(validateBackup(content));
+      const backup = validateBackup(content);
+      const otherBearerNote = isFromOtherBearer(backup)
+        ? strings.t(
+            ' Tệp này của ký giả khác nên thành tựu và tiến độ đọc không được gộp.',
+            ' This file belongs to another scribe, so achievements and reading progress are not merged.'
+          )
+        : '';
+      setPendingBackup(backup);
       setConfirmModal({
         type: 'restore_choice',
         title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
         description: strings.t(
-          'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.',
-          'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.'
+          `Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.${otherBearerNote}\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.`,
+          `Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.${otherBearerNote}\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.`
         ),
       });
     } catch (err: any) {

@@ -296,6 +296,8 @@ export interface LifeProfile {
   events: LifeEvent[];
   images?: string[];
   featuredImage?: string;
+  /** Gộp từ tệp của người khác: không tính vào thành tựu của ký giả trong máy. */
+  imported?: boolean;
 }
 
 export interface LivesCollection {

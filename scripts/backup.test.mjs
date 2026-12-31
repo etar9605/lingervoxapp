@@ -110,7 +110,7 @@ test('gộp: giữ mọi thứ trong máy, thêm phần mới, bản khác nội
       recentItemIds: ['y'],
     },
     [READING]: { progress: { old: progress('2026-01-01', 1), newer: progress('2026-01-05', 5) } },
-    [IDENTITY]: { digitalIdentity: { bearer: 'Khác', unlockedAchievements: ['b', 'ma-than-giang-lam'] } },
+    [IDENTITY]: { digitalIdentity: { bearer: 'Tên cũ', createdAt: 't1', unlockedAchievements: ['b', 'ma-than-giang-lam'] } },
     'lingervox.settings': { appearance: 'dark' },
     [WORLD]: { worldVersion: 1 },
   });
@@ -124,7 +124,7 @@ test('gộp: giữ mọi thứ trong máy, thêm phần mới, bản khác nội
     [VERSIONS]: [{ id: 'v1', createdAt: '2026-01-01T00:00:00Z' }],
     [SHELF]: { collections: [{ id: 'c', name: 'Tên máy', itemIds: ['x', 'z'] }], bookmarks: [{ id: 'b1', itemId: 'x' }], recentItemIds: ['x'] },
     [READING]: { progress: { old: progress('2026-01-02', 2), newer: progress('2026-01-02', 2) } },
-    [IDENTITY]: { digitalIdentity: { bearer: 'Tôi', title: 'Tân Thần', unlockedAchievements: ['a'] }, creatorCredential: { keyId: 'k' } },
+    [IDENTITY]: { digitalIdentity: { bearer: 'Tôi', createdAt: 't1', title: 'Tân Thần', unlockedAchievements: ['a'] }, creatorCredential: { keyId: 'k' } },
     'lingervox.settings': { appearance: 'light' },
     [WORLD]: { worldVersion: 9 },
   };
@@ -143,7 +143,7 @@ test('gộp: giữ mọi thứ trong máy, thêm phần mới, bản khác nội
   const { old, newer } = read(READING).progress;
   assert.deepEqual([old.scrollOffset, newer.scrollOffset], [2, 5]);
   const identity = read(IDENTITY);
-  assert.deepEqual(identity.digitalIdentity, { bearer: 'Tôi', title: 'Tân Thần', unlockedAchievements: ['a', 'b'] });
+  assert.deepEqual(identity.digitalIdentity, { bearer: 'Tôi', createdAt: 't1', title: 'Tân Thần', unlockedAchievements: ['a', 'b'] });
   assert.deepEqual(identity.creatorCredential, { keyId: 'k' });
   assert.deepEqual([read('lingervox.settings'), read(WORLD)], [mine['lingervox.settings'], mine[WORLD]]);
 
@@ -237,6 +237,36 @@ test('tên, thành tựu và khung của ký giả đi theo tệp; thành tựu 
   const fresh = read(IDENTITY).digitalIdentity;
   assert.deepEqual([fresh.bearer, fresh.avatarFrame], ['Âm', 'ke-det-anh-sao'], 'máy chưa đặt tên thì nhận hồ sơ');
   assert.deepEqual(fresh.unlockedAchievements, ['chu-but-sinh-menh', 'ke-det-anh-sao', 'moi']);
+});
+
+test('gộp tệp của ký giả khác: nhận nhân vật nhưng không góp gì vào thành tựu', async () => {
+  const oc = (id) => ({ id, name: id });
+  const file = fileFrom({
+    [IDENTITY]: { digitalIdentity: { bearer: 'Người khác', createdAt: 't2', unlockedAchievements: ['ke-det-anh-sao'] } },
+    [LIVES]: { lives: { theirs: oc('theirs'), shared: oc('shared') }, order: ['theirs', 'shared'] },
+    [READING]: { progress: { r: { recordId: 'r', updatedAt: '2026-01-01', lastSectionId: 's' } } },
+  });
+  const me = { digitalIdentity: { bearer: 'Tôi', createdAt: 't1', unlockedAchievements: ['a'] } };
+  save({ [IDENTITY]: me, [LIVES]: { lives: { shared: oc('shared') }, order: ['shared'] }, [READING]: { progress: {} } });
+  assert.equal(backup.isFromOtherBearer(file), true);
+  for (let i = 0; i < 2; i++) {
+    await backup.mergeBackup(file, 'từ tệp');
+    assert.deepEqual(read(IDENTITY), me);
+    assert.deepEqual(read(READING), { progress: {} });
+    assert.deepEqual(read(LIVES), { lives: { shared: oc('shared'), theirs: { ...oc('theirs'), imported: true } }, order: ['shared', 'theirs'] });
+  }
+
+  // Tệp chỉ có OC, không có hồ sơ: vẫn không phải nhân vật tự tạo
+  const ocOnly = { userData: { [LIVES]: JSON.stringify({ lives: { x: oc('x') }, order: ['x'] }) } };
+  assert.equal(backup.isFromOtherBearer(ocOnly), false);
+  await backup.mergeBackup(ocOnly, 'từ tệp');
+  assert.equal(read(LIVES).lives.x.imported, true);
+
+  // Hai máy đều chưa đặt tên thì không coi là một người
+  save({ [IDENTITY]: { digitalIdentity: { bearer: 'Bearer', createdAt: 't3' } } });
+  const unnamed = { userData: { [IDENTITY]: JSON.stringify({ digitalIdentity: { bearer: 'Bearer', createdAt: 't4', unlockedAchievements: ['ke-det-anh-sao'] } }) } };
+  await backup.mergeBackup(unnamed, 'từ tệp');
+  assert.equal(read(IDENTITY).digitalIdentity.unlockedAchievements, undefined);
 });
 
 test('tệp chế sẵn không đưa được danh vị vào máy', async () => {

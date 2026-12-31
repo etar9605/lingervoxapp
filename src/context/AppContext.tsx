@@ -1367,7 +1367,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .map((p) => p.recordId);
 
     // Điển tịch mà từng OC (nhân vật Sinh Mệnh) đã liên kết: liên kết đã xác nhận + liên kết trong sự kiện
-    const lifeLinkedRecordIds: string[][] = Object.values(livesCollection.lives || {}).map((life: LifeProfile) => {
+    const ownLives = Object.values(livesCollection.lives || {}).filter((life) => !life.imported);
+    const lifeLinkedRecordIds: string[][] = ownLives.map((life: LifeProfile) => {
       const ignored = new Set(life.ignoredLinkIds || []);
       const ids = new Set<string>();
       for (const item of life.linkedItems || []) {
@@ -1383,7 +1384,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return Array.from(ids);
     });
 
-    const lifeCount = livesCollection.order?.length || 0;
+    const lifeCount = ownLives.length;
     const hasScriptText = Boolean(scriptDraft.body?.trim());
     const scriptLinkCount = scriptDraft.confirmedLinks?.length || 0;
     const isGuardian = identity.creatorCredential?.authorityLevel === 'Giám Hộ';
@@ -1503,7 +1504,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     worldUpdates.deletedRecordIds,
     getRecordThemeWeight,
     livesCollection.lives,
-    livesCollection.order,
     scriptDraft.body,
     scriptDraft.confirmedLinks,
     allAchievements,

@@ -14,7 +14,9 @@ import { getFrameUrl } from '../data/frames';
 import { initialLives } from '../data/initialLives';
 import type {
   BookshelfStateData,
+  DigitalIdentity,
   IdentityStateData,
+  LifeProfile,
   LivesCollection,
   RecordsRuntimeData,
   ScriptDraft,
@@ -386,14 +388,16 @@ function addMissing<T>(mine: T[], theirs: T[], keyOf: (item: T) => unknown): T[]
 function mergeLives(
   mine: LivesCollection,
   theirs: LivesCollection,
-  copyLabel: string
+  copyLabel: string,
+  isOwn: boolean
 ): LivesCollection {
   const lives = { ...mine.lives };
   const order = [...mine.order];
+  const textOf = (life: LifeProfile) => JSON.stringify({ ...life, imported: undefined });
   for (const id of new Set([...theirs.order, ...Object.keys(theirs.lives)])) {
-    const life = theirs.lives[id];
-    if (!life) continue;
-    const text = JSON.stringify(life);
+    if (!theirs.lives[id]) continue;
+    const life = isOwn ? theirs.lives[id] : { ...theirs.lives[id], imported: true };
+    const text = textOf(life);
     if (!lives[id]) {
       lives[id] = life;
       order.push(id);
@@ -401,7 +405,7 @@ function mergeLives(
     }
     // Mã bản sao lấy từ nội dung: gộp lại cùng một tệp không sinh thêm bản nữa
     const copyId = `${id}_${fnv1a32(text)}`;
-    if (JSON.stringify(lives[id]) === text || lives[copyId]) continue;
+    if (textOf(lives[id]) === text || lives[copyId]) continue;
     lives[copyId] = { ...life, id: copyId, name: `${life.name} (${copyLabel})` };
     order.push(copyId);
   }
@@ -460,17 +464,43 @@ function mergeReading(mine: RecordsRuntimeData, theirs: RecordsRuntimeData): Rec
   };
 }
 
-/** Máy chưa đặt tên ký giả thì nhận hồ sơ trong tệp; đã có thì giữ nguyên, chỉ thêm thành tựu. */
-function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): IdentityStateData {
-  const me = mine.digitalIdentity;
-  const them = theirs.digitalIdentity;
-  if (!me) return theirs;
-  if (!them) return mine;
-  const isUnnamed = !mine.creatorCredential && ['Bearer', 'Ký giả'].includes(me.bearer);
+const isNamed = (di?: DigitalIdentity | null) =>
+  Boolean(di?.bearer) && !['Bearer', 'Ký giả'].includes(di!.bearer);
+
+/** Máy chưa có ký giả nào thì nhận hồ sơ trong tệp. */
+const takesProfile = (mine: IdentityStateData | null, theirs: IdentityStateData | null) =>
+  !mine?.creatorCredential && !isNamed(mine?.digitalIdentity) && isNamed(theirs?.digitalIdentity);
+
+/** Ngày tạo danh tính giữ nguyên khi đổi tên hay chuyển máy, nên dùng để nhận ra cùng một ký giả. */
+const isSameBearer = (mine: IdentityStateData | null, theirs: IdentityStateData | null) =>
+  Boolean(theirs?.digitalIdentity?.createdAt) &&
+  mine?.digitalIdentity?.createdAt === theirs?.digitalIdentity?.createdAt;
+
+function readIdentities(backup: ValidatedBackup) {
+  const parse = (raw: string | null): IdentityStateData | null => JSON.parse(raw || 'null');
+  const key = STORAGE_KEYS.IDENTITY_STATE;
+  const mine = parse(readLatestRaw(key));
+  const theirs = parse(sanitizeIdentityWithoutAuthority(backup.userData[key]));
+  return { mine, theirs, isOwn: isSameBearer(mine, theirs) || takesProfile(mine, theirs) };
+}
+
+/** Tệp có hồ sơ của một ký giả khác với người trong máy. */
+export function isFromOtherBearer(backup: ValidatedBackup): boolean {
+  const { theirs, isOwn } = readIdentities(backup);
+  return Boolean(theirs?.digitalIdentity) && !isOwn;
+}
+
+function mergeIdentity(
+  mine: IdentityStateData | null,
+  theirs: IdentityStateData
+): IdentityStateData {
+  const me = mine?.digitalIdentity;
+  const them = theirs.digitalIdentity!;
+  if (!mine || !me) return theirs;
   return {
     ...mine,
     digitalIdentity: {
-      ...(isUnnamed ? them : me),
+      ...(takesProfile(mine, theirs) ? them : me),
       unlockedAchievements: [
         ...new Set([...(me.unlockedAchievements ?? []), ...(them.unlockedAchievements ?? [])]),
       ],
@@ -480,10 +510,11 @@ function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): Iden
 
 /**
  * Thêm dữ liệu trong tệp vào dữ liệu trong máy, không bỏ gì đang có.
- * Cài đặt giữ theo máy.
+ * Cài đặt giữ theo máy. Tệp của ký giả khác không góp gì vào thành tựu của ký giả trong máy.
  */
 export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): Promise<void> {
   const file = backup.userData;
+  const { mine, theirs, isOwn } = readIdentities(backup);
   const next: Record<string, string | null> = {};
   for (const key of ALLOWED_KEYS) next[key] = readLatestRaw(key);
 
@@ -492,10 +523,14 @@ export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): P
     next[key] = JSON.stringify(run(parseSaved(next[key], empty), parseSaved(file[key], empty)));
   };
 
-  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) => mergeLives(a, b, copyLabel));
+  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) =>
+    mergeLives(a, b, copyLabel, isOwn)
+  );
   merge(STORAGE_KEYS.BOOKSHELF_STATE, DEFAULT_BOOKSHELF_STATE, mergeBookshelf);
-  merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
+  // Tiến độ đọc tự mở thành tựu, nên chỉ gộp của chính mình
+  if (isOwn) merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
 
+  // shortcut: bản thảo của người khác vẫn tính cho thành tựu `write_script`, đánh dấu như nhân vật khi có thành tựu loại này
   const versionsOf = (raw: string | null): ScriptVersion[] => JSON.parse(raw || '[]');
   const { draft, versions } = mergeScripts(
     parseSaved(next[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
@@ -507,12 +542,8 @@ export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): P
   next[STORAGE_KEYS.SCRIPTS_DRAFT] = JSON.stringify(draft);
   next[STORAGE_KEYS.SCRIPTS_VERSIONS] = JSON.stringify(versions);
 
-  const theirIdentity = sanitizeIdentityWithoutAuthority(file[STORAGE_KEYS.IDENTITY_STATE]);
-  if (theirIdentity) {
-    const myIdentity = next[STORAGE_KEYS.IDENTITY_STATE];
-    next[STORAGE_KEYS.IDENTITY_STATE] = myIdentity
-      ? JSON.stringify(mergeIdentity(JSON.parse(myIdentity), JSON.parse(theirIdentity)))
-      : theirIdentity;
+  if (theirs && isOwn) {
+    next[STORAGE_KEYS.IDENTITY_STATE] = JSON.stringify(mergeIdentity(mine, theirs));
   }
 
   await commitUserData(next);
