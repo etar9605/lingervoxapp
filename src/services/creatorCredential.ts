@@ -40,6 +40,13 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     allowedAuthorities: ['bearer', 'editor'],
     maxAuthorityLevel: 'Tân Thần',
   },
+  // 5. Nai — Tân Thần (được tặng sẵn thành tựu và khung Kẻ Dệt Ánh Sao)
+  'a929913b5c29278356a6996c5370e9e1c0f9f91c0d7efc643b0d953f53d345c3': {
+    bearer: 'Nai',
+    deityTitle: 'Tân Thần',
+    allowedAuthorities: ['bearer', 'editor'],
+    maxAuthorityLevel: 'Tân Thần',
+  },
 };
 
 function decodeStrictBase64(input: string): Uint8Array<ArrayBuffer> | null {
