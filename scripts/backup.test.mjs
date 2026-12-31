@@ -220,20 +220,23 @@ test('danh vị và mọi thứ nhờ tệp xác thực mà có không đi theo 
 
 test('tên, thành tựu và khung của ký giả đi theo tệp; thành tựu danh vị Etar phát hành thêm thì không', async () => {
   const profile = (extra) => ({
-    digitalIdentity: { identityId: 'LVX-BEARER-7', bearer: 'Âm', avatarFrame: ANH_SAO, bookmarkId: 'ke-det-anh-sao', achievementTitle: 'Kẻ Dệt Ánh Sao', unlockedAchievements: ['ke-det-anh-sao', 'moi'], ...extra },
+    digitalIdentity: { identityId: 'LVX-BEARER-7', bearer: 'Âm', avatarFrame: '/khung-rieng.webp', bookmarkId: 'rieng', achievementTitle: 'Riêng', unlockedAchievements: ['rieng', 'moi', 'ke-det-anh-sao'], ...extra },
   });
   items.clear();
-  save({ [WORLD]: { achievements: { moi: { id: 'moi', title: 'Mới', frameUrl: '/khung-moi.webp', unlockCondition: { type: 'guardian_lgv' } } } } });
+  const world = { [WORLD]: { achievements: { rieng: { id: 'rieng', title: 'Riêng', frameUrl: '/khung-rieng.webp', unlockCondition: { type: 'read_count' } }, moi: { id: 'moi', title: 'Mới', frameUrl: '/khung-moi.webp', unlockCondition: { type: 'guardian_lgv' } } } } };
+  save(world);
   const own = exported(profile()).digitalIdentity;
-  assert.deepEqual([own.bearer, own.avatarFrame, own.bookmarkId, own.achievementTitle], ['Âm', 'ke-det-anh-sao', 'ke-det-anh-sao', 'Kẻ Dệt Ánh Sao']);
-  assert.deepEqual(own.unlockedAchievements, ['ke-det-anh-sao']);
+  assert.deepEqual([own.bearer, own.avatarFrame, own.bookmarkId, own.achievementTitle], ['Âm', 'rieng', 'rieng', 'Riêng']);
+  assert.deepEqual(own.unlockedAchievements, ['rieng']);
   assert.equal(exported(profile({ avatarFrame: '/khung-moi.webp' })).digitalIdentity.avatarFrame, undefined);
+  assert.equal(exported(profile({ avatarFrame: ANH_SAO })).digitalIdentity.avatarFrame, undefined, 'khung Tân Thần không đi theo tệp');
   assert.equal(exported(profile({ avatarFrame: 'none' })).digitalIdentity.avatarFrame, 'none');
 
-  const file = fileFrom({ [IDENTITY]: profile() });
+  const file = fileFrom({ ...world, [IDENTITY]: profile() });
+  save(world);
   await backup.restoreAtomically(file);
   const moved = read(IDENTITY).digitalIdentity;
-  assert.deepEqual([moved.bearer, moved.avatarFrame], ['Âm', 'ke-det-anh-sao'], 'chuyển máy thì nhận hồ sơ');
+  assert.deepEqual([moved.bearer, moved.avatarFrame], ['Âm', 'rieng'], 'chuyển máy thì nhận hồ sơ');
 });
 
 test('mỗi ký giả một mã; mã cũ trùng nhau được đổi theo ngày tạo, tệp cũ vẫn nhận ra chủ', () => {

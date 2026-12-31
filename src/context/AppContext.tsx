@@ -50,7 +50,7 @@ import { richRecordCatalog } from '../data/richRecordCatalog';
 import baselineRecordIds from '../data/baselineRecordIds.json';
 import { bookshelfCatalog } from '../data/bookshelfCatalog';
 import { linkCatalog } from '../data/linkCatalog';
-import { ACHIEVEMENTS, Achievement } from '../data/achievements';
+import { ACHIEVEMENTS, Achievement, NEW_GOD_ACHIEVEMENT } from '../data/achievements';
 import { CODEX_RECORDS } from '../data/codex';
 import { normalizeRecordThemes, THEME_STAR, themeWeight } from '../utils/recordThemes';
 import { normalizeCodexAssetSlug } from '../data/codex-images';
@@ -1366,6 +1366,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
+    const isNewGod = identity.creatorCredential?.authorityLevel === 'Tân Thần';
     const newlyUnlocked: Achievement[] = [];
 
     // Bản cập nhật cũng thêm mục vào progress; chỉ điển tịch đã mở đọc mới có lastSectionId
@@ -1402,7 +1403,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!cond) continue;
 
       let met = false;
-      if (cond.type === 'default') {
+      if (ach.id === NEW_GOD_ACHIEVEMENT) {
+        met = isNewGod;
+      } else if (cond.type === 'default') {
         met = true;
       } else if (cond.type === 'guardian_lgv') {
         met = isGuardian;
@@ -1418,7 +1421,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const targetCount = Math.max(1, parseInt(cond.value || '1', 10) || 1);
         if (readIds.length >= targetCount) met = true;
       } else if (cond.type === 'collect_star_records') {
-        // Kẻ Dệt Ánh Sao: MỘT OC liên kết với các điển tịch chủ đề Sao/Tinh tú đủ số điểm yêu cầu.
+        // MỘT OC liên kết với các điển tịch chủ đề Sao/Tinh tú đủ số điểm yêu cầu.
         // Chủ đề chính = 1 điểm, chủ đề phụ = 0,5 điểm.
         // value: "10" | "10:<themeId>" (mặc định tinh-tu) | "10:record_a,record_b" (đời cũ: các mã luôn tính 1 điểm)
         const rawVal = (cond.value || '10').trim();
@@ -1454,12 +1457,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     if (newlyUnlocked.length > 0) {
-      const rewardFrameAch = newlyUnlocked.find(
-        (a) =>
-          Boolean(a.frameUrl) ||
-          a.id === 'ke-det-anh-sao' ||
-          a.unlockCondition?.type === 'collect_star_records'
-      );
+      const rewardFrameAch = newlyUnlocked.find((a) => a.frameUrl);
       const rewardBookmarkAch = newlyUnlocked.find((a) => a.bookmarkUrl);
 
       setIdentity((prev) => {
@@ -1483,10 +1481,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const nonDefault = newlyUnlocked.find((a) => a.unlockCondition?.type !== 'default');
       if (nonDefault) {
-        const hasFrameReward =
-          Boolean(nonDefault.frameUrl) ||
-          nonDefault.id === 'ke-det-anh-sao' ||
-          nonDefault.unlockCondition?.type === 'collect_star_records';
+        const hasFrameReward = Boolean(nonDefault.frameUrl);
 
         showToast(
           hasFrameReward
@@ -1527,6 +1522,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Check if code unlocks any achievement with redeem_code condition
       const matchedAch = allAchievements.find(
         (ach) =>
+          ach.id !== NEW_GOD_ACHIEVEMENT &&
           ach.unlockCondition?.type === 'redeem_code' &&
           ach.unlockCondition.value?.trim().toUpperCase() === clean
       );

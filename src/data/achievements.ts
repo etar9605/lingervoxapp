@@ -134,14 +134,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ke-det-anh-sao',
     title: 'Kẻ Dệt Ánh Sao',
-    description: 'Dệt nên một nhân vật gắn bó sâu sắc với những vì tinh tú: một OC liên kết với ít nhất 10 điển tịch mang chủ đề sao, tinh tú trên khắp Bản Thảo Du Ngữ.',
-    category: 'codex',
-    badgeLabel: 'Tinh Tú',
+    description: 'Một tay gom sáng, một tay dệt trời; sao vừa thành sợi, thần vừa ra đời.',
+    category: 'sovereign',
+    badgeLabel: 'Độc Quyền',
     frameUrl: getFrameUrl('ke-det-anh-sao'),
     unlockCondition: {
-      type: 'collect_star_records',
-      value: '10',
-      hint: 'Liên kết một nhân vật trong Sinh Mệnh với các điển tịch chủ đề sao, tinh tú (liên kết ở hồ sơ hoặc trong sự kiện). Điển tịch có sao là chủ đề chính tính 1 điểm, chủ đề phụ tính nửa điểm. Cần đủ 10 điểm trên cùng một nhân vật.',
+      type: 'guardian_lgv',
+      hint: 'Xác thực tệp tác quyền .lgv của Tân Thần tại mục Xác Thực Ký Danh.',
     },
   },
 ];
+
+/** Độc quyền của Tân Thần: chỉ có nhờ danh vị, không điều kiện hay mã đổi nào mở được. Ai đã có từ trước thì giữ. */
+export const NEW_GOD_ACHIEVEMENT = 'ke-det-anh-sao';
