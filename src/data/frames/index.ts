@@ -23,7 +23,7 @@ const BUILTIN_FRAME_SLUGS = [
 ] as const;
 
 // Tổng dung lượng các file .webp trong /public/assets/frames/ + /public/assets/codex-images/
-export const STATIC_ASSET_TOTAL_BYTES = CODEX_STATIC_IMAGES_BYTES + 171086;
+export const STATIC_ASSET_TOTAL_BYTES = CODEX_STATIC_IMAGES_BYTES + 145278;
 
 export const FRAME_BASE64_MAP: Record<string, string> = {
   ...CODEX_IMAGE_BASE64_MAP,
