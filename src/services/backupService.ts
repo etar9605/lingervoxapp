@@ -2,10 +2,15 @@ import {
   DEFAULT_BOOKSHELF_STATE,
   DEFAULT_RECORDS_RUNTIME,
   DEFAULT_SCRIPT_DRAFT,
+  DEFAULT_WORLD_UPDATES,
   STORAGE_KEYS,
   clearUnsaved,
+  loadItem,
   readLatestRaw,
 } from './storage';
+import { ACHIEVEMENTS } from '../data/achievements';
+import type { Achievement } from '../data/achievements';
+import { getFrameUrl } from '../data/frames';
 import { initialLives } from '../data/initialLives';
 import type {
   BookshelfStateData,
@@ -89,100 +94,68 @@ function canonicalPayloadWithKeys(
   });
 }
 
-const AUTHORITY_ONLY_ACHIEVEMENT_IDS = new Set([
-  'ma-than-giang-lam',
-  'tu-thien-giam-tinh',
-  'huyet-nguyet-phong-quang',
-  'huyet-nguyet-ma-than',
-  'ach_h55zbc4',
-  'ach-h55zbc4',
-]);
+/** Mã cũ của thành tựu danh vị, không còn trong danh sách thành tựu. */
+const LEGACY_AUTHORITY_IDS = new Set(['huyet-nguyet-ma-than', 'ach_h55zbc4', 'ach-h55zbc4']);
 
-const AUTHORITY_ONLY_TITLES = new Set([
-  'ma thần giáng lâm',
-  'tư thiên giám tinh',
-  'huyết nguyệt phong quang',
-  'huyết nguyệt thống ngự',
-  'phong quang huyết nguyệt',
-  'kẻ khởi nguyên',
-  'orvareth',
-  'tư thiên giả',
-  'astravareth',
-  'tân thần',
-  'neovareth',
-  'kẻ gác sao',
-  'giám hộ',
-  'ký giả giám hộ',
-  'guardian scribe',
-  'guardian',
-]);
+/** Thành tựu có sẵn và thành tựu Etar phát hành thêm, theo mã. */
+function knownAchievements(): Map<string, Achievement> {
+  const published = loadItem(STORAGE_KEYS.WORLD_UPDATES, DEFAULT_WORLD_UPDATES).achievements ?? {};
+  const known = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+  for (const [id, ach] of Object.entries(published)) known.set(id, { ...known.get(id), ...ach });
+  return known;
+}
 
-const AUTHORITY_ONLY_FRAMES = new Set([
-  'huyet-nguyet-phong-quang',
-  'frame-huyet-nguyet-phong-quang',
-  'frame-huyet-nguyet-ma-than',
-  'huyet-nguyet-ma-than',
-  'ach_h55zbc4',
-  'ach-h55zbc4',
-]);
-
+/**
+ * Chỉ giữ phần của chính ký giả: tên, ảnh, thành tựu, khung và dấu sách.
+ * Danh vị, và mọi thứ chỉ có nhờ tệp xác thực, không đi theo tệp sao lưu.
+ */
 export function sanitizeIdentityWithoutAuthority(source: string | null): string | null {
   if (!source || !source.trim()) return source;
   try {
-    const parsed = JSON.parse(source);
-    if (typeof parsed === 'object' && parsed !== null) {
-      // Never include or restore the authority credential file payload
-      parsed.creatorCredential = null;
+    const { creatorCredential, ...identity } = JSON.parse(source);
+    const di = identity.digitalIdentity;
+    if (!di) return JSON.stringify({ ...identity, creatorCredential: null });
 
-      if (parsed.digitalIdentity && typeof parsed.digitalIdentity === 'object') {
-        const di = { ...parsed.digitalIdentity };
-        const bearerName =
-          typeof di.bearer === 'string' && di.bearer.trim() ? di.bearer.trim() : 'Ký giả';
+    const known = knownAchievements();
+    const redeemed: string[] = identity.redeemedReplayCodes ?? [];
+    // Danh vị mở sẵn cả thành tựu chưa đạt, nên người có danh vị chỉ mang theo thành tựu đổi bằng mã.
+    // Thành tựu đọc, viết, tạo nhân vật thì app tự tính lại từ dữ liệu trong tệp.
+    const isOwn = (id: string) => {
+      const condition = known.get(id)?.unlockCondition;
+      return creatorCredential
+        ? condition?.type === 'redeem_code' &&
+            redeemed.includes(condition.value?.trim().toUpperCase() ?? '')
+        : condition?.type !== 'guardian_lgv' && !LEGACY_AUTHORITY_IDS.has(id);
+    };
+    const unlockedAchievements: string[] = (di.unlockedAchievements ?? []).filter(isOwn);
+    const own = unlockedAchievements.flatMap((id) => known.get(id) ?? []);
+    const framed = own.find(
+      (a) =>
+        a.id === di.avatarFrame ||
+        (a.frameUrl && getFrameUrl(a.frameUrl) === getFrameUrl(di.avatarFrame))
+    );
+    const bearer = typeof di.bearer === 'string' && di.bearer.trim() ? di.bearer.trim() : 'Ký giả';
 
-        // Keep Ký giả name & personal profile, strip all authority levels & permissions
-        di.bearer = bearerName;
-        di.title = 'Bearer';
-        delete di.authorityLevel;
-        delete di.domain;
-        di.authorities = ['bearer'];
-        di.greetingVi = `Chào mừng trở lại, ${bearerName}.`;
-        di.greetingEn = `Welcome back, ${bearerName}.`;
-
-        if (
-          typeof di.identityId === 'string' &&
-          /^LVX-(DEMON|GUARDIAN)-/i.test(di.identityId)
-        ) {
-          di.identityId = di.identityId.replace(/^LVX-(DEMON|GUARDIAN)-/i, 'LVX-BEARER-');
-        }
-
-        if (Array.isArray(di.unlockedAchievements)) {
-          di.unlockedAchievements = di.unlockedAchievements.filter(
-            (id: unknown) => typeof id === 'string' && !AUTHORITY_ONLY_ACHIEVEMENT_IDS.has(id)
-          );
-        }
-
-        if (
-          typeof di.achievementTitle === 'string' &&
-          AUTHORITY_ONLY_TITLES.has(di.achievementTitle.trim().toLowerCase())
-        ) {
-          di.achievementTitle = 'Tân Ký Giả';
-        }
-
-        if (
-          typeof di.avatarFrame === 'string' &&
-          AUTHORITY_ONLY_FRAMES.has(di.avatarFrame.trim().toLowerCase())
-        ) {
-          delete di.avatarFrame;
-        }
-
-        parsed.digitalIdentity = di;
-      }
-
-      return JSON.stringify(parsed);
-    }
-    return source;
+    return JSON.stringify({
+      ...identity,
+      creatorCredential: null,
+      digitalIdentity: {
+        identityId: String(di.identityId ?? '').replace(/^LVX-(DEMON|GUARDIAN)-/i, 'LVX-BEARER-'),
+        bearer,
+        title: 'Bearer',
+        createdAt: di.createdAt,
+        greetingVi: `Chào mừng trở lại, ${bearer}.`,
+        greetingEn: `Welcome back, ${bearer}.`,
+        authorities: ['bearer'],
+        avatarUrl: di.avatarUrl,
+        avatarFrame: di.avatarFrame === 'none' ? 'none' : framed?.id,
+        bookmarkId: unlockedAchievements.find((id) => id === di.bookmarkId),
+        achievementTitle: own.find((a) => a.title === di.achievementTitle)?.title,
+        unlockedAchievements,
+      },
+    });
   } catch {
-    return source;
+    return null; // không lọc được thì bỏ, tránh để lọt danh vị
   }
 }
 
@@ -487,18 +460,19 @@ function mergeReading(mine: RecordsRuntimeData, theirs: RecordsRuntimeData): Rec
   };
 }
 
-/** Giữ danh tính trong máy (kể cả danh vị), chỉ thêm thành tựu đã mở trong tệp. */
+/** Máy chưa đặt tên ký giả thì nhận hồ sơ trong tệp; đã có thì giữ nguyên, chỉ thêm thành tựu. */
 function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): IdentityStateData {
-  if (!mine.digitalIdentity) return theirs;
+  const me = mine.digitalIdentity;
+  const them = theirs.digitalIdentity;
+  if (!me) return theirs;
+  if (!them) return mine;
+  const isUnnamed = !mine.creatorCredential && ['Bearer', 'Ký giả'].includes(me.bearer);
   return {
     ...mine,
     digitalIdentity: {
-      ...mine.digitalIdentity,
+      ...(isUnnamed ? them : me),
       unlockedAchievements: [
-        ...new Set([
-          ...(mine.digitalIdentity.unlockedAchievements ?? []),
-          ...(theirs.digitalIdentity?.unlockedAchievements ?? []),
-        ]),
+        ...new Set([...(me.unlockedAchievements ?? []), ...(them.unlockedAchievements ?? [])]),
       ],
     },
   };

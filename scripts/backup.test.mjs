@@ -191,6 +191,64 @@ test('tệp sao lưu không kèm điển tịch, tệp cũ có kèm cũng không
   assert.deepEqual([read(DRAFT).title, localStorage.getItem(WORLD)], ['trong máy', mine]);
 });
 
+const HUYET_NGUYET = '/assets/frames/huyet-nguyet-phong-quang.webp';
+const ANH_SAO = '/assets/frames/ke-det-anh-sao.webp';
+/** Danh tính trong tệp mà máy này xuất ra. */
+const exported = (identity) => {
+  save({ [IDENTITY]: identity });
+  return JSON.parse(backup.buildBackup().userData[IDENTITY]);
+};
+
+test('danh vị và mọi thứ nhờ tệp xác thực mà có không đi theo tệp', () => {
+  items.clear();
+  const { digitalIdentity: di, creatorCredential } = exported({
+    digitalIdentity: {
+      identityId: 'LVX-DEMON-1234', bearer: 'Etar', title: 'Kẻ Khởi Nguyên', authorityLevel: 'Kẻ Khởi Nguyên', domain: 'Sao',
+      greetingVi: 'Chào mừng trở lại, Kẻ Khởi Nguyên Etar.', authorities: ['bearer', 'creator'], avatarUrl: 'data:image/png;base64,AA',
+      avatarFrame: HUYET_NGUYET, bookmarkId: 'ma-than-giang-lam', achievementTitle: 'Ma Thần Giáng Lâm',
+      unlockedAchievements: ['ma-than-giang-lam', 'huyet-nguyet-phong-quang', 'ke-det-anh-sao', 'hoang-kim-an-ky'],
+    },
+    redeemedReplayCodes: ['HOANG-KIM-TINH-AN'],
+    creatorCredential: { keyId: 'k', title: 'Kẻ Khởi Nguyên' },
+  });
+  assert.equal(creatorCredential, null);
+  assert.deepEqual(di, {
+    identityId: 'LVX-BEARER-1234', bearer: 'Etar', title: 'Bearer', authorities: ['bearer'],
+    greetingVi: 'Chào mừng trở lại, Etar.', greetingEn: 'Welcome back, Etar.',
+    avatarUrl: 'data:image/png;base64,AA', unlockedAchievements: ['hoang-kim-an-ky'],
+  });
+});
+
+test('tên, thành tựu và khung của ký giả đi theo tệp; thành tựu danh vị Etar phát hành thêm thì không', async () => {
+  const profile = (extra) => ({
+    digitalIdentity: { identityId: 'LVX-BEARER-7', bearer: 'Âm', avatarFrame: ANH_SAO, bookmarkId: 'ke-det-anh-sao', achievementTitle: 'Kẻ Dệt Ánh Sao', unlockedAchievements: ['ke-det-anh-sao', 'moi'], ...extra },
+  });
+  items.clear();
+  save({ [WORLD]: { achievements: { moi: { id: 'moi', title: 'Mới', frameUrl: '/khung-moi.webp', unlockCondition: { type: 'guardian_lgv' } } } } });
+  const own = exported(profile()).digitalIdentity;
+  assert.deepEqual([own.bearer, own.avatarFrame, own.bookmarkId, own.achievementTitle], ['Âm', 'ke-det-anh-sao', 'ke-det-anh-sao', 'Kẻ Dệt Ánh Sao']);
+  assert.deepEqual(own.unlockedAchievements, ['ke-det-anh-sao']);
+  assert.equal(exported(profile({ avatarFrame: '/khung-moi.webp' })).digitalIdentity.avatarFrame, undefined);
+  assert.equal(exported(profile({ avatarFrame: 'none' })).digitalIdentity.avatarFrame, 'none');
+
+  const file = fileFrom({ [IDENTITY]: profile() });
+  save({ [IDENTITY]: { digitalIdentity: { bearer: 'Bearer', unlockedAchievements: ['chu-but-sinh-menh'] } } });
+  await backup.mergeBackup(file, 'từ tệp');
+  const fresh = read(IDENTITY).digitalIdentity;
+  assert.deepEqual([fresh.bearer, fresh.avatarFrame], ['Âm', 'ke-det-anh-sao'], 'máy chưa đặt tên thì nhận hồ sơ');
+  assert.deepEqual(fresh.unlockedAchievements, ['chu-but-sinh-menh', 'ke-det-anh-sao', 'moi']);
+});
+
+test('tệp chế sẵn không đưa được danh vị vào máy', async () => {
+  const forged = { creatorCredential: { keyId: 'giả', authorityLevel: 'Kẻ Khởi Nguyên' }, digitalIdentity: { bearer: 'X', unlockedAchievements: 5 } };
+  const file = { userData: { [IDENTITY]: JSON.stringify(forged) } };
+  for (const load of [backup.restoreAtomically, (f) => backup.mergeBackup(f, 'từ tệp')]) {
+    items.clear();
+    await load(file);
+    assert.ok(!(localStorage.getItem(IDENTITY) ?? '').includes('giả'));
+  }
+});
+
 test('tệp sao lưu bị sửa thì từ chối', () => {
   items.clear();
   localStorage.setItem(DRAFT, '{"title":"thật"}');
