@@ -93,7 +93,7 @@ export const IdentityView: React.FC = () => {
   const hasIdentity = !!digitalIdentity;
   const isDemonGod = Boolean(identity.creatorCredential) || isCreatorAdmin;
 
-  // Panel background only applies to Ma Thần / Sáng Thế Thần identities, loaded from /src/data/frames/bg-deity-card.ts
+  // Panel background only applies to Ma Thần / Kẻ Khởi Nguyên identities, loaded from /src/data/frames/bg-deity-card.ts
   const activeCardBgSrc = getFrameUrl('bg-deity-card');
   const hasCardBgImage = isDemonGod && Boolean(activeCardBgSrc) && !cardBgLoadError;
 
@@ -450,7 +450,7 @@ export const IdentityView: React.FC = () => {
                         }`}
                       >
                         {identity.creatorCredential
-                          ? (identity.creatorCredential.title || strings.t('Kẻ Gác Sao', 'Star Keeper'))
+                          ? (strings.deityTitle(identity.creatorCredential.title) || strings.t('Kẻ Gác Sao', 'Star Keeper'))
                           : strings.t('Ký Giả Tự Do', 'Free Scribe')}
                       </div>
 
@@ -502,11 +502,12 @@ export const IdentityView: React.FC = () => {
                 {
                   label: strings.t('Thẩm quyền', 'Authority'),
                   value: identity.creatorCredential
-                    ? identity.creatorCredential.authorityLevel ||
-                      digitalIdentity.authorityLevel ||
+                    ? strings.deityTitle(
+                        identity.creatorCredential.authorityLevel || digitalIdentity.authorityLevel || ''
+                      ) ||
                       (/ma thần|ma than|giám hộ|giam ho/i.test(identity.creatorCredential.title || '')
                         ? strings.t('Giám Hộ', 'Guardian')
-                        : strings.t('Sáng Thế Thần', 'Genesis God'))
+                        : strings.t('Kẻ Khởi Nguyên', 'Orvareth'))
                     : strings.t('Ký Giả Tự Do', 'Free Scribe'),
                 },
                 {

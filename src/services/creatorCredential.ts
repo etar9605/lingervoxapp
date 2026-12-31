@@ -9,15 +9,15 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     bearer: string;
     deityTitle: string;
     allowedAuthorities: ('bearer' | 'editor' | 'creator')[];
-    maxAuthorityLevel: 'Giám Hộ' | 'Sáng Thế Thần';
+    maxAuthorityLevel: 'Giám Hộ' | 'Kẻ Khởi Nguyên';
   }
 > = {
-  // 1. Etar — Sáng Thế Thần (Toàn quyền Quản trị Điển tịch & Mở khóa toàn bộ Thành tựu/Khung)
-  '22a9c031c9bb6847949f90fdd3c3b3ec5833f6bbc2808db65fcfb95ad6f00595': {
+  // 1. Etar — Kẻ Khởi Nguyên (Toàn quyền Quản trị Điển tịch & Mở khóa toàn bộ Thành tựu/Khung)
+  '04ce8fe6300c368221fbaf250894336ffad9c6f68ee3116b38cb197737ab1345': {
     bearer: 'Etar',
-    deityTitle: 'Sáng Thế Thần',
+    deityTitle: 'Kẻ Khởi Nguyên',
     allowedAuthorities: ['bearer', 'editor', 'creator'],
-    maxAuthorityLevel: 'Sáng Thế Thần',
+    maxAuthorityLevel: 'Kẻ Khởi Nguyên',
   },
   // 2. Archon — Ma Thần (Cấp độ Giám Hộ)
   '0d6fd9540dd745ed775089d4e6a1923353340511414e4017bbb7eb7c62a82d5c': {
@@ -139,10 +139,10 @@ export async function verifyLgvCredential(parsed: {
     return { isValid: false, reason: 'invalid_signature' };
   }
 
-  const requestsCreator = /sáng thế|sang the|genesis|creator|admin/i.test(
+  const requestsCreator = /khởi nguyên|khoi nguyen|genesis|creator|admin/i.test(
     `${parsed.authorityLevel} ${parsed.deityTitle}`
   );
-  if (requestsCreator && matchedPolicy.maxAuthorityLevel !== 'Sáng Thế Thần') {
+  if (requestsCreator && matchedPolicy.maxAuthorityLevel !== 'Kẻ Khởi Nguyên') {
     return { isValid: false, reason: 'unauthorized_escalation' };
   }
 

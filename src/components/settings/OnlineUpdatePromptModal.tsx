@@ -54,7 +54,7 @@ export const OnlineUpdatePromptModal: React.FC = () => {
             {manifest.encrypted && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                 <Lock className="w-3 h-3" />
-                <span>{strings.t('Gói Mã Hóa Sáng Thế', 'Encrypted Canon Pack')}</span>
+                <span>{strings.t('Gói Mã Hóa Khởi Nguyên', 'Encrypted Canon Pack')}</span>
               </span>
             )}
           </div>
