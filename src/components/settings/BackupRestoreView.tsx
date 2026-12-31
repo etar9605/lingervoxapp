@@ -266,7 +266,7 @@ export const BackupRestoreView: React.FC = () => {
                 {strings.t('Giữ riêng cho bạn. Muốn gửi nhân vật, hãy xuất tệp OC ở mục Nhân vật (OC).', 'Keep it private. To send characters, export an OC file under Characters (OC).')}
               </div>
             </div>
-            <button onClick={handleExport} className={primaryBtn}>
+            <button onClick={handleExport} className={`${primaryBtn} ml-auto`}>
               <Download className="w-3.5 h-3.5" />
               <span>{strings.t('Tải về', 'Download')}</span>
             </button>
@@ -416,7 +416,7 @@ export const BackupRestoreView: React.FC = () => {
                     ),
                   })
                 }
-                className={secondaryBtn}
+                className={`${secondaryBtn} ml-auto`}
               >
                 <History className="w-3.5 h-3.5" />
                 <span>{strings.t('Hoàn tác', 'Undo')}</span>
@@ -435,7 +435,7 @@ export const BackupRestoreView: React.FC = () => {
               <div className="text-sm font-reading text-[var(--color-ink)]">
                 {strings.t('App không đọc được phần này nên giữ lại bản gốc.', 'The app could not read this, so the original is kept.')}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   onClick={() =>
                     void saveTextFile(
