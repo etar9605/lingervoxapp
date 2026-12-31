@@ -115,13 +115,13 @@ export function parseLgvScript(text: string): ParsedLgvCredential {
     if (match) achievementTitle = match[1];
   }
 
-  const finalDeityTitle = deityTitle || 'Ma Thần';
+  const finalDeityTitle = deityTitle || 'Tư Thiên Giả';
   const finalAuthorityLevel = authorityLevel || 'Giám Hộ';
 
   const normalizedAchTitle =
     achievementTitle === 'Phong Quang Huyết Nguyệt' || achievementTitle === 'Huyết Nguyệt Thống Ngự'
       ? 'Huyết Nguyệt Phong Quang'
-      : achievementTitle || 'Ma Thần Giáng Lâm';
+      : achievementTitle || 'Tư Thiên Giả Giáng Lâm';
 
   const normalizedFrameCode =
     !avatarFrameCode ||

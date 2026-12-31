@@ -93,7 +93,7 @@ export const IdentityView: React.FC = () => {
   const hasIdentity = !!digitalIdentity;
   const isDemonGod = Boolean(identity.creatorCredential) || isCreatorAdmin;
 
-  // Panel background only applies to Ma Thần / Kẻ Khởi Nguyên identities, loaded from /src/data/frames/bg-deity-card.ts
+  // Panel background only applies to .lgv-verified identities, loaded from /src/data/frames/bg-deity-card.ts
   const activeCardBgSrc = getFrameUrl('bg-deity-card');
   const hasCardBgImage = isDemonGod && Boolean(activeCardBgSrc) && !cardBgLoadError;
 
@@ -104,7 +104,7 @@ export const IdentityView: React.FC = () => {
         digitalIdentity?.achievementTitle === 'Phong Quang Huyết Nguyệt'
       ? 'Huyết Nguyệt Phong Quang'
       : digitalIdentity?.achievementTitle) ||
-    (isDemonGod ? 'Ma Thần Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
+    (isDemonGod ? 'Tư Thiên Giả Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
 
   const equippedAchievement = allAchievements.find(
     (a) =>
@@ -118,7 +118,7 @@ export const IdentityView: React.FC = () => {
     : allAchievements.filter((ach) => {
         return (
           (digitalIdentity?.unlockedAchievements || []).includes(ach.id) ||
-          (isDemonGod &&
+          (identity.creatorCredential?.authorityLevel === 'Giám Hộ' &&
             (ach.id === 'ma-than-giang-lam' ||
               ach.id === 'huyet-nguyet-phong-quang' ||
               ach.unlockCondition?.type === 'guardian_lgv')) ||
@@ -249,7 +249,7 @@ export const IdentityView: React.FC = () => {
         digitalIdentity?.achievementTitle === 'Phong Quang Huyết Nguyệt'
       ? 'Huyết Nguyệt Phong Quang'
       : digitalIdentity?.achievementTitle ||
-        (identity.creatorCredential ? 'Ma Thần Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
+        (identity.creatorCredential ? 'Tư Thiên Giả Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
 
   const disclosureHeader = (
     label: string,
@@ -505,7 +505,7 @@ export const IdentityView: React.FC = () => {
                     ? strings.deityTitle(
                         identity.creatorCredential.authorityLevel || digitalIdentity.authorityLevel || ''
                       ) ||
-                      (/ma thần|ma than|giám hộ|giam ho/i.test(identity.creatorCredential.title || '')
+                      (/tư thiên giả|tu thien gia|giám hộ|giam ho/i.test(identity.creatorCredential.title || '')
                         ? strings.t('Giám Hộ', 'Guardian')
                         : strings.t('Kẻ Khởi Nguyên', 'Orvareth'))
                     : strings.t('Ký Giả Tự Do', 'Free Scribe'),

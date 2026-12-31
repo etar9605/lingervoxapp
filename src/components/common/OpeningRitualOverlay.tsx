@@ -8,7 +8,7 @@ import { HandwrittenText, handwritingMs } from './HandwrittenText';
 type RitualPhase = 'ritual' | 'converging' | 'opening' | 'done';
 
 
-// Trang chào Ma Thần (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
+// Trang chào danh vị (mở app bằng thẻ NFC): 1 lần/ngày trên mỗi máy
 const GREETING_DAY_KEY = 'lingervox.nfcGreeting.lastDay';
 const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
 /** Trang chào lật xong hẳn (khớp .animate-grimoire-greeting-flip 1.35s). */
@@ -65,7 +65,7 @@ function peekNfcGreeting(): NfcGreetingData | null {
     const today = localDayKey();
     if (localStorage.getItem(GREETING_DAY_KEY) === today) return null;
     const returning = localStorage.getItem(GREETING_SEEN_KEY) === '1';
-    return { returning, name: v.bearer, title: v.deityTitle || 'Ma Thần' };
+    return { returning, name: v.bearer, title: v.deityTitle || 'Tư Thiên Giả' };
   } catch {
     return null;
   }

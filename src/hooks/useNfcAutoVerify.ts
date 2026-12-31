@@ -40,12 +40,12 @@ export function useNfcAutoVerify() {
             const p = result.parsed;
             lastNfcVerification.current = {
               bearer: p.bearer,
-              deityTitle: p.deityTitle || 'Ma Thần',
+              deityTitle: p.deityTitle || 'Tư Thiên Giả',
               at: Date.now(),
             };
             window.dispatchEvent(new CustomEvent('lingervox:nfc-verified'));
             // activateGuardianIdentity tự hiện thông báo xác thực thành công
-            activateGuardianIdentity(p.bearer, p.deityTitle || 'Ma Thần', `nfc-${serialNumber || 'card'}`, {
+            activateGuardianIdentity(p.bearer, p.deityTitle || 'Tư Thiên Giả', `nfc-${serialNumber || 'card'}`, {
               authorityLevel: result.verifiedAuthorityLevel,
               achievementTitle: p.achievementTitle,
               avatarFrameCode: p.avatarFrameCode,
