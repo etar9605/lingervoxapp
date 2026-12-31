@@ -410,6 +410,7 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
         width: `${clampedPct.toFixed(1)}%`,
         minWidth: `${minColPx}px`,
         isShort: s.isShort,
+        maxCellLen: s.maxCellLen,
         isPrimary: idx === 0,
       };
     });
@@ -647,9 +648,9 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
               const primaryTitle = firstCell || secondCell || `${isEn ? 'Item #' : 'Mục #'}${rIdx + 1}`;
               const titleColIdx = firstCell ? 0 : (secondCell ? 1 : -1);
 
-              // Cột thứ 2 nếu ngắn có thể hiển thị như huy hiệu bổ trợ ở góc, nếu dài thì để xuống phần chi tiết
-              const badgeCandidate = titleColIdx === 0 ? secondCell : '';
-              const badge = badgeCandidate && badgeCandidate.length <= 12 ? badgeCandidate : '';
+              // Cột thứ 2 chỉ thành huy hiệu ở góc khi mọi hàng đều ngắn, để các thẻ trong cùng bảng giống nhau
+              const badge =
+                titleColIdx === 0 && (columnMetrics.cols[1]?.maxCellLen ?? 0) <= 12 ? secondCell : '';
               const otherFields: Array<{ label: string; val: string }> = [];
 
               item.headers.forEach((h, hIdx) => {
@@ -696,7 +697,9 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
             })}
           </div>
           <div className="shrink-0 px-3 py-1.5 text-[11px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
-            ↑ Cuộn dọc để xem đủ {item.rows.length} thẻ dữ liệu ↓
+            {isEn
+              ? `↑ Scroll vertically for all ${item.rows.length} cards ↓`
+              : `↑ Cuộn dọc để xem đủ ${item.rows.length} thẻ dữ liệu ↓`}
           </div>
         </div>
       )}
@@ -4384,7 +4387,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
         }}
         aria-label={strings.t('Trở về đầu trang', 'Back to top')}
         title={strings.t('Trở về đầu trang', 'Back to top')}
-        className={`absolute bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 p-3 rounded-full border border-[var(--color-astral)]/40 bg-[var(--color-paper-card)] backdrop-blur-[2px] text-[var(--color-astral)] shadow-md transition-all duration-300 cursor-pointer flex items-center justify-center ${
+        className={`absolute bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-5 sm:bottom-[calc(1.75rem+env(safe-area-inset-bottom,0px))] sm:right-7 z-40 p-3 rounded-full border border-[var(--color-astral)]/40 bg-[var(--color-paper-card)] backdrop-blur-[2px] text-[var(--color-astral)] shadow-md transition-all duration-300 cursor-pointer flex items-center justify-center ${
           showScrollTopBtn
             ? 'opacity-55 hover:opacity-100 hover:bg-[var(--color-paper-raised)]/95 active:scale-95 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-3 pointer-events-none'
