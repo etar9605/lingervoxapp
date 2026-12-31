@@ -697,7 +697,9 @@ const CodexTableView: React.FC<CodexTableViewProps> = ({
             })}
           </div>
           <div className="shrink-0 px-3 py-1.5 text-[11px] italic text-[var(--color-ink-muted)] text-center border-t border-[var(--color-border)]/40 bg-[var(--color-paper-sunken)]/30">
-            ↑ Cuộn dọc để xem đủ {item.rows.length} thẻ dữ liệu ↓
+            {isEn
+              ? `↑ Scroll vertically for all ${item.rows.length} cards ↓`
+              : `↑ Cuộn dọc để xem đủ ${item.rows.length} thẻ dữ liệu ↓`}
           </div>
         </div>
       )}
