@@ -889,7 +889,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setScriptVersions(loadItem<ScriptVersion[]>(STORAGE_KEYS.SCRIPTS_VERSIONS, []));
     setLivesCollection(loadItem<LivesCollection>(STORAGE_KEYS.LIVES_COLLECTION, initialLives));
     setBookshelfState(loadItem<BookshelfStateData>(STORAGE_KEYS.BOOKSHELF_STATE, DEFAULT_BOOKSHELF_STATE));
-    setWorldUpdates(loadItem<WorldUpdateStateData>(STORAGE_KEYS.WORLD_UPDATES, DEFAULT_WORLD_UPDATES));
   }, []);
 
   const strings = useMemo(

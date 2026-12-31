@@ -169,11 +169,26 @@ test('gộp không đủ chỗ hoặc tệp hỏng bên trong thì dữ liệu �
   assert.deepEqual([...items], [[LIVES, current]]);
 });
 
-test('thay thế bằng tệp không có gói điển tịch thì giữ gói đã tải', async () => {
-  const file = fileFrom({ [LIVES]: { lives: {}, order: [] } });
-  save({ [WORLD]: { worldVersion: 9 }, [DRAFT]: { title: 'cũ' } });
-  await backup.restoreAtomically(file);
-  assert.deepEqual([read(WORLD).worldVersion, localStorage.getItem(DRAFT)], [9, null]);
+test('tệp sao lưu không kèm điển tịch, tệp cũ có kèm cũng không đổi được điển tịch', async () => {
+  items.clear();
+  save({ [WORLD]: { worldVersion: 9 }, [DRAFT]: { title: 'trong máy', body: '' } });
+  const mine = localStorage.getItem(WORLD);
+  assert.ok(!backup.encodeBackup(backup.buildBackup()).includes('world_updates'));
+
+  // Tệp do bản app cũ tạo: có gói điển tịch và địa chỉ tải riêng, checksum hợp lệ
+  const createdAt = '2026-01-01T00:00:00.000Z';
+  const userData = Object.fromEntries([...backup.ALLOWED_KEYS, WORLD].sort().map((k) => [k, null]));
+  userData[DRAFT] = JSON.stringify({ title: 'trong tệp', body: '' });
+  userData[WORLD] = JSON.stringify({ worldVersion: 99, overlays: { record_x: {} }, remoteEndpointUrl: 'https://noi-khac.test' });
+  const checksum = backup.fnv1a32(JSON.stringify({ schemaVersion: 4, createdAt, userData }));
+  const old = backup.validateBackup(JSON.stringify({ format: 'lingervox-backup', schemaVersion: 4, createdAt, checksum, userData }));
+
+  await backup.mergeBackup(old, 'từ tệp');
+  assert.equal(localStorage.getItem(WORLD), mine);
+  await backup.restoreAtomically(old);
+  assert.deepEqual([read(DRAFT).title, localStorage.getItem(WORLD)], ['trong tệp', mine]);
+  await backup.restoreAtomically(await backup.loadRecoverySnapshot());
+  assert.deepEqual([read(DRAFT).title, localStorage.getItem(WORLD)], ['trong máy', mine]);
 });
 
 test('tệp sao lưu bị sửa thì từ chối', () => {

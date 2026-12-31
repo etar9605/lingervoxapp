@@ -19,6 +19,7 @@ import type {
 export const BACKUP_FORMAT = 'lingervox-backup';
 export const BACKUP_SCHEMA_VERSION = 4;
 
+/** Không có điển tịch: điển tịch chỉ do Etar phát hành, tệp của người dùng không được đụng tới. */
 export const BACKUP_DOMAINS: Record<string, string[]> = {
   Scripts: [STORAGE_KEYS.SCRIPTS_DRAFT, STORAGE_KEYS.SCRIPTS_VERSIONS],
   Lives: [STORAGE_KEYS.LIVES_COLLECTION],
@@ -26,10 +27,12 @@ export const BACKUP_DOMAINS: Record<string, string[]> = {
   Identity: [STORAGE_KEYS.IDENTITY_STATE],
   Settings: [STORAGE_KEYS.SETTINGS],
   'Reading State': [STORAGE_KEYS.RECORDS_RUNTIME],
-  'World Update State': [STORAGE_KEYS.WORLD_UPDATES],
 };
 
 export const ALLOWED_KEYS = Object.values(BACKUP_DOMAINS).flat();
+
+/** Tệp cũ có kèm điển tịch: vẫn tính vào checksum để mở được, rồi bỏ đi. */
+const CHECKSUM_KEYS = [...ALLOWED_KEYS, STORAGE_KEYS.WORLD_UPDATES];
 
 export interface BackupDomainCount {
   label: string;
@@ -201,7 +204,7 @@ export function buildBackup(includeCreatorCredential = false): Record<string, un
     BACKUP_SCHEMA_VERSION,
     createdAt,
     data,
-    ALLOWED_KEYS
+    CHECKSUM_KEYS
   );
   const checksum = fnv1a32(canonical);
 
@@ -261,7 +264,7 @@ export function validateBackup(source: string): ValidatedBackup {
   }
 
   const sourceData: Record<string, string | null> = {};
-  for (const key of ALLOWED_KEYS) {
+  for (const key of CHECKSUM_KEYS) {
     if (!(key in rawData)) {
       sourceData[key] = null;
       continue;
@@ -287,12 +290,13 @@ export function validateBackup(source: string): ValidatedBackup {
   }
 
   const expected = fnv1a32(
-    canonicalPayloadWithKeys(version, createdAt, sourceData, ALLOWED_KEYS)
+    canonicalPayloadWithKeys(version, createdAt, sourceData, CHECKSUM_KEYS)
   );
 
   if (checksum !== expected) {
     throw new Error('Checksum không khớp. Backup có thể đã bị sửa hoặc hỏng.');
   }
+  delete sourceData[STORAGE_KEYS.WORLD_UPDATES];
 
   const counts: BackupDomainCount[] = Object.entries(BACKUP_DOMAINS).map(
     ([domainName, keys]) => {
@@ -379,7 +383,7 @@ async function commitUserData(next: Record<string, string | null>): Promise<void
 
   try {
     replaceUserData(next);
-    clearUnsaved();
+    clearUnsaved(ALLOWED_KEYS);
   } catch (err) {
     replaceUserData(before);
     throw err;
@@ -392,8 +396,6 @@ export async function restoreAtomically(backup: ValidatedBackup): Promise<void> 
   // Always strip authority levels & credentials when restoring from a user data backup file
   const identity = next[STORAGE_KEYS.IDENTITY_STATE];
   if (identity) next[STORAGE_KEYS.IDENTITY_STATE] = sanitizeIdentityWithoutAuthority(identity);
-  // Tệp không có gói điển tịch thì giữ gói đã tải, kẻo liên kết trỏ vào bài chưa có
-  next[STORAGE_KEYS.WORLD_UPDATES] ??= readLatestRaw(STORAGE_KEYS.WORLD_UPDATES);
 
   await commitUserData(next);
 }
@@ -504,7 +506,7 @@ function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): Iden
 
 /**
  * Thêm dữ liệu trong tệp vào dữ liệu trong máy, không bỏ gì đang có.
- * Cài đặt và gói điển tịch giữ theo máy.
+ * Cài đặt giữ theo máy.
  */
 export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): Promise<void> {
   const file = backup.userData;

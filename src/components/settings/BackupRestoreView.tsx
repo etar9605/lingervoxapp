@@ -101,8 +101,8 @@ export const BackupRestoreView: React.FC = () => {
         type: 'restore_choice',
         title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
         description: strings.t(
-          'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.',
-          'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.'
+          'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.',
+          'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.'
         ),
       });
     } catch (err: any) {

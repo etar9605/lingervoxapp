@@ -390,8 +390,8 @@ export function readLatestRaw(key: string): string | null {
   return unsaved.get(key) ?? localStorage.getItem(key);
 }
 
-export function clearUnsaved(): void {
-  unsaved.clear();
+export function clearUnsaved(keys: string[]): void {
+  for (const key of keys) unsaved.delete(key);
 }
 
 export function removeItem(key: string): void {
