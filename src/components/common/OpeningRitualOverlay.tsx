@@ -1446,8 +1446,8 @@ export const OpeningRitualOverlay: React.FC = () => {
                 Chỉ dùng họa tiết hình thoi nhỏ & đường kẻ mảnh cổ điển, viết mực từng chữ mượt trên GPU */}
             {greeting && timeline && (() => {
               const isWriting = phase === 'opening';
-              const nameClass = 'text-[4rem] sm:text-[5rem] text-[#5B452B] dark:text-[#AEB3C0]';
-              const sentenceClass = 'text-[1.9rem] sm:text-[2.2rem] text-[#7A6144] dark:text-[#9096A6]';
+              const nameClass = 'text-[4rem] sm:text-[5rem] text-[#5B452B] dark:text-[#B0B3BB]';
+              const sentenceClass = 'text-[1.9rem] sm:text-[2.2rem] text-[#7A6144] dark:text-[#9296A0]';
               return (
               <React.Fragment key={`nfc-greeting-${runKey}`}>
                 {!greeting2Done && (
@@ -1457,7 +1457,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     animationDelay={isWriting ? `${timeline.flip2}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
-                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#A4ACC4]/55">
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#A7ACBB]/55">
                       {strings.t('◇ KÝ DANH LƯU BẢN ◇', '◇ INSCRIBED SEAL ◇')}
                     </div>
 
@@ -1469,9 +1469,9 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? `${timeline.page2 - 200}ms` : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
-                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#B5BED6]/75">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#9FAAC8]/45" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#A4AABC]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#B9BECD]/75">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#A4AABC]/45" />
                       </div>
 
                       {/* Quay lại: tên → câu lưu danh. Lần đầu: câu khắc danh tính → tên → chào mừng ghé thăm */}
@@ -1481,7 +1481,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                         className={greeting.returning ? nameClass : sentenceClass}
                       />
                       <div
-                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
+                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8E94A6]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
                         style={{ animationDelay: isWriting ? `${timeline.secondLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
@@ -1494,7 +1494,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                       {timeline.welcomeLine && (
                         <>
                           <div
-                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
+                            className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8E94A6]/45 to-transparent mx-auto ${
                               isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                             }`}
                             style={{ animationDelay: isWriting ? `${timeline.welcomeLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
@@ -1510,13 +1510,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? `${(timeline.welcomeLine ?? timeline.secondLine).at}ms` : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/40 dark:to-[#8994B2]/40" />
-                        <span className="font-codex text-[10px] text-[#8A7255]/60 dark:text-[#9CA5BE]/60">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/40 dark:to-[#8994B2]/40" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/40 dark:to-[#8E94A6]/40" />
+                        <span className="font-codex text-[10px] text-[#8A7255]/60 dark:text-[#A0A5B4]/60">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/40 dark:to-[#8E94A6]/40" />
                       </div>
                     </div>
 
-                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#888FA4]/50">
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#8B8F9C]/50">
                       • ◇ •
                     </div>
                   </OpeningParchmentLeaf>
@@ -1529,7 +1529,7 @@ export const OpeningRitualOverlay: React.FC = () => {
                     animationDelay={isWriting ? `${timeline.flip1}ms` : undefined}
                     contentClassName="flex flex-col justify-between"
                   >
-                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#888FA4]/55">
+                    <div className="text-center font-codex italic text-xs tracking-[0.3em] text-[#8A7255]/55 dark:text-[#8B8F9C]/55">
                       {strings.t('◇ BẢN THẢO DU NGỮ ◇', '◇ LINGERVOX CODEX ◇')}
                     </div>
 
@@ -1541,18 +1541,18 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? `${timeline.helloLine.at - 200}ms` : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
-                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#9CA5BE]/75">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#8994B2]/45" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/48 dark:to-[#8E94A6]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/70 dark:text-[#A0A5B4]/75">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/48 dark:to-[#8E94A6]/45" />
                       </div>
 
                       <HandwrittenText
                         {...timeline.helloLine}
                         active={isWriting}
-                        className="text-[2.4rem] sm:text-[3rem] text-[#7A6144] dark:text-[#9096A6]"
+                        className="text-[2.4rem] sm:text-[3rem] text-[#7A6144] dark:text-[#9296A0]"
                       />
                       <div
-                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8994B2]/45 to-transparent mx-auto ${
+                        className={`h-px w-44 sm:w-56 bg-gradient-to-r from-transparent via-[#8A7255]/48 dark:via-[#8E94A6]/45 to-transparent mx-auto ${
                           isWriting ? 'animate-grimoire-rule-draw' : 'opacity-0'
                         }`}
                         style={{ animationDelay: isWriting ? `${timeline.titleLine.at - GREETING_RULE_LEAD_MS}ms` : undefined }}
@@ -1566,13 +1566,13 @@ export const OpeningRitualOverlay: React.FC = () => {
                         }`}
                         style={{ animationDelay: isWriting ? `${timeline.titleLine.at}ms` : undefined }}
                       >
-                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45 dark:to-[#8994B2]/45" />
-                        <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#9CA5BE]/65">◇</span>
-                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/45 dark:to-[#8994B2]/45" />
+                        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#8A7255]/45 dark:to-[#8E94A6]/45" />
+                        <span className="font-codex text-xs text-[#8A7255]/65 dark:text-[#A0A5B4]/65">◇</span>
+                        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#8A7255]/45 dark:to-[#8E94A6]/45" />
                       </div>
                     </div>
 
-                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#888FA4]/50">
+                    <div className="text-center font-codex italic text-xs tracking-[0.25em] text-[#8A7255]/50 dark:text-[#8B8F9C]/50">
                       • ◇ •
                     </div>
                   </OpeningParchmentLeaf>

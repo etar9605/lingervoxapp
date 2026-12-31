@@ -231,37 +231,37 @@
   .dark {
     color-scheme: dark;
     /* Thâm Không Khói & Ánh Sao Pastel — Neutral-Cool Smoky Midnight & Low-Glare Pastel Starlight */
-    --color-paper: #101115; /* Nền đêm khói trầm, giảm sắc xanh lam xuống mức cực nhẹ */
-    --color-paper-card: #16171C; /* Thẻ khói đêm dịu mắt */
-    --color-paper-raised: #1C1D24; /* Bề mặt panel, thanh bên và hộp thoại khói mềm */
-    --color-paper-sunken: #0B0C0F; /* Đáy lõm sâu không gian đêm */
-    --color-ink: #ABB0BE; /* Bạc khói dịu mắt, hoàn toàn không chói khi đọc đêm */
-    --color-ink-secondary: #838998; /* Sương mù trầm dịu */
-    --color-ink-muted: #636979; /* Khói đêm nhạt */
-    --color-ink-faint: #434857;
+    --color-paper: #101113; /* Nền đêm khói trầm, giảm sắc xanh lam xuống mức cực nhẹ */
+    --color-paper-card: #16171A; /* Thẻ khói đêm dịu mắt */
+    --color-paper-raised: #1D1D21; /* Bề mặt panel, thanh bên và hộp thoại khói mềm */
+    --color-paper-sunken: #0B0C0E; /* Đáy lõm sâu không gian đêm */
+    --color-ink: #ADB0B9; /* Bạc khói dịu mắt, hoàn toàn không chói khi đọc đêm */
+    --color-ink-secondary: #858992; /* Sương mù trầm dịu */
+    --color-ink-muted: #656973; /* Khói đêm nhạt */
+    --color-ink-faint: #454851;
 
     /* Điểm nhấn lam sương pastel dịu nhẹ */
-    --color-astral: #8994B2; /* Lam khói pastel thanh dịu */
-    --color-astral-soft: #9CA5BE; /* Lam pastel sương nhạt */
-    --color-astral-pale: #AEB5C8; /* Ánh sao khói bạc lam */
+    --color-astral: #8E94A6; /* Lam khói pastel thanh dịu */
+    --color-astral-soft: #A0A5B4; /* Lam pastel sương nhạt */
+    --color-astral-pale: #B1B5C1; /* Ánh sao khói bạc lam */
     --color-aurora: #948EB0; /* Oải hương khói pastel */
     --color-moon: #A29DB5; /* Đá mặt trăng khói dịu */
-    --color-star: #98A2BC; /* Ánh sao pastel bạc lam */
-    --color-white: #ABB0BE;
+    --color-star: #9CA2B2; /* Ánh sao pastel bạc lam */
+    --color-white: #ADB0B9;
 
     /* Viền khung ánh bạc sương mỏng */
-    --color-border: rgba(176, 184, 206, 0.13);
-    --color-border-strong: rgba(186, 194, 218, 0.21);
+    --color-border: rgba(179, 184, 197, 0.13);
+    --color-border-strong: rgba(189, 194, 209, 0.21);
 
     /* Dark mode hover states */
-    --color-hover-bg: #23252E;
-    --color-hover-tint: rgba(176, 184, 206, 0.07);
-    --color-hover-border: #727B94;
+    --color-hover-bg: #24252B;
+    --color-hover-tint: rgba(179, 184, 197, 0.07);
+    --color-hover-border: #767B8A;
     --color-hover-glow: rgba(6, 7, 11, 0.50);
   }
 
   .dark .text-white {
-    color: #ABB0BE;
+    color: #ADB0B9;
   }
 
   body {
@@ -309,7 +309,7 @@
 }
 
 .dark .vintage-parchment-texture {
-  background-image: url('/assets/backgrounds/paper-dark.webp?v=9');
+  background-image: url('/assets/backgrounds/paper-dark.webp?v=10');
   opacity: 0.90;
 }
 
@@ -319,7 +319,7 @@
     background-image: url('/assets/backgrounds/paper-light-portrait.webp?v=2');
   }
   .dark .vintage-parchment-texture {
-    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=9');
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=10');
   }
 }
 
@@ -333,7 +333,7 @@
 }
 
 .dark .opening-leaf-paper-texture {
-  background-image: url('/assets/backgrounds/paper-dark.webp?v=9');
+  background-image: url('/assets/backgrounds/paper-dark.webp?v=10');
   opacity: 0.90;
 }
 
@@ -342,7 +342,7 @@
     background-image: url('/assets/backgrounds/paper-light-portrait.webp?v=2');
   }
   .dark .opening-leaf-paper-texture {
-    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=9');
+    background-image: url('/assets/backgrounds/paper-dark-portrait.webp?v=10');
   }
 }
 
@@ -364,10 +364,10 @@
     inset 0 0 60px rgba(150, 110, 60, 0.10);
 }
 .dark .paper-sheet {
-  --sheet-bg: #16171C;
-  --sheet-line: rgba(182, 188, 206, 0.09);
-  --sheet-margin: rgba(164, 174, 204, 0.22);
-  --sheet-ink: #AEB3C0;
+  --sheet-bg: #16171A;
+  --sheet-line: rgba(184, 188, 199, 0.09);
+  --sheet-margin: rgba(168, 174, 193, 0.22);
+  --sheet-ink: #B0B3BB;
   box-shadow:
     0 12px 32px -8px rgba(4, 5, 10, 0.70),
     inset 0 0 60px rgba(7, 8, 13, 0.36);
@@ -401,8 +401,8 @@
   clip-path: polygon(3% 0, 97% 4%, 100% 50%, 97% 96%, 3% 100%, 0 50%);
 }
 .dark .paper-tape {
-  color: #AEB3C0;
-  background: rgba(94, 102, 128, 0.42);
+  color: #B0B3BB;
+  background: rgba(98, 103, 118, 0.42);
 }
 
 /* Con dấu */
@@ -445,8 +445,8 @@
   box-shadow: inset 0 0 0 1px rgba(140, 110, 70, 0.45);
 }
 .dark .paper-tag {
-  background: rgba(29, 32, 43, 0.94);
-  border-color: rgba(176, 184, 208, 0.19);
+  background: rgba(30, 32, 39, 0.94);
+  border-color: rgba(179, 184, 199, 0.19);
 }
 
 /* Giấy ghi chú dán */
@@ -461,8 +461,8 @@
   box-shadow: 0 3px 8px -2px rgba(60, 40, 10, 0.25);
 }
 .dark .paper-note {
-  color: #AEB3C0;
-  background: #262A38;
+  color: #B0B3BB;
+  background: #282A33;
 }
 
 /* Book Page Flip Transition */
@@ -781,7 +781,7 @@
 }
 
 .dark .alpha-image-shadow {
-  filter: drop-shadow(0 4px 18px rgba(164, 176, 212, 0.24));
+  filter: drop-shadow(0 4px 18px rgba(169, 177, 198, 0.24));
 }
 
 .alpha-image-shadow-sm {
@@ -791,7 +791,7 @@
 }
 
 .dark .alpha-image-shadow-sm {
-  filter: drop-shadow(0 2px 8px rgba(164, 176, 212, 0.18));
+  filter: drop-shadow(0 2px 8px rgba(169, 177, 198, 0.18));
 }
 
 /* Custom ultra-slender scrollbars blended into parchment & dark smoky-midnight backgrounds
@@ -849,14 +849,14 @@ html.dark::-webkit-scrollbar-track-piece,
 .dark div::-webkit-scrollbar-track-piece,
 .dark .codex-scroll::-webkit-scrollbar-track,
 .dark .codex-scroll::-webkit-scrollbar-track-piece {
-  background-color: #101115;
+  background-color: #101113;
 }
 
 html.dark::-webkit-scrollbar-thumb,
 .dark ::-webkit-scrollbar-thumb,
 .dark div::-webkit-scrollbar-thumb,
 .dark .codex-scroll::-webkit-scrollbar-thumb {
-  background-color: #2F313B;
+  background-color: #303137;
   border-radius: 9999px;
 }
 
@@ -864,14 +864,14 @@ html.dark::-webkit-scrollbar-thumb:hover,
 .dark ::-webkit-scrollbar-thumb:hover,
 .dark div::-webkit-scrollbar-thumb:hover,
 .dark .codex-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #464957;
+  background-color: #474952;
 }
 
 html.dark::-webkit-scrollbar-corner,
 .dark ::-webkit-scrollbar-corner,
 .dark div::-webkit-scrollbar-corner,
 .dark .codex-scroll::-webkit-scrollbar-corner {
-  background-color: #101115;
+  background-color: #101113;
 }
 
 /* Harmonious Smoky Midnight & Pastel Mist-Blue Dark Mode Buttons */
@@ -881,19 +881,19 @@ html.dark::-webkit-scrollbar-corner,
 .dark button.bg-\[var\(--color-star\)\],
 .dark a.bg-\[var\(--color-star\)\],
 .dark [role="button"].bg-\[var\(--color-star\)\] {
-  background-color: #232632 !important;
-  color: #B2B7C4 !important;
-  border-color: rgba(176, 186, 216, 0.26) !important;
-  box-shadow: 0 2px 10px rgba(6, 7, 11, 0.48), inset 0 1px 0 rgba(226, 232, 248, 0.04) !important;
+  background-color: #24262E !important;
+  color: #B4B7BF !important;
+  border-color: rgba(180, 186, 204, 0.26) !important;
+  box-shadow: 0 2px 10px rgba(6, 7, 11, 0.48), inset 0 1px 0 rgba(228, 232, 242, 0.04) !important;
 }
 
 .dark button.bg-\[var\(--color-astral\)\]:hover,
 .dark a.bg-\[var\(--color-astral\)\]:hover,
 .dark button.bg-\[var\(--color-star\)\]:hover,
 .dark a.bg-\[var\(--color-star\)\]:hover {
-  background-color: #2D3040 !important;
-  color: #C0C5D2 !important;
-  border-color: rgba(194, 204, 232, 0.36) !important;
+  background-color: #2F313A !important;
+  color: #C2C5CD !important;
+  border-color: rgba(198, 204, 221, 0.36) !important;
 }
 
 .dark button.bg-\[var\(--color-astral\)\] span,
@@ -910,14 +910,14 @@ html.dark::-webkit-scrollbar-corner,
 /* Harmonious smoky pastel-blue accent buttons in Dark Mode */
 .dark button.bg-amber-600,
 .dark a.bg-amber-600 {
-  background-color: #232632 !important;
-  color: #B2B7C4 !important;
-  border: 1px solid rgba(176, 186, 216, 0.26) !important;
+  background-color: #24262E !important;
+  color: #B4B7BF !important;
+  border: 1px solid rgba(180, 186, 204, 0.26) !important;
 }
 .dark button.bg-amber-600:hover,
 .dark a.bg-amber-600:hover {
-  background-color: #2D3040 !important;
-  color: #C0C5D2 !important;
+  background-color: #2F313A !important;
+  color: #C2C5CD !important;
 }
 
 /* =========================================================================
@@ -940,7 +940,7 @@ html.dark::-webkit-scrollbar-corner,
 .dark .grimoire-ambient-lighting {
   background:
     linear-gradient(to right, rgba(6, 7, 10, 0.28) 0%, transparent 7%, transparent 93%, rgba(6, 7, 10, 0.28) 100%),
-    radial-gradient(ellipse at 50% 35%, rgba(168, 174, 194, 0.032) 0%, rgba(162, 158, 184, 0.014) 46%, rgba(6, 7, 10, 0.26) 100%);
+    radial-gradient(ellipse at 50% 35%, rgba(171, 174, 186, 0.032) 0%, rgba(162, 158, 184, 0.014) 46%, rgba(6, 7, 10, 0.26) 100%);
 }
 
 /* 2. Classical Grimoire Typography for Titles & Headings */
@@ -972,7 +972,7 @@ html.dark::-webkit-scrollbar-corner,
 
 .dark .grimoire-dropcap::first-letter,
 .dark .codex-reader-prose .grimoire-dropcap::first-letter {
-  color: #9CA5BE;
+  color: #A0A5B4;
 }
 
 /* 3b. Customizable Reader Body Font */
@@ -1119,10 +1119,10 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-double-frame {
-  border-color: rgba(180, 188, 212, 0.22);
+  border-color: rgba(183, 188, 203, 0.22);
   box-shadow:
     inset 0 0 0 3px var(--color-paper-card),
-    inset 0 0 0 4px rgba(170, 180, 208, 0.10),
+    inset 0 0 0 4px rgba(174, 180, 197, 0.10),
     0 4px 16px -2px rgba(5, 7, 12, 0.48);
 }
 
@@ -1159,11 +1159,11 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-toggle-active {
-  background-color: #232632 !important; /* Khói trầm pha ánh lam cực nhẹ */
+  background-color: #24262E !important; /* Khói trầm pha ánh lam cực nhẹ */
   background-image: none !important;
-  color: #B2B7C4 !important;
+  color: #B4B7BF !important;
   font-weight: 700 !important;
-  border-color: rgba(176, 186, 216, 0.26) !important;
+  border-color: rgba(180, 186, 204, 0.26) !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -1205,13 +1205,13 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .btn-milktea {
-  background-color: #232632;
-  color: #B2B7C4;
-  border-color: rgba(176, 186, 216, 0.26);
+  background-color: #24262E;
+  color: #B4B7BF;
+  border-color: rgba(180, 186, 204, 0.26);
 }
 
 .dark .btn-milktea:hover {
-  background-color: #2D3040;
+  background-color: #2F313A;
 }
 
 /* 5. Distinct Grimoire Block Styles: InfoCard, Callout, Quote, Flavor */
@@ -1227,11 +1227,11 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-infocard {
-  border-color: rgba(176, 184, 208, 0.18);
-  background: linear-gradient(180deg, rgba(27, 28, 35, 0.94) 0%, rgba(19, 20, 25, 0.90) 100%);
+  border-color: rgba(179, 184, 199, 0.18);
+  background: linear-gradient(180deg, rgba(28, 28, 32, 0.94) 0%, rgba(19, 20, 23, 0.90) 100%);
   box-shadow:
     inset 0 0 0 3px var(--color-paper),
-    inset 0 0 0 4px rgba(176, 184, 208, 0.09),
+    inset 0 0 0 4px rgba(179, 184, 199, 0.09),
     0 3px 12px rgba(5, 6, 10, 0.46);
 }
 
@@ -1243,8 +1243,8 @@ html.dark::-webkit-scrollbar-corner,
 }
 
 .dark .grimoire-callout {
-  border-color: rgba(176, 184, 208, 0.20);
-  background: linear-gradient(90deg, rgba(146, 154, 176, 0.06) 0%, rgba(22, 23, 28, 0.56) 100%);
+  border-color: rgba(179, 184, 199, 0.20);
+  background: linear-gradient(90deg, rgba(149, 154, 167, 0.06) 0%, rgba(22, 23, 26, 0.56) 100%);
 }
 
 /* ==========================================================================
