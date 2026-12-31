@@ -775,7 +775,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     const authLevel = identity.creatorCredential.authorityLevel || '';
     if (authLevel) {
-      return /sáng thế|sang the|genesis|creator|admin/i.test(authLevel);
+      return /khởi nguyên|khoi nguyen|genesis|creator|admin/i.test(authLevel);
     }
     const credTitle = identity.creatorCredential.title || '';
     if (/ma thần|ma than|giám hộ|giam ho/i.test(credTitle)) {
@@ -1212,10 +1212,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const trimmedTitle = title.trim() || 'Ma Thần';
       const authorityLevel =
         extra?.authorityLevel?.trim() ||
-        (/kẻ gác sao|ke gac sao|sáng thế|sang the/i.test(trimmedTitle)
-          ? 'Sáng Thế Thần'
+        (/kẻ gác sao|ke gac sao|khởi nguyên|khoi nguyen/i.test(trimmedTitle)
+          ? 'Kẻ Khởi Nguyên'
           : 'Giám Hộ');
-      const isGenesisCreator = /sáng thế|sang the|genesis|creator|admin/i.test(authorityLevel);
+      const isGenesisCreator = /khởi nguyên|khoi nguyen|genesis|creator|admin/i.test(authorityLevel);
       const grantedAuthorities: IdentityAuthority[] = isGenesisCreator
         ? ['bearer', 'creator']
         : ['bearer', 'editor'];
@@ -1335,7 +1335,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!identity.digitalIdentity) return;
     const currentUnlocked = new Set(identity.digitalIdentity.unlockedAchievements || []);
 
-    // Sáng Thế Thần (supreme admin authority) automatically unlocks all achievements & avatar frames, including hidden/secret ones
+    // Kẻ Khởi Nguyên (supreme admin authority) automatically unlocks all achievements & avatar frames, including hidden/secret ones
     if (isCreatorAdmin) {
       let missingAny = false;
       for (const ach of allAchievements) {

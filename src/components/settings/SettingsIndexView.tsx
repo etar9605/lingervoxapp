@@ -231,7 +231,7 @@ export const SettingsIndexView: React.FC = () => {
             </button>
           </div>
 
-          {/* World Updates & Cloud Codex Sync — ONLY visible to verified Genesis God */}
+          {/* World Updates & Cloud Codex Sync — ONLY visible to verified Kẻ Khởi Nguyên */}
           {isCreatorAdmin && (
             <>
               <div className="border-t border-[var(--color-border)] mx-4" />

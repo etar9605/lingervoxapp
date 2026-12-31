@@ -93,7 +93,7 @@ export const IdentityView: React.FC = () => {
   const hasIdentity = !!digitalIdentity;
   const isDemonGod = Boolean(identity.creatorCredential) || isCreatorAdmin;
 
-  // Panel background only applies to Ma Thần / Sáng Thế Thần identities, loaded from /src/data/frames/bg-deity-card.ts
+  // Panel background only applies to Ma Thần / Kẻ Khởi Nguyên identities, loaded from /src/data/frames/bg-deity-card.ts
   const activeCardBgSrc = getFrameUrl('bg-deity-card');
   const hasCardBgImage = isDemonGod && Boolean(activeCardBgSrc) && !cardBgLoadError;
 

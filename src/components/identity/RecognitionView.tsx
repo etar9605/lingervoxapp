@@ -365,7 +365,7 @@ export const RecognitionView: React.FC = () => {
     }
   };
 
-  // ─── Ghi thẻ (chỉ Sáng Thế Thần) ─────────────────────────────────────────
+  // ─── Ghi thẻ (chỉ Kẻ Khởi Nguyên) ─────────────────────────────────────────
   const handlePickWriteFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (writeFileInputRef.current) writeFileInputRef.current.value = '';
@@ -456,7 +456,7 @@ export const RecognitionView: React.FC = () => {
     }
   };
 
-  // ─── Xóa thẻ (chỉ Sáng Thế Thần) ─────────────────────────────────────────
+  // ─── Xóa thẻ (chỉ Kẻ Khởi Nguyên) ─────────────────────────────────────────
   const handleEraseCard = async () => {
     stopScan();
     setEraseMessage(null);
@@ -483,7 +483,7 @@ export const RecognitionView: React.FC = () => {
     }
   };
 
-  // ─── Khóa thẻ (chỉ Sáng Thế Thần): đọc lại + kiểm tra rồi mới khóa ─────────
+  // ─── Khóa thẻ (chỉ Kẻ Khởi Nguyên): đọc lại + kiểm tra rồi mới khóa ─────────
   const handleLockCard = async () => {
     stopScan();
     setLockMessage(null);
@@ -638,7 +638,7 @@ export const RecognitionView: React.FC = () => {
             </div>
           </section>
 
-          {/* Quản lý thẻ — chỉ dành cho Sáng Thế Thần */}
+          {/* Quản lý thẻ — chỉ dành cho Kẻ Khởi Nguyên */}
           {isCreator && (
             <>
               {/* Ghi thẻ */}

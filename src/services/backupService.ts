@@ -84,7 +84,6 @@ const AUTHORITY_ONLY_TITLES = new Set([
   'huyết nguyệt thống ngự',
   'phong quang huyết nguyệt',
   'ma thần',
-  'sáng thế thần',
   'kẻ khởi nguyên',
   'orvareth',
   'kẻ gác sao',
