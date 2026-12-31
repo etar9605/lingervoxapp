@@ -9,7 +9,7 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     bearer: string;
     deityTitle: string;
     allowedAuthorities: ('bearer' | 'editor' | 'creator')[];
-    maxAuthorityLevel: 'Giám Hộ' | 'Kẻ Khởi Nguyên';
+    maxAuthorityLevel: 'Tân Thần' | 'Giám Hộ' | 'Kẻ Khởi Nguyên';
   }
 > = {
   // 1. Etar — Kẻ Khởi Nguyên (Toàn quyền Quản trị Điển tịch & Mở khóa toàn bộ Thành tựu/Khung)
@@ -19,26 +19,19 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     allowedAuthorities: ['bearer', 'editor', 'creator'],
     maxAuthorityLevel: 'Kẻ Khởi Nguyên',
   },
-  // 2. Archon — Ma Thần (Cấp độ Giám Hộ)
-  '0d6fd9540dd745ed775089d4e6a1923353340511414e4017bbb7eb7c62a82d5c': {
-    bearer: 'Archon',
-    deityTitle: 'Ma Thần',
-    allowedAuthorities: ['bearer', 'editor'],
-    maxAuthorityLevel: 'Giám Hộ',
-  },
-  // 3. Yiz — Tư Thiên Giả (Cấp độ Giám Hộ)
+  // 2. Yiz — Tư Thiên Giả (Cấp độ Giám Hộ)
   'd125457b69a45f8348b5e8361d1fbc3c82b90f2f8cae996e27bb44556079930d': {
     bearer: 'Yiz',
     deityTitle: 'Tư Thiên Giả',
     allowedAuthorities: ['bearer', 'editor'],
     maxAuthorityLevel: 'Giám Hộ',
   },
-  // 4. Ash — Tân Thần (Cấp độ Giám Hộ)
-  '29a024734f26632cc3809efd330122310ca15b989aa7aee77d8d8a6314867611': {
+  // 3. Ash — Tân Thần (được tặng sẵn thành tựu và khung Kẻ Dệt Ánh Sao)
+  '5935898b5e92f7d88149fd6c8e03ace8f42bc2834c342649cc9c90817cddea39': {
     bearer: 'Ash',
     deityTitle: 'Tân Thần',
     allowedAuthorities: ['bearer', 'editor'],
-    maxAuthorityLevel: 'Giám Hộ',
+    maxAuthorityLevel: 'Tân Thần',
   },
 };
 

@@ -126,7 +126,7 @@ export const RecognitionView: React.FC = () => {
       source: string,
       sourceLabel: { vi: string; en: string }
     ) => {
-      activateGuardianIdentity(parsed.bearer, parsed.deityTitle || 'Ma Thần', source, {
+      activateGuardianIdentity(parsed.bearer, parsed.deityTitle || 'Tư Thiên Giả', source, {
         authorityLevel: verifiedLevel,
         achievementTitle: parsed.achievementTitle,
         avatarFrameCode: parsed.avatarFrameCode,

@@ -778,7 +778,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return /khởi nguyên|khoi nguyen|genesis|creator|admin/i.test(authLevel);
     }
     const credTitle = identity.creatorCredential.title || '';
-    if (/ma thần|ma than|giám hộ|giam ho/i.test(credTitle)) {
+    if (/tư thiên giả|tu thien gia|giám hộ|giam ho/i.test(credTitle)) {
       return false;
     }
     return Boolean(identity.creatorCredential.authorities?.includes('creator'));
@@ -1197,7 +1197,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const activateGuardianIdentity = useCallback(
     (
       bearer: string,
-      title = 'Ma Thần',
+      title = 'Tư Thiên Giả',
       source = 'lgv_file',
       extra?: {
         authorityLevel?: string;
@@ -1209,7 +1209,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ) => {
       const issuedAt = new Date().toISOString();
       const trimmedBearer = bearer.trim() || (strings.isVietnamese ? 'Ký Giả' : 'Bearer');
-      const trimmedTitle = title.trim() || 'Ma Thần';
+      const trimmedTitle = title.trim() || 'Tư Thiên Giả';
       const authorityLevel =
         extra?.authorityLevel?.trim() ||
         (/kẻ gác sao|ke gac sao|khởi nguyên|khoi nguyen/i.test(trimmedTitle)
@@ -1220,7 +1220,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ? ['bearer', 'creator']
         : ['bearer', 'editor'];
 
-      const rawAchTitle = extra?.achievementTitle?.trim() || 'Ma Thần Giáng Lâm';
+      const rawAchTitle = extra?.achievementTitle?.trim() || 'Tư Thiên Giả Giáng Lâm';
       const achievementTitle =
         rawAchTitle === 'Phong Quang Huyết Nguyệt' || rawAchTitle === 'Huyết Nguyệt Thống Ngự'
           ? 'Huyết Nguyệt Phong Quang'
@@ -1264,8 +1264,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const unlockedAchievements = Array.from(
           new Set([
             ...prevUnlocked,
-            'ma-than-giang-lam',
-            'huyet-nguyet-phong-quang',
+            ...(authorityLevel === 'Tân Thần'
+              ? ['ke-det-anh-sao']
+              : ['ma-than-giang-lam', 'huyet-nguyet-phong-quang']),
             ...(isGenesisCreator ? allAchIds : []),
           ])
         );
@@ -1386,7 +1387,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const lifeCount = livesCollection.order?.length || 0;
     const hasScriptText = Boolean(scriptDraft.body?.trim());
     const scriptLinkCount = scriptDraft.confirmedLinks?.length || 0;
-    const isGuardian = Boolean(identity.creatorCredential);
+    const isGuardian = identity.creatorCredential?.authorityLevel === 'Giám Hộ';
 
     for (const ach of allAchievements) {
       if (currentUnlocked.has(ach.id)) continue;

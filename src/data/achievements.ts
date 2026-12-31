@@ -52,8 +52,8 @@ export interface Achievement {
 export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ma-than-giang-lam',
-    title: 'Ma Thần Giáng Lâm',
-    description: 'Thành tựu tối cao của Đấng Giám Hộ khi kích hoạt bản khế ước tác quyền Ma Thần.',
+    title: 'Tư Thiên Giả Giáng Lâm',
+    description: 'Thành tựu tối cao của Đấng Giám Hộ khi kích hoạt bản khế ước tác quyền Tư Thiên Giả.',
     category: 'sovereign',
     badgeLabel: 'Tối Cao',
     unlockCondition: {
