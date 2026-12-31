@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { useOcTransfer } from '../../hooks/useOcTransfer';
 import { Plus, Feather, Trash2, ChevronRight, User, PenLine, Upload } from 'lucide-react';
 import {
   SectionLabel,
@@ -14,7 +15,7 @@ import {
 } from '../common/PageKit';
 
 export const ScriptsIndexView: React.FC = () => {
-  const { strings, navigate, livesCollection, createLife, importOc, scriptDraft, deleteScriptDraft, showToast } = useApp();
+  const { strings, navigate, livesCollection, createLife, scriptDraft, deleteScriptDraft, showToast } = useApp();
 
   const [showDeleteScriptModal, setShowDeleteScriptModal] = useState(false);
 
@@ -30,25 +31,10 @@ export const ScriptsIndexView: React.FC = () => {
   };
 
   const ocInputRef = useRef<HTMLInputElement>(null);
+  const { importOcFile } = useOcTransfer();
   const handleOcFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const { life, isNew } = importOc(await file.text());
-      showToast(
-        isNew
-          ? strings.t(`Đã thêm “${life.name}”`, `Added “${life.name}”`)
-          : strings.t(`“${life.name}” đã có trong máy`, `“${life.name}” is already on this device`)
-      );
-      navigate('scripts', 'scripts/life-profile', { lifeId: life.id });
-    } catch (err: any) {
-      showToast(
-        err?.name === 'QuotaExceededError'
-          ? strings.t('Bộ nhớ của app không đủ chỗ cho nhân vật này', 'Not enough app storage for this character')
-          : err?.message || strings.t('Không đọc được tệp', 'Could not read the file')
-      );
-    }
+    const imported = await importOcFile(e);
+    if (imported.length === 1) navigate('scripts', 'scripts/life-profile', { lifeId: imported[0].id });
   };
 
   return (

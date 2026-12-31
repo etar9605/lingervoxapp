@@ -196,7 +196,7 @@ export function validateBackup(source: string): ValidatedBackup {
   }
 
   if (decoded.format === OC_FORMAT) {
-    throw new Error('Đây là tệp OC. Hãy nhập ở trang Bản thảo, mục Nhân vật.');
+    throw new Error('Đây là tệp OC. Hãy nhập ở mục Nhân vật (OC).');
   }
 
   if (decoded.format !== BACKUP_FORMAT) {

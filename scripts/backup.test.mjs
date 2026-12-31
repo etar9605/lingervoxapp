@@ -289,13 +289,13 @@ const life = (extra) => ({
 });
 
 test('tệp OC chỉ có nhân vật, nhập vào thì không tính thành tựu và không sinh bản trùng', () => {
-  const { filename, content } = oc.buildOcFile(life());
+  const { filename, content } = oc.buildOcFile([life()]);
   assert.equal(filename, 'lingervox-oc-to-du-am.json');
-  assert.equal(oc.buildOcFile(life({ name: '../?' })).filename, 'lingervox-oc-nhan-vat.json');
-  assert.deepEqual(Object.keys(JSON.parse(content)), ['format', 'schemaVersion', 'life']);
+  assert.equal(oc.buildOcFile([life({ name: '../?' })]).filename, 'lingervox-oc-nhan-vat.json');
+  assert.deepEqual(Object.keys(JSON.parse(content)), ['format', 'schemaVersion', 'lives']);
   assert.doesNotMatch(content, /Bản thảo riêng|Nhân vật khác|script_draft/);
 
-  const got = oc.readOcFile(content);
+  const [got] = oc.readOcFile(content);
   const own = { lives: { life_1: life() }, order: ['life_1'] };
   assert.deepEqual(oc.addOc(own, got, 'từ tệp'), { lives: own, id: 'life_1', isNew: false }, 'chính nhân vật của mình');
 
@@ -311,9 +311,18 @@ test('tệp OC chỉ có nhân vật, nhập vào thì không tính thành tựu
   assert.equal(oc.addOc(both.lives, got, 'từ tệp').isNew, false);
 });
 
+test('một tệp OC chứa được nhiều nhân vật, tệp kiểu đầu chỉ có một nhân vật vẫn đọc được', () => {
+  const { filename, content } = oc.buildOcFile([life(), life({ id: 'life_5', name: 'Khác' })]);
+  assert.equal(filename, 'lingervox-oc-2-nhan-vat.json');
+  assert.deepEqual(oc.readOcFile(content).map((l) => [l.id, l.name]), [['life_1', 'Tô Dư Âm'], ['life_5', 'Khác']]);
+  const first = JSON.stringify({ format: 'lingervox-oc', schemaVersion: 1, life: life() });
+  assert.deepEqual(oc.readOcFile(first), oc.readOcFile(oc.buildOcFile([life()]).content));
+  assert.throws(() => oc.readOcFile(JSON.stringify({ format: 'lingervox-oc', schemaVersion: 1, lives: [] })), /không phải tệp OC/);
+});
+
 test('tệp OC bị sửa không đưa được thứ lạ vào máy, và hai loại tệp chỉ đúng chỗ cho nhau', () => {
   const file = (data) => JSON.stringify({ format: 'lingervox-oc', schemaVersion: 1, life: data });
-  const got = oc.readOcFile(file({
+  const [got] = oc.readOcFile(file({
     id: '__proto__', name: 5, extra: 'lạ', imported: false, images: ['https://noi-khac.test/a.png', '//noi-khac.test/a.png', '/\\noi-khac.test', 7, '/assets/a.webp'],
     featuredImage: 'https://noi-khac.test/a.png', relationships: 'x', linkedItems: [null, {}], events: [null, { stage: 'lạ', placementType: 1, orderIndex: 'x', links: {} }],
   }));

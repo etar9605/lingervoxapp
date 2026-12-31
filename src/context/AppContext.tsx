@@ -302,7 +302,7 @@ interface AppContextType {
   livesCollection: LivesCollection;
   createLife: () => string;
   /** Thêm nhân vật từ nội dung tệp OC; ném lỗi nếu tệp không dùng được. */
-  importOc: (source: string) => { life: LifeProfile; isNew: boolean };
+  importOc: (source: string) => { lives: LifeProfile[]; added: number };
   updateLife: (lifeId: string, profile: LifeProfile) => void;
   deleteLife: (lifeId: string) => void;
   upsertLifeEvent: (lifeId: string, event: LifeEvent) => void;
@@ -1879,17 +1879,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const importOc = useCallback(
     (source: string) => {
-      const { lives, id, isNew } = addOc(
-        livesCollection,
-        readOcFile(source),
-        strings.t('từ tệp', 'from file')
-      );
-      if (isNew) {
+      let next = livesCollection;
+      let added = 0;
+      const ids = readOcFile(source).map((oc) => {
+        const result = addOc(next, oc, strings.t('từ tệp', 'from file'));
+        next = result.lives;
+        if (result.isNew) added += 1;
+        return result.id;
+      });
+      if (added > 0) {
         // Ghi thử trước: hết chỗ thì báo lỗi khi dữ liệu trong máy còn nguyên
-        localStorage.setItem(STORAGE_KEYS.LIVES_COLLECTION, JSON.stringify(lives));
-        setLivesCollection(lives);
+        localStorage.setItem(STORAGE_KEYS.LIVES_COLLECTION, JSON.stringify(next));
+        setLivesCollection(next);
       }
-      return { life: lives.lives[id], isNew };
+      return { lives: [...new Set(ids)].map((id) => next.lives[id]), added };
     },
     [livesCollection, strings]
   );

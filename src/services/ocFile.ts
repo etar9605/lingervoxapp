@@ -91,9 +91,10 @@ function toOc(raw: any): LifeProfile {
   };
 }
 
-/** Tệp OC chỉ có một nhân vật: không tên ký giả, thành tựu, bản thảo hay điển tịch. */
-export function buildOcFile(life: LifeProfile): { filename: string; content: string } {
-  const slug = life.name
+/** Tệp OC chỉ có nhân vật được chọn: không tên ký giả, thành tựu, bản thảo hay điển tịch. */
+export function buildOcFile(lives: LifeProfile[]): { filename: string; content: string } {
+  const name = lives.length === 1 ? lives[0].name : `${lives.length} nhân vật`;
+  const slug = name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/gi, 'd')
@@ -103,14 +104,14 @@ export function buildOcFile(life: LifeProfile): { filename: string; content: str
   return {
     filename: `lingervox-oc-${slug || 'nhan-vat'}.json`,
     content: JSON.stringify(
-      { format: OC_FORMAT, schemaVersion: OC_SCHEMA_VERSION, life: toOc(life) },
+      { format: OC_FORMAT, schemaVersion: OC_SCHEMA_VERSION, lives: lives.map(toOc) },
       null,
       2
     ),
   };
 }
 
-export function readOcFile(source: string): LifeProfile {
+export function readOcFile(source: string): LifeProfile[] {
   let file: any;
   try {
     file = JSON.parse(source);
@@ -120,13 +121,14 @@ export function readOcFile(source: string): LifeProfile {
   if (file?.format === BACKUP_FORMAT) {
     throw new Error('Đây là bản sao lưu cá nhân. Hãy mở ở Cài đặt, mục Sao Lưu & Khôi Phục.');
   }
-  if (file?.format !== OC_FORMAT || !file.life || typeof file.life !== 'object') {
+  const lives = list(file?.lives ?? [file?.life]); // tệp đầu tiên chỉ có một `life`
+  if (file?.format !== OC_FORMAT || lives.length === 0) {
     throw new Error('Đây không phải tệp OC của Lingervox.');
   }
   if (!(file.schemaVersion <= OC_SCHEMA_VERSION)) {
     throw new Error('Tệp OC này cần bản app mới hơn.');
   }
-  return toOc(file.life);
+  return lives.map(toOc);
 }
 
 /** Thêm nhân vật vào máy. Đã có đúng nhân vật này thì thôi; trùng mã mà khác nội dung thì giữ cả hai. */

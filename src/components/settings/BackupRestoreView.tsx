@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   History,
+  Share2,
+  User,
 } from 'lucide-react';
 import {
   buildBackup,
@@ -23,10 +25,16 @@ import {
 } from '../../services/backupService';
 import { deleteCorruptData, loadCorruptData } from '../../services/storage';
 import { saveTextFile } from '../../utils/nativePlatform';
-import { dangerBtn } from '../common/PageKit';
+import { useOcTransfer } from '../../hooks/useOcTransfer';
+import { dangerBtn, LabelAction, ListFrame, SectionLabel, Thumb } from '../common/PageKit';
 
 export const BackupRestoreView: React.FC = () => {
-  const { goBack, strings, reloadAllFromStorage } = useApp();
+  const { goBack, strings, reloadAllFromStorage, livesCollection } = useApp();
+  const { exportOcs, importOcFile } = useOcTransfer();
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const lives = livesCollection.order.map((id) => livesCollection.lives[id]).filter(Boolean);
+  const picked = lives.filter((life) => pickedIds.includes(life.id));
+  const allPicked = picked.length === lives.length;
 
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
@@ -255,7 +263,7 @@ export const BackupRestoreView: React.FC = () => {
                 {strings.t('Bản thảo · Nhân vật · Tàng thư · Tiến độ đọc · Danh tính', 'Scripts · Lives · Bookshelf · Progress · Identity')}
               </div>
               <div className="text-[11px] text-[var(--color-ink-muted)]">
-                {strings.t('Giữ riêng cho bạn. Muốn gửi nhân vật, hãy xuất tệp OC ở trang nhân vật.', 'Keep it private. To send a character, export an OC file from its page.')}
+                {strings.t('Giữ riêng cho bạn. Muốn gửi nhân vật, hãy xuất tệp OC ở mục Nhân vật (OC).', 'Keep it private. To send characters, export an OC file under Characters (OC).')}
               </div>
             </div>
             <button onClick={handleExport} className={primaryBtn}>
@@ -298,6 +306,88 @@ export const BackupRestoreView: React.FC = () => {
               <span>{strings.t('Khôi phục', 'Restore')}</span>
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Nhân vật (OC) */}
+      <section className="mt-8">
+        <SectionLabel
+          right={
+            lives.length > 1 && (
+              <LabelAction onClick={() => setPickedIds(allPicked ? [] : lives.map((life) => life.id))}>
+                {allPicked ? strings.t('Bỏ chọn', 'Clear') : strings.t('Chọn tất cả', 'Select all')}
+              </LabelAction>
+            )
+          }
+        >
+          {strings.t('Nhân vật (OC)', 'Characters (OC)')}
+        </SectionLabel>
+        {lives.length === 0 ? (
+          <div className="border-t border-[var(--color-border)] py-4 text-xs text-center font-reading text-[var(--color-ink-muted)]">
+            {strings.t('Chưa có nhân vật.', 'No lives yet.')}
+          </div>
+        ) : (
+          <ListFrame className="max-h-80 overflow-y-auto">
+            {lives.map((life) => {
+              const eventsCount = (life.events || []).length;
+              const meta = [
+                life.gender,
+                life.age ? strings.t(`${life.age} tuổi`, `${life.age} years old`) : '',
+                life.occupation,
+                eventsCount ? strings.t(`${eventsCount} sự kiện`, `${eventsCount} events`) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <label
+                  key={life.id}
+                  className="px-3 py-2.5 flex items-center gap-3 hover:bg-[var(--color-hover-bg)] transition-colors cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={pickedIds.includes(life.id)}
+                    onChange={(e) =>
+                      setPickedIds((ids) =>
+                        e.target.checked ? [...ids, life.id] : ids.filter((id) => id !== life.id)
+                      )
+                    }
+                    className="w-4 h-4 shrink-0 accent-[var(--color-astral)] cursor-pointer"
+                  />
+                  <Thumb size="sm" src={life.featuredImage || life.images?.[0]} contain fallback={<User className="w-4 h-4" />} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-reading font-semibold text-[var(--color-ink)] truncate">
+                      {life.name || strings.t('Chưa đặt tên', 'Unnamed')}
+                    </span>
+                    {meta && <span className="block text-[11px] text-[var(--color-ink-muted)] truncate">{meta}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </ListFrame>
+        )}
+        <div className="pt-3 pb-4 border-b border-[var(--color-border)] flex items-center justify-end gap-2 flex-wrap">
+          <label className={`${secondaryBtn} ${isProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
+            <Upload className="w-3.5 h-3.5" />
+            <span>{strings.t('Nhập OC', 'Import OC')}</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void importOcFile(e)}
+              disabled={isProcessing}
+              className="hidden"
+            />
+          </label>
+          <button
+            onClick={() => void exportOcs(picked)}
+            disabled={picked.length === 0}
+            className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>
+              {strings.t('Xuất OC', 'Export OC')}
+              {picked.length > 0 && ` (${picked.length})`}
+            </span>
+          </button>
         </div>
       </section>
 
