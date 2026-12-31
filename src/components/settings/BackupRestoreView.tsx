@@ -259,12 +259,6 @@ export const BackupRestoreView: React.FC = () => {
               <div className="text-sm font-reading font-semibold text-[var(--color-ink)]">
                 {strings.t('Toàn bộ dữ liệu của bạn', 'All your data')}
               </div>
-              <div className="text-[11px] text-[var(--color-ink-muted)]">
-                {strings.t('Bản thảo · Nhân vật · Tàng thư · Tiến độ đọc · Danh tính', 'Scripts · Lives · Bookshelf · Progress · Identity')}
-              </div>
-              <div className="text-[11px] text-[var(--color-ink-muted)]">
-                {strings.t('Giữ riêng cho bạn. Muốn gửi nhân vật, hãy xuất tệp OC ở mục Nhân vật (OC).', 'Keep it private. To send characters, export an OC file under Characters (OC).')}
-              </div>
             </div>
             <button onClick={handleExport} className={`${primaryBtn} ml-auto`}>
               <Download className="w-3.5 h-3.5" />
