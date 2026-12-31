@@ -104,7 +104,7 @@ export const IdentityView: React.FC = () => {
         digitalIdentity?.achievementTitle === 'Phong Quang Huyết Nguyệt'
       ? 'Huyết Nguyệt Phong Quang'
       : digitalIdentity?.achievementTitle) ||
-    (isDemonGod ? 'Tư Thiên Giả Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
+    (isDemonGod ? 'Ma Thần Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
 
   const equippedAchievement = allAchievements.find(
     (a) =>
@@ -249,7 +249,7 @@ export const IdentityView: React.FC = () => {
         digitalIdentity?.achievementTitle === 'Phong Quang Huyết Nguyệt'
       ? 'Huyết Nguyệt Phong Quang'
       : digitalIdentity?.achievementTitle ||
-        (identity.creatorCredential ? 'Tư Thiên Giả Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
+        (identity.creatorCredential ? 'Ma Thần Giáng Lâm' : strings.t('Tân Ký Giả', 'Novice Scribe'));
 
   const disclosureHeader = (
     label: string,

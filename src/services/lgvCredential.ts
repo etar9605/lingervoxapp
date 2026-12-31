@@ -121,7 +121,7 @@ export function parseLgvScript(text: string): ParsedLgvCredential {
   const normalizedAchTitle =
     achievementTitle === 'Phong Quang Huyết Nguyệt' || achievementTitle === 'Huyết Nguyệt Thống Ngự'
       ? 'Huyết Nguyệt Phong Quang'
-      : achievementTitle || 'Tư Thiên Giả Giáng Lâm';
+      : achievementTitle || 'Ma Thần Giáng Lâm';
 
   const normalizedFrameCode =
     !avatarFrameCode ||

@@ -79,7 +79,7 @@ const AUTHORITY_ONLY_ACHIEVEMENT_IDS = new Set([
 ]);
 
 const AUTHORITY_ONLY_TITLES = new Set([
-  'tư thiên giả giáng lâm',
+  'ma thần giáng lâm',
   'huyết nguyệt phong quang',
   'huyết nguyệt thống ngự',
   'phong quang huyết nguyệt',

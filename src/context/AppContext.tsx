@@ -1220,7 +1220,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ? ['bearer', 'creator']
         : ['bearer', 'editor'];
 
-      const rawAchTitle = extra?.achievementTitle?.trim() || 'Tư Thiên Giả Giáng Lâm';
+      const rawAchTitle = extra?.achievementTitle?.trim() || 'Ma Thần Giáng Lâm';
       const achievementTitle =
         rawAchTitle === 'Phong Quang Huyết Nguyệt' || rawAchTitle === 'Huyết Nguyệt Thống Ngự'
           ? 'Huyết Nguyệt Phong Quang'
@@ -1265,7 +1265,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           new Set([
             ...prevUnlocked,
             ...(authorityLevel === 'Tân Thần'
-              ? ['ke-det-anh-sao']
+              ? ['ke-det-anh-sao', 'ma-than-giang-lam']
               : ['ma-than-giang-lam', 'huyet-nguyet-phong-quang']),
             ...(isGenesisCreator ? allAchIds : []),
           ])
