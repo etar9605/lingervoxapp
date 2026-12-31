@@ -79,6 +79,7 @@ export interface StringDictionary {
   aboutDescription: string;
   lifeStageLabel: (stage: LifeStage) => string;
   recordSectionTitle: (source: string) => string;
+  deityTitle: (source: string) => string;
   collect: string;
   recent: string;
   richBlockLabel: (source: string) => string;
@@ -409,6 +410,9 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
           return t('Hồi kết', 'Finale');
       }
     },
+    // Chứng chỉ .lgv vẫn ghi 'Sáng Thế Thần' vì tên đó nằm trong mã xác thực, chỉ đổi tên lúc hiển thị
+    deityTitle: (source: string) =>
+      source === 'Sáng Thế Thần' ? t('Kẻ Khởi Nguyên', 'Orvareth') : source,
     recordSectionTitle: (source: string) => {
       switch (source) {
         case 'Prologue':

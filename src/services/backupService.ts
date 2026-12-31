@@ -85,6 +85,8 @@ const AUTHORITY_ONLY_TITLES = new Set([
   'phong quang huyết nguyệt',
   'ma thần',
   'sáng thế thần',
+  'kẻ khởi nguyên',
+  'orvareth',
   'kẻ gác sao',
   'giám hộ',
   'ký giả giám hộ',

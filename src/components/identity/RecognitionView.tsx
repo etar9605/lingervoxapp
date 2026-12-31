@@ -107,8 +107,8 @@ export const RecognitionView: React.FC = () => {
       }
       if (reason === 'unauthorized_escalation') {
         return strings.t(
-          `Ấn ký trong ${vi.in} không đủ thẩm quyền cho cấp độ Sáng Thế Thần.`,
-          `The seal in ${en.in} is not authorized for Genesis Creator authority.`
+          `Ấn ký trong ${vi.in} không đủ thẩm quyền cho cấp độ Kẻ Khởi Nguyên.`,
+          `The seal in ${en.in} is not authorized for Orvareth authority.`
         );
       }
       return strings.t(
@@ -133,13 +133,15 @@ export const RecognitionView: React.FC = () => {
         domain: parsed.domain,
         sealHash: parsed.sealHash,
       });
+      const title = strings.deityTitle(parsed.deityTitle);
+      const level = strings.deityTitle(verifiedLevel);
       setVerificationResult({
         status: 'valid',
         details: strings.t(
-          `Đã xác thực chữ ký tác quyền thành công từ ${sourceLabel.vi}! Danh vị: ${parsed.deityTitle} — Cấp độ thẩm quyền: ${verifiedLevel} — Thành tựu: "${parsed.achievementTitle}".`,
-          `Successfully verified cryptographic authority from ${sourceLabel.en}! Title: ${parsed.deityTitle} — Authority Level: ${verifiedLevel} — Achievement: "${parsed.achievementTitle}".`
+          `Đã xác thực chữ ký tác quyền thành công từ ${sourceLabel.vi}! Danh vị: ${title} — Cấp độ thẩm quyền: ${level} — Thành tựu: "${parsed.achievementTitle}".`,
+          `Successfully verified cryptographic authority from ${sourceLabel.en}! Title: ${title} — Authority Level: ${level} — Achievement: "${parsed.achievementTitle}".`
         ),
-        bearer: `${parsed.deityTitle} — ${parsed.bearer} (${verifiedLevel})`,
+        bearer: `${title} — ${parsed.bearer} (${level})`,
       });
       completeRecognition('first');
     },
@@ -672,7 +674,7 @@ export const RecognitionView: React.FC = () => {
                       {writeCandidate && (
                         <div className="p-3.5 rounded-xl bg-[var(--color-paper-sunken)]/70 border border-[var(--color-border)] text-xs font-reading space-y-1.5">
                           <div className="font-semibold text-[var(--color-ink)] leading-snug">
-                            {writeCandidate.parsed.deityTitle} — {writeCandidate.parsed.bearer} ({writeCandidate.verifiedLevel})
+                            {strings.deityTitle(writeCandidate.parsed.deityTitle)} — {writeCandidate.parsed.bearer} ({strings.deityTitle(writeCandidate.verifiedLevel)})
                           </div>
                           <div className="text-[var(--color-ink-secondary)] leading-relaxed">
                             {strings.t('Tệp', 'File')}: {writeCandidate.fileName} · {strings.t('Cần khoảng', 'Needs about')} {writeCandidate.bytes} byte

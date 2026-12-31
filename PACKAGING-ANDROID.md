@@ -113,8 +113,8 @@ Build APK **không cần** máy ảo, nên không bị ảnh hưởng chuyện �
 - **Tự xác thực khi chạm thẻ (APK):** app đang mở → chạm thẻ là xác thực ngay ở bất kỳ màn hình nào, không chuyển
   trang. App chưa mở → Android mở app và app bắt lại thẻ vẫn đang áp vào máy (giữ thẻ 1–2 giây). Nếu lỡ nhấc thẻ
   ra sớm thì chạm lại. Trình duyệt web không tự mở app được; ở đó vẫn phải vào màn Xác Thực Ký Danh và bấm quét.
-- Ghi thẻ: Danh tính → Xác thực ký danh → Tiếp Xúc Thẻ NFC → mục **Ghi Thẻ Ký Danh** (chỉ hiện ở cấp Sáng Thế
-  Thần). Chọn tệp `.lgv` đã mã hóa → bấm Ghi → chạm thẻ trắng. App tự đọc số seri thẻ rồi ghi trong cùng một lần chạm.
+- Ghi thẻ: Danh tính → Xác thực ký danh → Tiếp Xúc Thẻ NFC → mục **Ghi Thẻ Ký Danh** (chỉ hiện ở cấp Kẻ Khởi
+  Nguyên, trong tệp `.lgv` vẫn ghi là Sáng Thế Thần). Chọn tệp `.lgv` đã mã hóa → bấm Ghi → chạm thẻ trắng. App tự đọc số seri thẻ rồi ghi trong cùng một lần chạm.
 - **Nên bật "Khóa thẻ chỉ-đọc"** khi ghi thẻ thật: chống người khác xoá hoặc ghi đè thẻ của bạn.
   Không hoàn tác được, nên thử trên 1 thẻ trước.
 - Giới hạn còn lại: có loại thẻ "đổi được số seri" (thẻ giả lập) có thể sao chép cả số seri. Chặn triệt để cần

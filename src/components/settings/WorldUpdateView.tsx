@@ -205,12 +205,12 @@ export const WorldUpdateView: React.FC = () => {
         </div>
         <div className="space-y-2">
           <h1 className="text-xl font-reading font-semibold text-[var(--color-ink)]">
-            {strings.t('Yêu Cầu Thẩm Quyền Sáng Thế Thần', 'Genesis God Authority Required')}
+            {strings.t('Yêu Cầu Thẩm Quyền Kẻ Khởi Nguyên', 'Orvareth Authority Required')}
           </h1>
           <p className="text-xs text-[var(--color-ink-secondary)] max-w-md mx-auto font-reading leading-relaxed">
             {strings.t(
-              'Khu vực Cập nhật Điển tịch và Sao lưu hệ thống chỉ dành riêng cho danh tính Sáng Thế Thần đã được xác thực.',
-              'Codex Updates and World System Backups are restricted to verified Genesis God identities.'
+              'Khu vực Cập nhật Điển tịch và Sao lưu hệ thống chỉ dành riêng cho danh tính Kẻ Khởi Nguyên đã được xác thực.',
+              'Codex Updates and World System Backups are restricted to verified Orvareth identities.'
             )}
           </p>
         </div>

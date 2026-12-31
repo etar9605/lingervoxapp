@@ -284,7 +284,7 @@ export function parseWorldUpdatePackage(
     VALID_WORLD_SIGNATURES.includes(signature) || signature.startsWith('LVX-');
 
   if (!isSignatureRecognized) {
-    throw new WorldUpdateParseException('Chữ ký Sáng Thế Thần (Signature) không được công nhận.');
+    throw new WorldUpdateParseException('Chữ ký Kẻ Khởi Nguyên (Signature) không được công nhận.');
   }
 
   if (toVersion <= fromVersion && decoded.fromVersion !== undefined) {

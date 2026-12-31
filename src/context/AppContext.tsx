@@ -1295,8 +1295,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       showToast(
         strings.t(
-          `Đã xác thực tác quyền thành công: ${trimmedTitle} ${trimmedBearer} (${authorityLevel})!`,
-          `Authority verified successfully: ${trimmedTitle} ${trimmedBearer} (${authorityLevel})!`
+          `Đã xác thực tác quyền thành công: ${strings.deityTitle(trimmedTitle)} ${trimmedBearer} (${strings.deityTitle(authorityLevel)})!`,
+          `Authority verified successfully: ${strings.deityTitle(trimmedTitle)} ${trimmedBearer} (${strings.deityTitle(authorityLevel)})!`
         )
       );
     },

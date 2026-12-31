@@ -250,7 +250,7 @@ export const SettingsIndexView: React.FC = () => {
                       </h3>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--color-astral)]/15 text-[var(--color-astral)] border border-[var(--color-astral)]/30 font-semibold">
                         <Orbit className="w-3 h-3" />
-                        <span>{strings.t('Sáng Thế Thần', 'Genesis Admin')}</span>
+                        <span>{strings.t('Kẻ Khởi Nguyên', 'Orvareth')}</span>
                       </span>
                     </div>
                   </div>

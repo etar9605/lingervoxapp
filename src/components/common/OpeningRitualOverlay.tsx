@@ -757,7 +757,7 @@ export const OpeningRitualOverlay: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [greeting, setGreeting] = useState<NfcGreetingData | null>(() => peekNfcGreeting());
   const timeline = useMemo(
-    () => (greeting ? greetingTimeline(greeting, strings.t) : null),
+    () => (greeting ? greetingTimeline({ ...greeting, title: strings.deityTitle(greeting.title) }, strings.t) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [greeting]
   );
