@@ -78,6 +78,104 @@ test('khôi phục hỏng giữa chừng thì dữ liệu đang có còn nguyên
   assert.equal(localStorage.getItem(LIVES), current);
 });
 
+const IDENTITY = 'lingervox.identity.state';
+const WORLD = 'lingervox.world_updates.state';
+const SHELF = 'lingervox.bookshelf.state';
+const VERSIONS = 'lingervox.scripts.versions';
+const READING = 'lingervox.records.runtime';
+const save = (data) => Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+const read = (key) => JSON.parse(localStorage.getItem(key));
+/** Tệp sao lưu của một máy khác có dữ liệu `data`. */
+const fileFrom = (data) => {
+  items.clear();
+  save(data);
+  const file = backup.validateBackup(backup.encodeBackup(backup.buildBackup()));
+  items.clear();
+  return file;
+};
+
+test('gộp: giữ mọi thứ trong máy, thêm phần mới, bản khác nội dung thì giữ cả hai', async () => {
+  const draft = (title, body) => ({ title, body, confirmedLinks: [], ignoredTerms: [], savedAt: '2026-01-02T00:00:00Z' });
+  const progress = (updatedAt, scrollOffset) => ({ recordId: 'r', updatedAt, scrollOffset });
+  const file = fileFrom({
+    [LIVES]: {
+      lives: { same: { id: 'same', name: 'Giống' }, edited: { id: 'edited', name: 'Âm', age: '23' }, fresh: { id: 'fresh', name: 'Mới' } },
+      order: ['fresh', 'edited', 'same'],
+    },
+    [DRAFT]: draft('Trong tệp', 'b'),
+    [VERSIONS]: [{ id: 'v2', createdAt: '2026-01-03T00:00:00Z' }],
+    [SHELF]: {
+      collections: [{ id: 'c', name: 'Tên tệp', itemIds: ['x', 'y'] }, { id: 'd', name: 'D', itemIds: [] }],
+      bookmarks: [{ id: 'b9', itemId: 'x' }, { id: 'b2', itemId: 'y' }],
+      recentItemIds: ['y'],
+    },
+    [READING]: { progress: { old: progress('2026-01-01', 1), newer: progress('2026-01-05', 5) } },
+    [IDENTITY]: { digitalIdentity: { bearer: 'Khác', unlockedAchievements: ['b', 'ma-than-giang-lam'] } },
+    'lingervox.settings': { appearance: 'dark' },
+    [WORLD]: { worldVersion: 1 },
+  });
+
+  const mine = {
+    [LIVES]: {
+      lives: { same: { id: 'same', name: 'Giống' }, edited: { id: 'edited', name: 'Âm', age: '24' }, own: { id: 'own', name: 'Riêng' } },
+      order: ['own', 'edited', 'same'],
+    },
+    [DRAFT]: draft('Trong máy', 'a'),
+    [VERSIONS]: [{ id: 'v1', createdAt: '2026-01-01T00:00:00Z' }],
+    [SHELF]: { collections: [{ id: 'c', name: 'Tên máy', itemIds: ['x', 'z'] }], bookmarks: [{ id: 'b1', itemId: 'x' }], recentItemIds: ['x'] },
+    [READING]: { progress: { old: progress('2026-01-02', 2), newer: progress('2026-01-02', 2) } },
+    [IDENTITY]: { digitalIdentity: { bearer: 'Tôi', title: 'Tân Thần', unlockedAchievements: ['a'] }, creatorCredential: { keyId: 'k' } },
+    'lingervox.settings': { appearance: 'light' },
+    [WORLD]: { worldVersion: 9 },
+  };
+  save(mine);
+  await backup.mergeBackup(file, 'từ tệp');
+
+  const { lives: all, order } = read(LIVES);
+  assert.deepEqual(order.map((id) => all[id].name), ['Riêng', 'Âm', 'Giống', 'Mới', 'Âm (từ tệp)']);
+  assert.deepEqual([all.edited.age, all[order[4]].age, all[order[4]].id], ['24', '23', order[4]]);
+  assert.equal(read(DRAFT).title, 'Trong máy');
+  assert.deepEqual(read(VERSIONS).map((v) => v.title ?? v.id), ['v2', 'Trong tệp', 'v1']);
+  const shelf = read(SHELF);
+  assert.deepEqual(shelf.collections.map((c) => [c.name, c.itemIds]), [['Tên máy', ['x', 'z', 'y']], ['D', []]]);
+  assert.deepEqual(shelf.bookmarks.map((b) => b.id), ['b1', 'b2']);
+  assert.deepEqual(shelf.recentItemIds, ['x', 'y']);
+  const { old, newer } = read(READING).progress;
+  assert.deepEqual([old.scrollOffset, newer.scrollOffset], [2, 5]);
+  const identity = read(IDENTITY);
+  assert.deepEqual(identity.digitalIdentity, { bearer: 'Tôi', title: 'Tân Thần', unlockedAchievements: ['a', 'b'] });
+  assert.deepEqual(identity.creatorCredential, { keyId: 'k' });
+  assert.deepEqual([read('lingervox.settings'), read(WORLD)], [mine['lingervox.settings'], mine[WORLD]]);
+
+  const once = new Map(items);
+  await backup.mergeBackup(file, 'từ tệp');
+  assert.deepEqual(items, once, 'gộp lại cùng một tệp không sinh bản trùng');
+});
+
+test('gộp vào máy trống thì nhận bản thảo và danh tính trong tệp', async () => {
+  const file = fileFrom({ [DRAFT]: { title: 'Tệp', body: '' }, [IDENTITY]: { digitalIdentity: { bearer: 'Âm' } } });
+  await backup.mergeBackup(file, 'từ tệp');
+  assert.equal(read(DRAFT).title, 'Tệp');
+  assert.equal(read(IDENTITY).digitalIdentity.bearer, 'Âm');
+  assert.equal(localStorage.getItem(LIVES), null);
+});
+
+test('gộp không đủ chỗ hoặc tệp hỏng bên trong thì dữ liệu đang có còn nguyên', async () => {
+  const big = fileFrom({ [LIVES]: { lives: { b: { img: 'A'.repeat(3_000_000) } }, order: ['b'] } });
+  const current = lives('đang có', 3_000_000);
+  localStorage.setItem(LIVES, current);
+  await assert.rejects(backup.mergeBackup(big, 'từ tệp'), /QuotaExceededError/);
+  await assert.rejects(backup.mergeBackup({ userData: { [LIVES]: '{hỏng' } }, 'từ tệp'));
+  assert.deepEqual([...items], [[LIVES, current]]);
+});
+
+test('thay thế bằng tệp không có gói điển tịch thì giữ gói đã tải', async () => {
+  const file = fileFrom({ [LIVES]: { lives: {}, order: [] } });
+  save({ [WORLD]: { worldVersion: 9 }, [DRAFT]: { title: 'cũ' } });
+  await backup.restoreAtomically(file);
+  assert.deepEqual([read(WORLD).worldVersion, localStorage.getItem(DRAFT)], [9, null]);
+});
+
 test('tệp sao lưu bị sửa thì từ chối', () => {
   items.clear();
   localStorage.setItem(DRAFT, '{"title":"thật"}');

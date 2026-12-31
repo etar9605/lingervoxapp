@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { recordCatalog } from '../../data/recordCatalog';
 import { richRecordCatalog } from '../../data/richRecordCatalog';
 import { getFrameUrl, handleCodexImageError } from '../../data/frames';
-import { LingervoxMedia, RichRecordSection, RecordRelationshipEntry } from '../../types';
+import { LingervoxMedia, RecordDocument, RichRecordSection, RecordRelationshipEntry } from '../../types';
 import { extractTextFromSection } from '../../utils/searchIndex';
 import {
   resolveRelationshipsForRecord,
@@ -744,7 +744,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
   const overlay = worldOverlayRecords[recordId];
   const baseRecord = recordCatalog[recordId];
 
-  const record = useMemo(() => {
+  const record = useMemo((): RecordDocument => {
     const validOvTitle =
       overlay?.title &&
       overlay.title.trim().toLowerCase() !== 'điển tịch mới' &&
@@ -809,7 +809,7 @@ export const RecordReaderView: React.FC<RecordReaderViewProps> = ({
         sections: [],
       };
     }
-    return Object.values(recordCatalog)[0] || {
+    return {
       id: '',
       title: '',
       subtitle: '',

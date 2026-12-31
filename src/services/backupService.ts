@@ -1,4 +1,20 @@
-import { STORAGE_KEYS, clearUnsaved, readLatestRaw } from './storage';
+import {
+  DEFAULT_BOOKSHELF_STATE,
+  DEFAULT_RECORDS_RUNTIME,
+  DEFAULT_SCRIPT_DRAFT,
+  STORAGE_KEYS,
+  clearUnsaved,
+  readLatestRaw,
+} from './storage';
+import { initialLives } from '../data/initialLives';
+import type {
+  BookshelfStateData,
+  IdentityStateData,
+  LivesCollection,
+  RecordsRuntimeData,
+  ScriptDraft,
+  ScriptVersion,
+} from '../types';
 
 export const BACKUP_FORMAT = 'lingervox-backup';
 export const BACKUP_SCHEMA_VERSION = 4;
@@ -353,18 +369,13 @@ function replaceUserData(data: Record<string, string | null>): void {
   }
 }
 
-export async function restoreAtomically(backup: ValidatedBackup): Promise<void> {
+async function commitUserData(next: Record<string, string | null>): Promise<void> {
   await writeRecoverySnapshot();
 
   const before: Record<string, string | null> = {};
   for (const key of ALLOWED_KEYS) {
     before[key] = localStorage.getItem(key);
   }
-
-  const next = { ...backup.userData };
-  // Always strip authority levels & credentials when restoring from a user data backup file
-  const identity = next[STORAGE_KEYS.IDENTITY_STATE];
-  if (identity) next[STORAGE_KEYS.IDENTITY_STATE] = sanitizeIdentityWithoutAuthority(identity);
 
   try {
     replaceUserData(next);
@@ -373,4 +384,160 @@ export async function restoreAtomically(backup: ValidatedBackup): Promise<void> 
     replaceUserData(before);
     throw err;
   }
+}
+
+/** Thay dữ liệu trong máy bằng dữ liệu trong tệp. */
+export async function restoreAtomically(backup: ValidatedBackup): Promise<void> {
+  const next = { ...backup.userData };
+  // Always strip authority levels & credentials when restoring from a user data backup file
+  const identity = next[STORAGE_KEYS.IDENTITY_STATE];
+  if (identity) next[STORAGE_KEYS.IDENTITY_STATE] = sanitizeIdentityWithoutAuthority(identity);
+  // Tệp không có gói điển tịch thì giữ gói đã tải, kẻo liên kết trỏ vào bài chưa có
+  next[STORAGE_KEYS.WORLD_UPDATES] ??= readLatestRaw(STORAGE_KEYS.WORLD_UPDATES);
+
+  await commitUserData(next);
+}
+
+function parseSaved<T>(raw: string | null, empty: T): T {
+  return raw ? { ...empty, ...JSON.parse(raw) } : empty;
+}
+
+/** Thêm những mục mà `mine` chưa có. */
+function addMissing<T>(mine: T[], theirs: T[], keyOf: (item: T) => unknown): T[] {
+  const seen = new Set(mine.map(keyOf));
+  return [...mine, ...theirs.filter((item) => !seen.has(keyOf(item)))];
+}
+
+function mergeLives(
+  mine: LivesCollection,
+  theirs: LivesCollection,
+  copyLabel: string
+): LivesCollection {
+  const lives = { ...mine.lives };
+  const order = [...mine.order];
+  for (const id of new Set([...theirs.order, ...Object.keys(theirs.lives)])) {
+    const life = theirs.lives[id];
+    if (!life) continue;
+    const text = JSON.stringify(life);
+    if (!lives[id]) {
+      lives[id] = life;
+      order.push(id);
+      continue;
+    }
+    // Mã bản sao lấy từ nội dung: gộp lại cùng một tệp không sinh thêm bản nữa
+    const copyId = `${id}_${fnv1a32(text)}`;
+    if (JSON.stringify(lives[id]) === text || lives[copyId]) continue;
+    lives[copyId] = { ...life, id: copyId, name: `${life.name} (${copyLabel})` };
+    order.push(copyId);
+  }
+  return { lives, order };
+}
+
+function mergeScripts(
+  mine: ScriptDraft,
+  theirs: ScriptDraft,
+  myVersions: ScriptVersion[],
+  theirVersions: ScriptVersion[]
+): { draft: ScriptDraft; versions: ScriptVersion[] } {
+  const isBlank = (d: ScriptDraft) => !d.title.trim() && !d.body.trim();
+  const versions = addMissing(myVersions, theirVersions, (v) => v.id);
+  if (isBlank(mine)) return { draft: isBlank(theirs) ? mine : theirs, versions };
+  if (isBlank(theirs) || (theirs.title === mine.title && theirs.body === mine.body)) {
+    return { draft: mine, versions };
+  }
+  // App chỉ có một bản thảo đang viết, nên bản trong tệp vào danh sách phiên bản
+  const { savedAt, ...content } = theirs;
+  const id = `ver_${fnv1a32(`${theirs.title}\n${theirs.body}`)}`;
+  return {
+    draft: mine,
+    versions: addMissing(versions, [{ ...content, id, createdAt: savedAt }], (v) => v.id),
+  };
+}
+
+function mergeBookshelf(mine: BookshelfStateData, theirs: BookshelfStateData): BookshelfStateData {
+  const theirItems = new Map(theirs.collections.map((c) => [c.id, c.itemIds]));
+  return {
+    collections: addMissing(
+      mine.collections.map((c) => ({
+        ...c,
+        itemIds: [...new Set([...c.itemIds, ...(theirItems.get(c.id) ?? [])])],
+      })),
+      theirs.collections,
+      (c) => c.id
+    ),
+    bookmarks: addMissing(mine.bookmarks, theirs.bookmarks, (b) => b.itemId),
+    recentItemIds: [...new Set([...mine.recentItemIds, ...theirs.recentItemIds])].slice(0, 10),
+  };
+}
+
+function mergeReading(mine: RecordsRuntimeData, theirs: RecordsRuntimeData): RecordsRuntimeData {
+  const progress = { ...mine.progress };
+  for (const [id, entry] of Object.entries(theirs.progress)) {
+    if (!progress[id] || entry.updatedAt > progress[id].updatedAt) progress[id] = entry;
+  }
+  return {
+    progress,
+    positionBookmarks: addMissing(mine.positionBookmarks, theirs.positionBookmarks, (b) => b.id),
+    viewedDiscoveryIds: [...new Set([...mine.viewedDiscoveryIds, ...theirs.viewedDiscoveryIds])],
+    revealedDiscoveryIds: [
+      ...new Set([...mine.revealedDiscoveryIds, ...theirs.revealedDiscoveryIds]),
+    ],
+  };
+}
+
+/** Giữ danh tính trong máy (kể cả danh vị), chỉ thêm thành tựu đã mở trong tệp. */
+function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): IdentityStateData {
+  if (!mine.digitalIdentity) return theirs;
+  return {
+    ...mine,
+    digitalIdentity: {
+      ...mine.digitalIdentity,
+      unlockedAchievements: [
+        ...new Set([
+          ...(mine.digitalIdentity.unlockedAchievements ?? []),
+          ...(theirs.digitalIdentity?.unlockedAchievements ?? []),
+        ]),
+      ],
+    },
+  };
+}
+
+/**
+ * Thêm dữ liệu trong tệp vào dữ liệu trong máy, không bỏ gì đang có.
+ * Cài đặt và gói điển tịch giữ theo máy.
+ */
+export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): Promise<void> {
+  const file = backup.userData;
+  const next: Record<string, string | null> = {};
+  for (const key of ALLOWED_KEYS) next[key] = readLatestRaw(key);
+
+  const merge = <T>(key: string, empty: T, run: (mine: T, theirs: T) => T) => {
+    if (!file[key]) return;
+    next[key] = JSON.stringify(run(parseSaved(next[key], empty), parseSaved(file[key], empty)));
+  };
+
+  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) => mergeLives(a, b, copyLabel));
+  merge(STORAGE_KEYS.BOOKSHELF_STATE, DEFAULT_BOOKSHELF_STATE, mergeBookshelf);
+  merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
+
+  const versionsOf = (raw: string | null): ScriptVersion[] => JSON.parse(raw || '[]');
+  const { draft, versions } = mergeScripts(
+    parseSaved(next[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
+    parseSaved(file[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
+    versionsOf(next[STORAGE_KEYS.SCRIPTS_VERSIONS]),
+    versionsOf(file[STORAGE_KEYS.SCRIPTS_VERSIONS])
+  );
+  versions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  next[STORAGE_KEYS.SCRIPTS_DRAFT] = JSON.stringify(draft);
+  next[STORAGE_KEYS.SCRIPTS_VERSIONS] = JSON.stringify(versions);
+
+  const theirIdentity = sanitizeIdentityWithoutAuthority(file[STORAGE_KEYS.IDENTITY_STATE]);
+  if (theirIdentity) {
+    const myIdentity = next[STORAGE_KEYS.IDENTITY_STATE];
+    next[STORAGE_KEYS.IDENTITY_STATE] = myIdentity
+      ? JSON.stringify(mergeIdentity(JSON.parse(myIdentity), JSON.parse(theirIdentity)))
+      : theirIdentity;
+  }
+
+  await commitUserData(next);
 }

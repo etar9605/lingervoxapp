@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
@@ -15,11 +16,13 @@ import {
   encodeBackup,
   validateBackup,
   restoreAtomically,
+  mergeBackup,
   loadRecoverySnapshot,
   ValidatedBackup,
 } from '../../services/backupService';
 import { deleteCorruptData, loadCorruptData } from '../../services/storage';
 import { saveTextFile } from '../../utils/nativePlatform';
+import { dangerBtn } from '../common/PageKit';
 
 export const BackupRestoreView: React.FC = () => {
   const { goBack, strings, reloadAllFromStorage } = useApp();
@@ -33,10 +36,11 @@ export const BackupRestoreView: React.FC = () => {
 
   // Confirmation dialog state for destructive actions
   const [confirmModal, setConfirmModal] = useState<{
-    type: 'rollback_snapshot' | 'delete_corrupt';
+    type: 'restore_choice' | 'rollback_snapshot' | 'delete_corrupt';
     title: string;
     description: string;
   } | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<ValidatedBackup | null>(null);
 
   const [preRestoreSnapshot, setPreRestoreSnapshot] = useState<ValidatedBackup | null>(null);
   useEffect(() => {
@@ -88,67 +92,58 @@ export const BackupRestoreView: React.FC = () => {
     }
   };
 
+  /** Kiểm tra tệp rồi hỏi gộp hay thay thế; chưa đụng tới dữ liệu trong máy. */
+  const askRestore = (content: string) => {
+    setStatusMessage(null);
+    try {
+      setPendingBackup(validateBackup(content));
+      setConfirmModal({
+        type: 'restore_choice',
+        title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
+        description: strings.t(
+          'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.',
+          'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.'
+        ),
+      });
+    } catch (err: any) {
+      setStatusMessage({
+        type: 'error',
+        text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
+      });
+    }
+  };
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setIsProcessing(true);
-    setStatusMessage(null);
-
     const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const content = event.target?.result as string;
-        const validated = validateBackup(content);
-        await restoreAtomically(validated);
-        reloadAllFromStorage();
-
-        setStatusMessage({
-          type: 'success',
-          text: strings.t('Đã khôi phục. Đang tải lại…', 'Restored. Reloading…'),
-        });
-        setTimeout(() => {
-          window.location.reload();
-        }, 1200);
-      } catch (err: any) {
-        setStatusMessage({
-          type: 'error',
-          text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
-        });
-        setIsProcessing(false);
-      }
-    };
+    reader.onload = () => askRestore(reader.result as string);
     reader.onerror = () => {
       setStatusMessage({
         type: 'error',
         text: strings.t('Không đọc được tệp.', 'Could not read the file.'),
       });
-      setIsProcessing(false);
     };
     reader.readAsText(file);
     e.target.value = '';
   };
 
-  const handlePasteRestore = async () => {
-    if (!jsonPasteInput.trim()) {
-      setStatusMessage({
-        type: 'error',
-        text: strings.t('Hãy dán nội dung tệp sao lưu.', 'Paste the backup content first.'),
-      });
-      return;
-    }
-
+  const executeRestore = async (mode: 'merge' | 'replace') => {
+    if (!pendingBackup || isProcessing) return;
     setIsProcessing(true);
-    setStatusMessage(null);
-
+    setConfirmModal(null);
     try {
-      const validated = validateBackup(jsonPasteInput);
-      await restoreAtomically(validated);
+      if (mode === 'merge') await mergeBackup(pendingBackup, strings.t('từ tệp', 'from file'));
+      else await restoreAtomically(pendingBackup);
       reloadAllFromStorage();
 
       setStatusMessage({
         type: 'success',
-        text: strings.t('Đã khôi phục. Đang tải lại…', 'Restored. Reloading…'),
+        text:
+          mode === 'merge'
+            ? strings.t('Đã gộp. Đang tải lại…', 'Merged. Reloading…')
+            : strings.t('Đã thay thế. Đang tải lại…', 'Replaced. Reloading…'),
       });
       setJsonPasteInput('');
       setTimeout(() => {
@@ -157,7 +152,13 @@ export const BackupRestoreView: React.FC = () => {
     } catch (err: any) {
       setStatusMessage({
         type: 'error',
-        text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
+        text:
+          err?.name === 'QuotaExceededError'
+            ? strings.t(
+                'Bộ nhớ của app không đủ chỗ. Dữ liệu trong máy vẫn như cũ.',
+                'Not enough app storage. The data on this device is unchanged.'
+              )
+            : `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
       });
       setIsProcessing(false);
     }
@@ -270,7 +271,7 @@ export const BackupRestoreView: React.FC = () => {
               />
             </label>
             <button
-              onClick={handlePasteRestore}
+              onClick={() => askRestore(jsonPasteInput)}
               disabled={isProcessing || !jsonPasteInput.trim()}
               className={primaryBtn}
             >
@@ -365,15 +366,31 @@ export const BackupRestoreView: React.FC = () => {
         </section>
       )}
 
-      {confirmModal && (
-        <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-sm p-5   space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl">
+      {confirmModal && createPortal(
+        <div
+          onClick={() => setConfirmModal(null)}
+          className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm p-5 space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl"
+          >
             <h3 className="font-reading font-bold text-base text-[var(--color-ink)]">{confirmModal.title}</h3>
-            <p className="text-xs text-[var(--color-ink-secondary)] font-reading">{confirmModal.description}</p>
+            <p className="text-xs text-[var(--color-ink-secondary)] font-reading whitespace-pre-line leading-relaxed">{confirmModal.description}</p>
             <div className="flex items-center justify-end gap-2">
               <button onClick={() => setConfirmModal(null)} className={secondaryBtn}>
                 {strings.t('Huỷ', 'Cancel')}
               </button>
+              {confirmModal.type === 'restore_choice' && (
+                <>
+                  <button onClick={() => void executeRestore('replace')} className={dangerBtn}>
+                    {strings.t('Thay thế', 'Replace')}
+                  </button>
+                  <button onClick={() => void executeRestore('merge')} className={primaryBtn}>
+                    {strings.t('Gộp', 'Merge')}
+                  </button>
+                </>
+              )}
               {confirmModal.type === 'delete_corrupt' && (
                 <button
                   onClick={() => {
@@ -394,7 +411,8 @@ export const BackupRestoreView: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
