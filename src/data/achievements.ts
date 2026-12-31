@@ -140,10 +140,10 @@ export const ACHIEVEMENTS: Achievement[] = [
     frameUrl: getFrameUrl('ke-det-anh-sao'),
     unlockCondition: {
       type: 'guardian_lgv',
-      hint: 'Xác thực tệp tác quyền .lgv của Tân Thần tại mục Xác Thực Ký Danh.',
+      hint: 'Xác thực tệp tác quyền .lgv của Tân Thần hoặc Tư Thiên Giả tại mục Xác Thực Ký Danh.',
     },
   },
 ];
 
-/** Độc quyền của Tân Thần: chỉ có nhờ danh vị, không điều kiện hay mã đổi nào mở được. Ai đã có từ trước thì giữ. */
-export const NEW_GOD_ACHIEVEMENT = 'ke-det-anh-sao';
+/** Độc quyền của Tân Thần và Tư Thiên Giả: chỉ có nhờ danh vị, không điều kiện hay mã đổi nào mở được. Ai đã có từ trước thì giữ. */
+export const STAR_WEAVER_ACHIEVEMENT = 'ke-det-anh-sao';

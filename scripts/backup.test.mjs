@@ -229,7 +229,7 @@ test('tên, thành tựu và khung của ký giả đi theo tệp; thành tựu 
   assert.deepEqual([own.bearer, own.avatarFrame, own.bookmarkId, own.achievementTitle], ['Âm', 'rieng', 'rieng', 'Riêng']);
   assert.deepEqual(own.unlockedAchievements, ['rieng']);
   assert.equal(exported(profile({ avatarFrame: '/khung-moi.webp' })).digitalIdentity.avatarFrame, undefined);
-  assert.equal(exported(profile({ avatarFrame: ANH_SAO })).digitalIdentity.avatarFrame, undefined, 'khung Tân Thần không đi theo tệp');
+  assert.equal(exported(profile({ avatarFrame: ANH_SAO })).digitalIdentity.avatarFrame, undefined, 'khung danh vị không đi theo tệp');
   assert.equal(exported(profile({ avatarFrame: 'none' })).digitalIdentity.avatarFrame, 'none');
 
   const file = fileFrom({ ...world, [IDENTITY]: profile() });

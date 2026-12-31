@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
-import { NEW_GOD_ACHIEVEMENT } from '../../data/achievements';
 import { getFrameUrl } from '../../data/frames';
 import { optimizeOriginalImageFile } from '../../utils/imageOptimizer';
 import {
@@ -120,7 +119,6 @@ export const IdentityView: React.FC = () => {
         return (
           (digitalIdentity?.unlockedAchievements || []).includes(ach.id) ||
           (identity.creatorCredential?.authorityLevel === 'Giám Hộ' &&
-            ach.id !== NEW_GOD_ACHIEVEMENT &&
             (ach.id === 'ma-than-giang-lam' ||
               ach.id === 'huyet-nguyet-phong-quang' ||
               ach.unlockCondition?.type === 'guardian_lgv')) ||

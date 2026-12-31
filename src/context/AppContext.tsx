@@ -50,7 +50,7 @@ import { richRecordCatalog } from '../data/richRecordCatalog';
 import baselineRecordIds from '../data/baselineRecordIds.json';
 import { bookshelfCatalog } from '../data/bookshelfCatalog';
 import { linkCatalog } from '../data/linkCatalog';
-import { ACHIEVEMENTS, Achievement, NEW_GOD_ACHIEVEMENT } from '../data/achievements';
+import { ACHIEVEMENTS, Achievement, STAR_WEAVER_ACHIEVEMENT } from '../data/achievements';
 import { CODEX_RECORDS } from '../data/codex';
 import { normalizeRecordThemes, THEME_STAR, themeWeight } from '../utils/recordThemes';
 import { normalizeCodexAssetSlug } from '../data/codex-images';
@@ -1272,7 +1272,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ...prevUnlocked,
             ...(authorityLevel === 'Tân Thần'
               ? ['ke-det-anh-sao', 'ma-than-giang-lam']
-              : ['ma-than-giang-lam', 'tu-thien-giam-tinh', 'huyet-nguyet-phong-quang']),
+              : ['ma-than-giang-lam', 'tu-thien-giam-tinh', 'huyet-nguyet-phong-quang', 'ke-det-anh-sao']),
             ...(isGenesisCreator ? allAchIds : []),
           ])
         );
@@ -1403,8 +1403,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!cond) continue;
 
       let met = false;
-      if (ach.id === NEW_GOD_ACHIEVEMENT) {
-        met = isNewGod;
+      if (ach.id === STAR_WEAVER_ACHIEVEMENT) {
+        met = isGuardian || isNewGod;
       } else if (cond.type === 'default') {
         met = true;
       } else if (cond.type === 'guardian_lgv') {
@@ -1522,7 +1522,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Check if code unlocks any achievement with redeem_code condition
       const matchedAch = allAchievements.find(
         (ach) =>
-          ach.id !== NEW_GOD_ACHIEVEMENT &&
+          ach.id !== STAR_WEAVER_ACHIEVEMENT &&
           ach.unlockCondition?.type === 'redeem_code' &&
           ach.unlockCondition.value?.trim().toUpperCase() === clean
       );
