@@ -52,13 +52,24 @@ export interface Achievement {
 export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ma-than-giang-lam',
-    title: 'Tư Thiên Giả Giáng Lâm',
-    description: 'Thành tựu tối cao của Đấng Giám Hộ khi kích hoạt bản khế ước tác quyền Tư Thiên Giả.',
+    title: 'Ma Thần Giáng Lâm',
+    description: 'Thành tựu tối cao của Đấng Giám Hộ khi kích hoạt bản khế ước tác quyền Ma Thần.',
     category: 'sovereign',
     badgeLabel: 'Tối Cao',
     unlockCondition: {
       type: 'guardian_lgv',
       hint: 'Xác thực tệp tác quyền .lgv tại mục Xác Thực Ký Danh.',
+    },
+  },
+  {
+    id: 'tu-thien-giam-tinh',
+    title: 'Tư Thiên Giám Tinh',
+    description: 'Trời cao có luật không lời, một vì sao lệch, một người biết tên.',
+    category: 'sovereign',
+    badgeLabel: 'Độc Quyền',
+    unlockCondition: {
+      type: 'guardian_lgv',
+      hint: 'Xác thực tệp tác quyền .lgv của Tư Thiên Giả tại mục Xác Thực Ký Danh.',
     },
   },
   {
