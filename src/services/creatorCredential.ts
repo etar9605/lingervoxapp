@@ -26,6 +26,20 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     allowedAuthorities: ['bearer', 'editor'],
     maxAuthorityLevel: 'Giám Hộ',
   },
+  // 3. Yiz — Tư Thiên Giả (Cấp độ Giám Hộ)
+  'd125457b69a45f8348b5e8361d1fbc3c82b90f2f8cae996e27bb44556079930d': {
+    bearer: 'Yiz',
+    deityTitle: 'Tư Thiên Giả',
+    allowedAuthorities: ['bearer', 'editor'],
+    maxAuthorityLevel: 'Giám Hộ',
+  },
+  // 4. Ash — Tân Thần (Cấp độ Giám Hộ)
+  '29a024734f26632cc3809efd330122310ca15b989aa7aee77d8d8a6314867611': {
+    bearer: 'Ash',
+    deityTitle: 'Tân Thần',
+    allowedAuthorities: ['bearer', 'editor'],
+    maxAuthorityLevel: 'Giám Hộ',
+  },
 };
 
 function decodeStrictBase64(input: string): Uint8Array<ArrayBuffer> | null {

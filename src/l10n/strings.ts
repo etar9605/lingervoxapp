@@ -276,6 +276,14 @@ export interface StringDictionary {
   validateRestore: string;
 }
 
+// Chứng chỉ .lgv chỉ ghi danh vị và cấp bậc bằng tiếng Việt
+const DEITY_TITLES_EN: Record<string, string> = {
+  'Kẻ Khởi Nguyên': 'Orvareth',
+  'Tư Thiên Giả': 'Astravareth',
+  'Tân Thần': 'Neovareth',
+  'Giám Hộ': 'Guardian',
+};
+
 export function getStrings(lang: 'vi' | 'en'): StringDictionary {
   const isVi = lang === 'vi';
   const t = (vi: string, en: string) => (isVi ? vi : en);
@@ -410,8 +418,7 @@ export function getStrings(lang: 'vi' | 'en'): StringDictionary {
           return t('Hồi kết', 'Finale');
       }
     },
-    // Chứng chỉ .lgv chỉ ghi tên tiếng Việt
-    deityTitle: (source: string) => (source === 'Kẻ Khởi Nguyên' ? t(source, 'Orvareth') : source),
+    deityTitle: (source: string) => t(source, DEITY_TITLES_EN[source] || source),
     recordSectionTitle: (source: string) => {
       switch (source) {
         case 'Prologue':
