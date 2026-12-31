@@ -1266,7 +1266,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ...prevUnlocked,
             ...(authorityLevel === 'Tân Thần'
               ? ['ke-det-anh-sao', 'ma-than-giang-lam']
-              : ['ma-than-giang-lam', 'huyet-nguyet-phong-quang']),
+              : ['ma-than-giang-lam', 'tu-thien-giam-tinh', 'huyet-nguyet-phong-quang']),
             ...(isGenesisCreator ? allAchIds : []),
           ])
         );

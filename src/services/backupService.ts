@@ -72,6 +72,7 @@ function canonicalPayloadWithKeys(
 
 const AUTHORITY_ONLY_ACHIEVEMENT_IDS = new Set([
   'ma-than-giang-lam',
+  'tu-thien-giam-tinh',
   'huyet-nguyet-phong-quang',
   'huyet-nguyet-ma-than',
   'ach_h55zbc4',
@@ -80,6 +81,7 @@ const AUTHORITY_ONLY_ACHIEVEMENT_IDS = new Set([
 
 const AUTHORITY_ONLY_TITLES = new Set([
   'ma thần giáng lâm',
+  'tư thiên giám tinh',
   'huyết nguyệt phong quang',
   'huyết nguyệt thống ngự',
   'phong quang huyết nguyệt',

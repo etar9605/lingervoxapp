@@ -62,6 +62,17 @@ export const ACHIEVEMENTS: Achievement[] = [
     },
   },
   {
+    id: 'tu-thien-giam-tinh',
+    title: 'Tư Thiên Giám Tinh',
+    description: 'Trời cao có luật không lời, một vì sao lệch, một người biết tên.',
+    category: 'sovereign',
+    badgeLabel: 'Độc Quyền',
+    unlockCondition: {
+      type: 'guardian_lgv',
+      hint: 'Xác thực tệp tác quyền .lgv của Tư Thiên Giả tại mục Xác Thực Ký Danh.',
+    },
+  },
+  {
     id: 'huyet-nguyet-phong-quang',
     title: 'Huyết Nguyệt Phong Quang',
     description: 'Sở hữu và kích hoạt khung avatar Huyết Nguyệt Phong Quang huyền thoại.',
