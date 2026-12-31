@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../../context/AppContext';
 import { AstralDivider } from '../layout/AstralDivider';
 import {
@@ -9,20 +10,31 @@ import {
   CheckCircle2,
   AlertTriangle,
   History,
+  Share2,
+  User,
 } from 'lucide-react';
 import {
   buildBackup,
   encodeBackup,
   validateBackup,
   restoreAtomically,
+  mergeBackup,
+  readBackupOwner,
   loadRecoverySnapshot,
   ValidatedBackup,
 } from '../../services/backupService';
 import { deleteCorruptData, loadCorruptData } from '../../services/storage';
 import { saveTextFile } from '../../utils/nativePlatform';
+import { useOcTransfer } from '../../hooks/useOcTransfer';
+import { dangerBtn, LabelAction, ListFrame, SectionLabel, Thumb } from '../common/PageKit';
 
 export const BackupRestoreView: React.FC = () => {
-  const { goBack, strings, reloadAllFromStorage } = useApp();
+  const { goBack, strings, reloadAllFromStorage, livesCollection } = useApp();
+  const { exportOcs, importOcFile } = useOcTransfer();
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const lives = livesCollection.order.map((id) => livesCollection.lives[id]).filter(Boolean);
+  const picked = lives.filter((life) => pickedIds.includes(life.id));
+  const allPicked = picked.length === lives.length;
 
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
@@ -33,10 +45,12 @@ export const BackupRestoreView: React.FC = () => {
 
   // Confirmation dialog state for destructive actions
   const [confirmModal, setConfirmModal] = useState<{
-    type: 'rollback_snapshot' | 'delete_corrupt';
+    type: 'restore_choice' | 'rollback_snapshot' | 'delete_corrupt';
     title: string;
     description: string;
+    canMerge?: boolean;
   } | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<ValidatedBackup | null>(null);
 
   const [preRestoreSnapshot, setPreRestoreSnapshot] = useState<ValidatedBackup | null>(null);
   useEffect(() => {
@@ -88,67 +102,72 @@ export const BackupRestoreView: React.FC = () => {
     }
   };
 
+  /** Kiểm tra tệp rồi hỏi người dùng; chưa đụng tới dữ liệu trong máy. */
+  const askRestore = (content: string) => {
+    setStatusMessage(null);
+    try {
+      const backup = validateBackup(content);
+      const { isMine, name } = readBackupOwner(backup);
+      setPendingBackup(backup);
+      setConfirmModal(
+        isMine
+          ? {
+              type: 'restore_choice',
+              canMerge: true,
+              title: strings.t('Gộp hay thay thế?', 'Merge or replace?'),
+              description: strings.t(
+                'Gộp: giữ mọi thứ trong máy, thêm phần mới từ tệp. Nhân vật trùng mà khác nội dung thì giữ cả hai bản.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp.\n\nĐiển tịch không thay đổi.',
+                'Merge: keep everything on this device and add what is new in the file. If a character differs, both versions are kept.\n\nReplace: delete the data on this device and use only the file.\n\nRecords do not change.'
+              ),
+            }
+          : {
+              type: 'restore_choice',
+              title: strings.t('Thay thế dữ liệu trong máy?', 'Replace the data on this device?'),
+              description: strings.t(
+                `Bản sao lưu này${name ? ` của “${name}”,` : ''} không thuộc ký giả đang ở máy này nên không gộp được.\n\nThay thế: xoá dữ liệu trong máy, chỉ dùng dữ liệu trong tệp. Điển tịch không thay đổi.\n\nNếu chỉ muốn nhận nhân vật, hãy dùng tệp OC.`,
+                `This backup${name ? ` of “${name}”` : ''} does not belong to the scribe on this device, so it cannot be merged.\n\nReplace: delete the data on this device and use only the file. Records do not change.\n\nTo receive just a character, use an OC file.`
+              ),
+            }
+      );
+    } catch (err: any) {
+      setStatusMessage({
+        type: 'error',
+        text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
+      });
+    }
+  };
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setIsProcessing(true);
-    setStatusMessage(null);
-
     const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const content = event.target?.result as string;
-        const validated = validateBackup(content);
-        await restoreAtomically(validated);
-        reloadAllFromStorage();
-
-        setStatusMessage({
-          type: 'success',
-          text: strings.t('Đã khôi phục. Đang tải lại…', 'Restored. Reloading…'),
-        });
-        setTimeout(() => {
-          window.location.reload();
-        }, 1200);
-      } catch (err: any) {
-        setStatusMessage({
-          type: 'error',
-          text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
-        });
-        setIsProcessing(false);
-      }
-    };
+    reader.onload = () => askRestore(reader.result as string);
     reader.onerror = () => {
       setStatusMessage({
         type: 'error',
         text: strings.t('Không đọc được tệp.', 'Could not read the file.'),
       });
-      setIsProcessing(false);
     };
     reader.readAsText(file);
     e.target.value = '';
   };
 
-  const handlePasteRestore = async () => {
-    if (!jsonPasteInput.trim()) {
-      setStatusMessage({
-        type: 'error',
-        text: strings.t('Hãy dán nội dung tệp sao lưu.', 'Paste the backup content first.'),
-      });
-      return;
-    }
-
+  const executeRestore = async (mode: 'merge' | 'replace') => {
+    if (!pendingBackup || isProcessing) return;
     setIsProcessing(true);
-    setStatusMessage(null);
-
+    setConfirmModal(null);
     try {
-      const validated = validateBackup(jsonPasteInput);
-      await restoreAtomically(validated);
+      if (mode === 'merge') await mergeBackup(pendingBackup, strings.t('từ tệp', 'from file'));
+      else await restoreAtomically(pendingBackup);
       reloadAllFromStorage();
 
       setStatusMessage({
         type: 'success',
-        text: strings.t('Đã khôi phục. Đang tải lại…', 'Restored. Reloading…'),
+        text:
+          mode === 'merge'
+            ? strings.t('Đã gộp. Đang tải lại…', 'Merged. Reloading…')
+            : strings.t('Đã thay thế. Đang tải lại…', 'Replaced. Reloading…'),
       });
       setJsonPasteInput('');
       setTimeout(() => {
@@ -157,7 +176,13 @@ export const BackupRestoreView: React.FC = () => {
     } catch (err: any) {
       setStatusMessage({
         type: 'error',
-        text: `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
+        text:
+          err?.name === 'QuotaExceededError'
+            ? strings.t(
+                'Bộ nhớ của app không đủ chỗ. Dữ liệu trong máy vẫn như cũ.',
+                'Not enough app storage. The data on this device is unchanged.'
+              )
+            : `${strings.t('Khôi phục thất bại', 'Restore failed')}: ${err?.message || ''}`,
       });
       setIsProcessing(false);
     }
@@ -234,11 +259,8 @@ export const BackupRestoreView: React.FC = () => {
               <div className="text-sm font-reading font-semibold text-[var(--color-ink)]">
                 {strings.t('Toàn bộ dữ liệu của bạn', 'All your data')}
               </div>
-              <div className="text-[11px] text-[var(--color-ink-muted)]">
-                {strings.t('Bản thảo · Nhân vật · Tàng thư · Tiến độ đọc · Danh tính', 'Scripts · Lives · Bookshelf · Progress · Identity')}
-              </div>
             </div>
-            <button onClick={handleExport} className={primaryBtn}>
+            <button onClick={handleExport} className={`${primaryBtn} ml-auto`}>
               <Download className="w-3.5 h-3.5" />
               <span>{strings.t('Tải về', 'Download')}</span>
             </button>
@@ -270,7 +292,7 @@ export const BackupRestoreView: React.FC = () => {
               />
             </label>
             <button
-              onClick={handlePasteRestore}
+              onClick={() => askRestore(jsonPasteInput)}
               disabled={isProcessing || !jsonPasteInput.trim()}
               className={primaryBtn}
             >
@@ -278,6 +300,88 @@ export const BackupRestoreView: React.FC = () => {
               <span>{strings.t('Khôi phục', 'Restore')}</span>
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Nhân vật (OC) */}
+      <section className="mt-8">
+        <SectionLabel
+          right={
+            lives.length > 1 && (
+              <LabelAction onClick={() => setPickedIds(allPicked ? [] : lives.map((life) => life.id))}>
+                {allPicked ? strings.t('Bỏ chọn', 'Clear') : strings.t('Chọn tất cả', 'Select all')}
+              </LabelAction>
+            )
+          }
+        >
+          {strings.t('Nhân vật (OC)', 'Characters (OC)')}
+        </SectionLabel>
+        {lives.length === 0 ? (
+          <div className="border-t border-[var(--color-border)] py-4 text-xs text-center font-reading text-[var(--color-ink-muted)]">
+            {strings.t('Chưa có nhân vật.', 'No lives yet.')}
+          </div>
+        ) : (
+          <ListFrame className="max-h-80 overflow-y-auto">
+            {lives.map((life) => {
+              const eventsCount = (life.events || []).length;
+              const meta = [
+                life.gender,
+                life.age ? strings.t(`${life.age} tuổi`, `${life.age} years old`) : '',
+                life.occupation,
+                eventsCount ? strings.t(`${eventsCount} sự kiện`, `${eventsCount} events`) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <label
+                  key={life.id}
+                  className="px-3 py-2.5 flex items-center gap-3 hover:bg-[var(--color-hover-bg)] transition-colors cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={pickedIds.includes(life.id)}
+                    onChange={(e) =>
+                      setPickedIds((ids) =>
+                        e.target.checked ? [...ids, life.id] : ids.filter((id) => id !== life.id)
+                      )
+                    }
+                    className="w-4 h-4 shrink-0 accent-[var(--color-astral)] cursor-pointer"
+                  />
+                  <Thumb size="sm" src={life.featuredImage || life.images?.[0]} contain fallback={<User className="w-4 h-4" />} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-reading font-semibold text-[var(--color-ink)] truncate">
+                      {life.name || strings.t('Chưa đặt tên', 'Unnamed')}
+                    </span>
+                    {meta && <span className="block text-[11px] text-[var(--color-ink-muted)] truncate">{meta}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </ListFrame>
+        )}
+        <div className="pt-3 pb-4 border-b border-[var(--color-border)] flex items-center justify-end gap-2 flex-wrap">
+          <label className={`${secondaryBtn} ${isProcessing ? 'opacity-50 pointer-events-none' : ''}`}>
+            <Upload className="w-3.5 h-3.5" />
+            <span>{strings.t('Nhập OC', 'Import OC')}</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void importOcFile(e)}
+              disabled={isProcessing}
+              className="hidden"
+            />
+          </label>
+          <button
+            onClick={() => void exportOcs(picked)}
+            disabled={picked.length === 0}
+            className={`${primaryBtn} disabled:opacity-50 disabled:pointer-events-none`}
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>
+              {strings.t('Xuất OC', 'Export OC')}
+              {picked.length > 0 && ` (${picked.length})`}
+            </span>
+          </button>
         </div>
       </section>
 
@@ -306,7 +410,7 @@ export const BackupRestoreView: React.FC = () => {
                     ),
                   })
                 }
-                className={secondaryBtn}
+                className={`${secondaryBtn} ml-auto`}
               >
                 <History className="w-3.5 h-3.5" />
                 <span>{strings.t('Hoàn tác', 'Undo')}</span>
@@ -325,7 +429,7 @@ export const BackupRestoreView: React.FC = () => {
               <div className="text-sm font-reading text-[var(--color-ink)]">
                 {strings.t('App không đọc được phần này nên giữ lại bản gốc.', 'The app could not read this, so the original is kept.')}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   onClick={() =>
                     void saveTextFile(
@@ -365,15 +469,33 @@ export const BackupRestoreView: React.FC = () => {
         </section>
       )}
 
-      {confirmModal && (
-        <div className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-sm p-5   space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl">
+      {confirmModal && createPortal(
+        <div
+          onClick={() => setConfirmModal(null)}
+          className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm p-5 space-y-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-paper)] shadow-2xl"
+          >
             <h3 className="font-reading font-bold text-base text-[var(--color-ink)]">{confirmModal.title}</h3>
-            <p className="text-xs text-[var(--color-ink-secondary)] font-reading">{confirmModal.description}</p>
+            <p className="text-xs text-[var(--color-ink-secondary)] font-reading whitespace-pre-line leading-relaxed">{confirmModal.description}</p>
             <div className="flex items-center justify-end gap-2">
               <button onClick={() => setConfirmModal(null)} className={secondaryBtn}>
                 {strings.t('Huỷ', 'Cancel')}
               </button>
+              {confirmModal.type === 'restore_choice' && (
+                <>
+                  <button onClick={() => void executeRestore('replace')} className={dangerBtn}>
+                    {strings.t('Thay thế', 'Replace')}
+                  </button>
+                  {confirmModal.canMerge && (
+                    <button onClick={() => void executeRestore('merge')} className={primaryBtn}>
+                      {strings.t('Gộp', 'Merge')}
+                    </button>
+                  )}
+                </>
+              )}
               {confirmModal.type === 'delete_corrupt' && (
                 <button
                   onClick={() => {
@@ -394,7 +516,8 @@ export const BackupRestoreView: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

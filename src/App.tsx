@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { getFrameUrl } from './data/frames';
 import { CODEX_RECORDS } from './data/codex';
+import { recordCatalog } from './data/recordCatalog';
 import { LingervoxShell } from './components/layout/LingervoxShell';
 import { LivingPageView } from './components/home/LivingPageView';
 import { RecentRecordsView } from './components/home/RecentRecordsView';
@@ -27,7 +28,7 @@ import { OnlineUpdatePromptModal } from './components/settings/OnlineUpdatePromp
 import { GlobalSearchView } from './components/search/GlobalSearchView';
 import { MediaViewerModal } from './components/media/MediaViewerModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { EmptyNote, primaryBtn } from './components/common/PageKit';
+import { EmptyNote, primaryBtn, secondaryBtn } from './components/common/PageKit';
 import { ToastNotification } from './components/common/ToastNotification';
 import { OpeningRitualOverlay } from './components/common/OpeningRitualOverlay';
 import { useNfcAutoVerify } from './hooks/useNfcAutoVerify';
@@ -39,7 +40,7 @@ import {
 } from './utils/nativePlatform';
 
 const AppContent: React.FC = () => {
-  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack, showToast, strings, navigate } = useApp();
+  const { route, settings, activeMediaList, activeMediaIndex, closeMediaViewer, toast, dismissToast, goBack, historyStack, showToast, strings, navigate, worldOverlayRecords, checkForOnlineWorldUpdate, isCheckingOnlineUpdate } = useApp();
 
   // Nút Back của Android (chỉ có tác dụng khi chạy trong APK; trên trình duyệt không làm gì).
   // Thứ tự: sự kiện riêng cho modal → đóng trình xem ảnh → đóng hộp thoại nổi → lùi trang
@@ -125,14 +126,43 @@ const AppContent: React.FC = () => {
           return <IdentityView />;
         case 'identity/recognition':
           return <RecognitionView />;
-        case 'records/reader':
+        case 'records/reader': {
+          const recordId =
+            route.params?.recordId || Object.keys(CODEX_RECORDS)[0] || 'record_ayinviel';
+          if (!recordCatalog[recordId] && !worldOverlayRecords[recordId]) {
+            return (
+              <div className="max-w-3xl mx-auto px-4 py-16">
+                <EmptyNote
+                  action={
+                    <>
+                      <button onClick={goBack} className={secondaryBtn}>
+                        {strings.t('Quay lại', 'Go back')}
+                      </button>
+                      <button
+                        onClick={() =>
+                          checkForOnlineWorldUpdate({ silent: false, forceShowDismissed: true })
+                        }
+                        disabled={isCheckingOnlineUpdate}
+                        className={primaryBtn}
+                      >
+                        {strings.t('Cập nhật điển tịch', 'Update Records')}
+                      </button>
+                    </>
+                  }
+                >
+                  {strings.recordUnavailable}
+                </EmptyNote>
+              </div>
+            );
+          }
           return (
             <RecordReaderView
-              recordId={route.params?.recordId || Object.keys(CODEX_RECORDS)[0] || 'record_ayinviel'}
+              recordId={recordId}
               initialAnchor={route.params?.sectionId}
               searchQuery={route.params?.query}
             />
           );
+        }
         case 'records/relationships':
           return <RelationshipView recordId={route.params?.recordId} />;
         case 'bookshelf/bookmarks':

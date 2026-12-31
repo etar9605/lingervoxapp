@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Plus, Feather, Trash2, ChevronRight, User, PenLine } from 'lucide-react';
+import { useOcTransfer } from '../../hooks/useOcTransfer';
+import { Plus, Feather, Trash2, ChevronRight, User, PenLine, Upload } from 'lucide-react';
 import {
   SectionLabel,
   LabelAction,
@@ -9,6 +10,7 @@ import {
   Thumb,
   ConfirmDialog,
   primaryBtn,
+  secondaryBtn,
   iconBtnDanger,
 } from '../common/PageKit';
 
@@ -28,6 +30,13 @@ export const ScriptsIndexView: React.FC = () => {
     navigate('scripts', 'scripts/life-profile', { lifeId: newId, edit: 'true' });
   };
 
+  const ocInputRef = useRef<HTMLInputElement>(null);
+  const { importOcFile } = useOcTransfer();
+  const handleOcFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const imported = await importOcFile(e);
+    if (imported.length === 1) navigate('scripts', 'scripts/life-profile', { lifeId: imported[0].id });
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-5 pt-6 pb-28 animate-fade-in space-y-8">
       {/* Nhân vật */}
@@ -35,22 +44,34 @@ export const ScriptsIndexView: React.FC = () => {
         <SectionLabel
           right={
             lives.length > 0 && (
-              <LabelAction onClick={handleCreateNewLife} icon={<Plus className="w-3.5 h-3.5" />}>
-                {strings.t('Mới', 'New')}
-              </LabelAction>
+              <div className="flex items-center gap-4">
+                <LabelAction onClick={() => ocInputRef.current?.click()} icon={<Upload className="w-3.5 h-3.5" />}>
+                  {strings.t('Nhập OC', 'Import OC')}
+                </LabelAction>
+                <LabelAction onClick={handleCreateNewLife} icon={<Plus className="w-3.5 h-3.5" />}>
+                  {strings.t('Mới', 'New')}
+                </LabelAction>
+              </div>
             )
           }
         >
           {strings.yourLives}
         </SectionLabel>
+        <input ref={ocInputRef} type="file" accept=".json,application/json" onChange={handleOcFile} className="hidden" />
 
         {lives.length === 0 ? (
           <EmptyNote
             action={
-              <button onClick={handleCreateNewLife} className={primaryBtn}>
-                <Plus className="w-3.5 h-3.5" />
-                <span>{strings.newLife}</span>
-              </button>
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                <button onClick={() => ocInputRef.current?.click()} className={secondaryBtn}>
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{strings.t('Nhập OC', 'Import OC')}</span>
+                </button>
+                <button onClick={handleCreateNewLife} className={primaryBtn}>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{strings.newLife}</span>
+                </button>
+              </div>
             }
           >
             {strings.t('Chưa có nhân vật.', 'No lives yet.')}

@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ChevronDown,
   Edit2,
+  Share2,
   Trash2,
   Clock,
   Star,
@@ -35,6 +36,7 @@ import { Collapse,
   iconBtn,
   iconBtnDanger,
 } from '../common/PageKit';
+import { useOcTransfer } from '../../hooks/useOcTransfer';
 import { LifeEvent, LifeStage, LifeEventLink, LifeLinkedItem } from '../../types';
 import {
   LIFE_STAGE_ORDER,
@@ -137,6 +139,7 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
     showToast,
   } = useApp();
 
+  const { exportOcs } = useOcTransfer();
   const [showEditModal, setShowEditModal] = useState(initialEdit);
   const [editingEvent, setEditingEvent] = useState<LifeEvent | null>(null);
   const [showNewEventModal, setShowNewEventModal] = useState(false);
@@ -487,6 +490,9 @@ export const LifeProfileView: React.FC<LifeProfileViewProps> = ({ lifeId, initia
         <div className="flex items-center gap-0.5">
           <button onClick={() => setShowEditModal(true)} title={strings.editLife} className={iconBtn}>
             <Edit2 className="w-4 h-4" />
+          </button>
+          <button onClick={() => void exportOcs([life])} title={strings.t('Xuất tệp OC', 'Export OC file')} className={iconBtn}>
+            <Share2 className="w-4 h-4" />
           </button>
           <button onClick={handleDeleteLife} title={strings.deleteLife} className={iconBtnDanger}>
             <Trash2 className="w-4 h-4" />

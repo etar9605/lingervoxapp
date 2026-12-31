@@ -1,8 +1,34 @@
-import { STORAGE_KEYS, clearUnsaved, readLatestRaw } from './storage';
+import {
+  DEFAULT_BOOKSHELF_STATE,
+  DEFAULT_RECORDS_RUNTIME,
+  DEFAULT_SCRIPT_DRAFT,
+  DEFAULT_WORLD_UPDATES,
+  STORAGE_KEYS,
+  clearUnsaved,
+  loadItem,
+  readLatestRaw,
+} from './storage';
+import { ACHIEVEMENTS } from '../data/achievements';
+import type { Achievement } from '../data/achievements';
+import { getFrameUrl } from '../data/frames';
+import { fnv1a32 } from '../utils/fnv1a32';
+import { upgradeBearerCode } from '../utils/bearerCode';
+import { initialLives } from '../data/initialLives';
+import type {
+  BookshelfStateData,
+  IdentityStateData,
+  LifeProfile,
+  LivesCollection,
+  RecordsRuntimeData,
+  ScriptDraft,
+  ScriptVersion,
+} from '../types';
 
 export const BACKUP_FORMAT = 'lingervox-backup';
+export const OC_FORMAT = 'lingervox-oc';
 export const BACKUP_SCHEMA_VERSION = 4;
 
+/** Không có điển tịch: điển tịch chỉ do Etar phát hành, tệp của người dùng không được đụng tới. */
 export const BACKUP_DOMAINS: Record<string, string[]> = {
   Scripts: [STORAGE_KEYS.SCRIPTS_DRAFT, STORAGE_KEYS.SCRIPTS_VERSIONS],
   Lives: [STORAGE_KEYS.LIVES_COLLECTION],
@@ -10,10 +36,12 @@ export const BACKUP_DOMAINS: Record<string, string[]> = {
   Identity: [STORAGE_KEYS.IDENTITY_STATE],
   Settings: [STORAGE_KEYS.SETTINGS],
   'Reading State': [STORAGE_KEYS.RECORDS_RUNTIME],
-  'World Update State': [STORAGE_KEYS.WORLD_UPDATES],
 };
 
 export const ALLOWED_KEYS = Object.values(BACKUP_DOMAINS).flat();
+
+/** Tệp cũ có kèm điển tịch: vẫn tính vào checksum để mở được, rồi bỏ đi. */
+const CHECKSUM_KEYS = [...ALLOWED_KEYS, STORAGE_KEYS.WORLD_UPDATES];
 
 export interface BackupDomainCount {
   label: string;
@@ -35,22 +63,6 @@ export interface ValidatedBackup {
   userData: Record<string, string | null>;
 }
 
-export function fnv1a32(input: string): string {
-  const offset = 0x811c9dc5;
-  const prime = 0x01000193;
-
-  let hash = offset;
-  const encoder = new TextEncoder();
-  const bytes = encoder.encode(input);
-
-  for (let i = 0; i < bytes.length; i++) {
-    hash ^= bytes[i];
-    hash = Math.imul(hash, prime) >>> 0;
-  }
-
-  return hash.toString(16).padStart(8, '0');
-}
-
 function canonicalPayloadWithKeys(
   schemaVersion: number,
   createdAt: string,
@@ -70,100 +82,68 @@ function canonicalPayloadWithKeys(
   });
 }
 
-const AUTHORITY_ONLY_ACHIEVEMENT_IDS = new Set([
-  'ma-than-giang-lam',
-  'tu-thien-giam-tinh',
-  'huyet-nguyet-phong-quang',
-  'huyet-nguyet-ma-than',
-  'ach_h55zbc4',
-  'ach-h55zbc4',
-]);
+/** Mã cũ của thành tựu danh vị, không còn trong danh sách thành tựu. */
+const LEGACY_AUTHORITY_IDS = new Set(['huyet-nguyet-ma-than', 'ach_h55zbc4', 'ach-h55zbc4']);
 
-const AUTHORITY_ONLY_TITLES = new Set([
-  'ma thần giáng lâm',
-  'tư thiên giám tinh',
-  'huyết nguyệt phong quang',
-  'huyết nguyệt thống ngự',
-  'phong quang huyết nguyệt',
-  'kẻ khởi nguyên',
-  'orvareth',
-  'tư thiên giả',
-  'astravareth',
-  'tân thần',
-  'neovareth',
-  'kẻ gác sao',
-  'giám hộ',
-  'ký giả giám hộ',
-  'guardian scribe',
-  'guardian',
-]);
+/** Thành tựu có sẵn và thành tựu Etar phát hành thêm, theo mã. */
+function knownAchievements(): Map<string, Achievement> {
+  const published = loadItem(STORAGE_KEYS.WORLD_UPDATES, DEFAULT_WORLD_UPDATES).achievements ?? {};
+  const known = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
+  for (const [id, ach] of Object.entries(published)) known.set(id, { ...known.get(id), ...ach });
+  return known;
+}
 
-const AUTHORITY_ONLY_FRAMES = new Set([
-  'huyet-nguyet-phong-quang',
-  'frame-huyet-nguyet-phong-quang',
-  'frame-huyet-nguyet-ma-than',
-  'huyet-nguyet-ma-than',
-  'ach_h55zbc4',
-  'ach-h55zbc4',
-]);
-
+/**
+ * Chỉ giữ phần của chính ký giả: tên, ảnh, thành tựu, khung và dấu sách.
+ * Danh vị, và mọi thứ chỉ có nhờ tệp xác thực, không đi theo tệp sao lưu.
+ */
 export function sanitizeIdentityWithoutAuthority(source: string | null): string | null {
   if (!source || !source.trim()) return source;
   try {
-    const parsed = JSON.parse(source);
-    if (typeof parsed === 'object' && parsed !== null) {
-      // Never include or restore the authority credential file payload
-      parsed.creatorCredential = null;
+    const { creatorCredential, ...identity } = JSON.parse(source);
+    const di = identity.digitalIdentity;
+    if (!di) return JSON.stringify({ ...identity, creatorCredential: null });
 
-      if (parsed.digitalIdentity && typeof parsed.digitalIdentity === 'object') {
-        const di = { ...parsed.digitalIdentity };
-        const bearerName =
-          typeof di.bearer === 'string' && di.bearer.trim() ? di.bearer.trim() : 'Ký giả';
+    const known = knownAchievements();
+    const redeemed: string[] = identity.redeemedReplayCodes ?? [];
+    // Danh vị mở sẵn cả thành tựu chưa đạt, nên người có danh vị chỉ mang theo thành tựu đổi bằng mã.
+    // Thành tựu đọc, viết, tạo nhân vật thì app tự tính lại từ dữ liệu trong tệp.
+    const isOwn = (id: string) => {
+      const condition = known.get(id)?.unlockCondition;
+      return creatorCredential
+        ? condition?.type === 'redeem_code' &&
+            redeemed.includes(condition.value?.trim().toUpperCase() ?? '')
+        : condition?.type !== 'guardian_lgv' && !LEGACY_AUTHORITY_IDS.has(id);
+    };
+    const unlockedAchievements: string[] = (di.unlockedAchievements ?? []).filter(isOwn);
+    const own = unlockedAchievements.flatMap((id) => known.get(id) ?? []);
+    const framed = own.find(
+      (a) =>
+        a.id === di.avatarFrame ||
+        (a.frameUrl && getFrameUrl(a.frameUrl) === getFrameUrl(di.avatarFrame))
+    );
+    const bearer = typeof di.bearer === 'string' && di.bearer.trim() ? di.bearer.trim() : 'Ký giả';
 
-        // Keep Ký giả name & personal profile, strip all authority levels & permissions
-        di.bearer = bearerName;
-        di.title = 'Bearer';
-        delete di.authorityLevel;
-        delete di.domain;
-        di.authorities = ['bearer'];
-        di.greetingVi = `Chào mừng trở lại, ${bearerName}.`;
-        di.greetingEn = `Welcome back, ${bearerName}.`;
-
-        if (
-          typeof di.identityId === 'string' &&
-          /^LVX-(DEMON|GUARDIAN)-/i.test(di.identityId)
-        ) {
-          di.identityId = di.identityId.replace(/^LVX-(DEMON|GUARDIAN)-/i, 'LVX-BEARER-');
-        }
-
-        if (Array.isArray(di.unlockedAchievements)) {
-          di.unlockedAchievements = di.unlockedAchievements.filter(
-            (id: unknown) => typeof id === 'string' && !AUTHORITY_ONLY_ACHIEVEMENT_IDS.has(id)
-          );
-        }
-
-        if (
-          typeof di.achievementTitle === 'string' &&
-          AUTHORITY_ONLY_TITLES.has(di.achievementTitle.trim().toLowerCase())
-        ) {
-          di.achievementTitle = 'Tân Ký Giả';
-        }
-
-        if (
-          typeof di.avatarFrame === 'string' &&
-          AUTHORITY_ONLY_FRAMES.has(di.avatarFrame.trim().toLowerCase())
-        ) {
-          delete di.avatarFrame;
-        }
-
-        parsed.digitalIdentity = di;
-      }
-
-      return JSON.stringify(parsed);
-    }
-    return source;
+    return JSON.stringify({
+      ...identity,
+      creatorCredential: null,
+      digitalIdentity: {
+        identityId: upgradeBearerCode(di.identityId, di.createdAt),
+        bearer,
+        title: 'Bearer',
+        createdAt: di.createdAt,
+        greetingVi: `Chào mừng trở lại, ${bearer}.`,
+        greetingEn: `Welcome back, ${bearer}.`,
+        authorities: ['bearer'],
+        avatarUrl: di.avatarUrl,
+        avatarFrame: di.avatarFrame === 'none' ? 'none' : framed?.id,
+        bookmarkId: unlockedAchievements.find((id) => id === di.bookmarkId),
+        achievementTitle: own.find((a) => a.title === di.achievementTitle)?.title,
+        unlockedAchievements,
+      },
+    });
   } catch {
-    return source;
+    return null; // không lọc được thì bỏ, tránh để lọt danh vị
   }
 }
 
@@ -185,7 +165,7 @@ export function buildBackup(includeCreatorCredential = false): Record<string, un
     BACKUP_SCHEMA_VERSION,
     createdAt,
     data,
-    ALLOWED_KEYS
+    CHECKSUM_KEYS
   );
   const checksum = fnv1a32(canonical);
 
@@ -213,6 +193,10 @@ export function validateBackup(source: string): ValidatedBackup {
 
   if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
     throw new Error('Backup phải là một JSON object.');
+  }
+
+  if (decoded.format === OC_FORMAT) {
+    throw new Error('Đây là tệp OC. Hãy nhập ở mục Nhân vật (OC).');
   }
 
   if (decoded.format !== BACKUP_FORMAT) {
@@ -245,7 +229,7 @@ export function validateBackup(source: string): ValidatedBackup {
   }
 
   const sourceData: Record<string, string | null> = {};
-  for (const key of ALLOWED_KEYS) {
+  for (const key of CHECKSUM_KEYS) {
     if (!(key in rawData)) {
       sourceData[key] = null;
       continue;
@@ -271,12 +255,13 @@ export function validateBackup(source: string): ValidatedBackup {
   }
 
   const expected = fnv1a32(
-    canonicalPayloadWithKeys(version, createdAt, sourceData, ALLOWED_KEYS)
+    canonicalPayloadWithKeys(version, createdAt, sourceData, CHECKSUM_KEYS)
   );
 
   if (checksum !== expected) {
     throw new Error('Checksum không khớp. Backup có thể đã bị sửa hoặc hỏng.');
   }
+  delete sourceData[STORAGE_KEYS.WORLD_UPDATES];
 
   const counts: BackupDomainCount[] = Object.entries(BACKUP_DOMAINS).map(
     ([domainName, keys]) => {
@@ -353,7 +338,7 @@ function replaceUserData(data: Record<string, string | null>): void {
   }
 }
 
-export async function restoreAtomically(backup: ValidatedBackup): Promise<void> {
+async function commitUserData(next: Record<string, string | null>): Promise<void> {
   await writeRecoverySnapshot();
 
   const before: Record<string, string | null> = {};
@@ -361,16 +346,183 @@ export async function restoreAtomically(backup: ValidatedBackup): Promise<void> 
     before[key] = localStorage.getItem(key);
   }
 
+  try {
+    replaceUserData(next);
+    clearUnsaved(ALLOWED_KEYS);
+  } catch (err) {
+    replaceUserData(before);
+    throw err;
+  }
+}
+
+/** Thay dữ liệu trong máy bằng dữ liệu trong tệp. */
+export async function restoreAtomically(backup: ValidatedBackup): Promise<void> {
   const next = { ...backup.userData };
   // Always strip authority levels & credentials when restoring from a user data backup file
   const identity = next[STORAGE_KEYS.IDENTITY_STATE];
   if (identity) next[STORAGE_KEYS.IDENTITY_STATE] = sanitizeIdentityWithoutAuthority(identity);
 
-  try {
-    replaceUserData(next);
-    clearUnsaved();
-  } catch (err) {
-    replaceUserData(before);
-    throw err;
+  await commitUserData(next);
+}
+
+function parseSaved<T>(raw: string | null, empty: T): T {
+  return raw ? { ...empty, ...JSON.parse(raw) } : empty;
+}
+
+/** Thêm những mục mà `mine` chưa có. */
+function addMissing<T>(mine: T[], theirs: T[], keyOf: (item: T) => unknown): T[] {
+  const seen = new Set(mine.map(keyOf));
+  return [...mine, ...theirs.filter((item) => !seen.has(keyOf(item)))];
+}
+
+function mergeLives(
+  mine: LivesCollection,
+  theirs: LivesCollection,
+  copyLabel: string
+): LivesCollection {
+  const lives = { ...mine.lives };
+  const order = [...mine.order];
+  const textOf = (life: LifeProfile) => JSON.stringify({ ...life, imported: undefined });
+  for (const id of new Set([...theirs.order, ...Object.keys(theirs.lives)])) {
+    const life = theirs.lives[id];
+    if (!life) continue;
+    const text = textOf(life);
+    if (!lives[id]) {
+      lives[id] = life;
+      order.push(id);
+      continue;
+    }
+    // Mã bản sao lấy từ nội dung: gộp lại cùng một tệp không sinh thêm bản nữa
+    const copyId = `${id}_${fnv1a32(text)}`;
+    if (textOf(lives[id]) === text || lives[copyId]) continue;
+    lives[copyId] = { ...life, id: copyId, name: `${life.name} (${copyLabel})` };
+    order.push(copyId);
   }
+  return { lives, order };
+}
+
+function mergeScripts(
+  mine: ScriptDraft,
+  theirs: ScriptDraft,
+  myVersions: ScriptVersion[],
+  theirVersions: ScriptVersion[]
+): { draft: ScriptDraft; versions: ScriptVersion[] } {
+  const isBlank = (d: ScriptDraft) => !d.title.trim() && !d.body.trim();
+  const versions = addMissing(myVersions, theirVersions, (v) => v.id);
+  if (isBlank(mine)) return { draft: isBlank(theirs) ? mine : theirs, versions };
+  if (isBlank(theirs) || (theirs.title === mine.title && theirs.body === mine.body)) {
+    return { draft: mine, versions };
+  }
+  // App chỉ có một bản thảo đang viết, nên bản trong tệp vào danh sách phiên bản
+  const { savedAt, ...content } = theirs;
+  const id = `ver_${fnv1a32(`${theirs.title}\n${theirs.body}`)}`;
+  return {
+    draft: mine,
+    versions: addMissing(versions, [{ ...content, id, createdAt: savedAt }], (v) => v.id),
+  };
+}
+
+function mergeBookshelf(mine: BookshelfStateData, theirs: BookshelfStateData): BookshelfStateData {
+  const theirItems = new Map(theirs.collections.map((c) => [c.id, c.itemIds]));
+  return {
+    collections: addMissing(
+      mine.collections.map((c) => ({
+        ...c,
+        itemIds: [...new Set([...c.itemIds, ...(theirItems.get(c.id) ?? [])])],
+      })),
+      theirs.collections,
+      (c) => c.id
+    ),
+    bookmarks: addMissing(mine.bookmarks, theirs.bookmarks, (b) => b.itemId),
+    recentItemIds: [...new Set([...mine.recentItemIds, ...theirs.recentItemIds])].slice(0, 10),
+  };
+}
+
+function mergeReading(mine: RecordsRuntimeData, theirs: RecordsRuntimeData): RecordsRuntimeData {
+  const progress = { ...mine.progress };
+  for (const [id, entry] of Object.entries(theirs.progress)) {
+    if (!progress[id] || entry.updatedAt > progress[id].updatedAt) progress[id] = entry;
+  }
+  return {
+    progress,
+    positionBookmarks: addMissing(mine.positionBookmarks, theirs.positionBookmarks, (b) => b.id),
+    viewedDiscoveryIds: [...new Set([...mine.viewedDiscoveryIds, ...theirs.viewedDiscoveryIds])],
+    revealedDiscoveryIds: [
+      ...new Set([...mine.revealedDiscoveryIds, ...theirs.revealedDiscoveryIds]),
+    ],
+  };
+}
+
+function readIdentities(backup: ValidatedBackup) {
+  const parse = (raw: string | null): IdentityStateData | null => JSON.parse(raw || 'null');
+  const key = STORAGE_KEYS.IDENTITY_STATE;
+  return {
+    mine: parse(readLatestRaw(key)),
+    theirs: parse(sanitizeIdentityWithoutAuthority(backup.userData[key])),
+  };
+}
+
+/** Bản sao lưu là của ai, và có phải của ký giả đang ở máy này không. */
+export function readBackupOwner(backup: ValidatedBackup): { name: string; isMine: boolean } {
+  const { mine, theirs } = readIdentities(backup);
+  const me = mine?.digitalIdentity;
+  const code = theirs?.digitalIdentity?.identityId;
+  return {
+    name: theirs?.digitalIdentity?.bearer ?? '',
+    isMine: Boolean(code) && code === upgradeBearerCode(me?.identityId, me?.createdAt),
+  };
+}
+
+/** Giữ hồ sơ trong máy (kể cả danh vị), chỉ thêm thành tựu trong tệp. */
+function mergeIdentity(mine: IdentityStateData, theirs: IdentityStateData): IdentityStateData {
+  return {
+    ...mine,
+    digitalIdentity: {
+      ...mine.digitalIdentity!,
+      unlockedAchievements: [
+        ...new Set([
+          ...(mine.digitalIdentity!.unlockedAchievements ?? []),
+          ...(theirs.digitalIdentity!.unlockedAchievements ?? []),
+        ]),
+      ],
+    },
+  };
+}
+
+/**
+ * Thêm dữ liệu trong bản sao lưu của chính ký giả này vào máy, không bỏ gì đang có.
+ * Cài đặt giữ theo máy. Bản sao lưu của người khác thì không gộp, kẻo cộng nhầm thành tựu của họ.
+ */
+export async function mergeBackup(backup: ValidatedBackup, copyLabel: string): Promise<void> {
+  if (!readBackupOwner(backup).isMine) {
+    throw new Error('Chỉ gộp được bản sao lưu của ký giả đang ở máy này.');
+  }
+  const file = backup.userData;
+  const next: Record<string, string | null> = {};
+  for (const key of ALLOWED_KEYS) next[key] = readLatestRaw(key);
+
+  const merge = <T>(key: string, empty: T, run: (mine: T, theirs: T) => T) => {
+    if (!file[key]) return;
+    next[key] = JSON.stringify(run(parseSaved(next[key], empty), parseSaved(file[key], empty)));
+  };
+
+  merge(STORAGE_KEYS.LIVES_COLLECTION, initialLives, (a, b) => mergeLives(a, b, copyLabel));
+  merge(STORAGE_KEYS.BOOKSHELF_STATE, DEFAULT_BOOKSHELF_STATE, mergeBookshelf);
+  merge(STORAGE_KEYS.RECORDS_RUNTIME, DEFAULT_RECORDS_RUNTIME, mergeReading);
+
+  const versionsOf = (raw: string | null): ScriptVersion[] => JSON.parse(raw || '[]');
+  const { draft, versions } = mergeScripts(
+    parseSaved(next[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
+    parseSaved(file[STORAGE_KEYS.SCRIPTS_DRAFT], DEFAULT_SCRIPT_DRAFT),
+    versionsOf(next[STORAGE_KEYS.SCRIPTS_VERSIONS]),
+    versionsOf(file[STORAGE_KEYS.SCRIPTS_VERSIONS])
+  );
+  versions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  next[STORAGE_KEYS.SCRIPTS_DRAFT] = JSON.stringify(draft);
+  next[STORAGE_KEYS.SCRIPTS_VERSIONS] = JSON.stringify(versions);
+
+  const { mine, theirs } = readIdentities(backup);
+  next[STORAGE_KEYS.IDENTITY_STATE] = JSON.stringify(mergeIdentity(mine!, theirs!));
+
+  await commitUserData(next);
 }
