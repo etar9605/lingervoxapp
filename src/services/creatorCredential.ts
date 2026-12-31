@@ -33,6 +33,13 @@ const AUTHORIZED_LGV_SEAL_DIGESTS: Record<
     allowedAuthorities: ['bearer', 'editor'],
     maxAuthorityLevel: 'Tân Thần',
   },
+  // 4. Ius — Tân Thần (được tặng sẵn thành tựu và khung Kẻ Dệt Ánh Sao)
+  'b631e3bc851840a244f4ef193d956d78d46de2096469252b8a2f5b4e332d1f57': {
+    bearer: 'Ius',
+    deityTitle: 'Tân Thần',
+    allowedAuthorities: ['bearer', 'editor'],
+    maxAuthorityLevel: 'Tân Thần',
+  },
 };
 
 function decodeStrictBase64(input: string): Uint8Array<ArrayBuffer> | null {
