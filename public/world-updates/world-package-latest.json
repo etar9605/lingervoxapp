@@ -1,11 +1,11 @@
 {
   "format": "lingervox-world-update",
-  "packageId": "wu_snapshot_v2_111",
-  "title": "Bản Tổng Hợp Điển Tịch v2.111",
+  "packageId": "wu_snapshot_v2_112",
+  "title": "Bản Tổng Hợp Điển Tịch v2.112",
   "description": "Đồng bộ toàn bộ kho dữ liệu thế giới Lingervox (58 điển tịch).",
   "fromVersion": 1,
-  "toVersion": 2.111,
-  "createdAt": "2026-12-23T18:40:59.841Z",
+  "toVersion": 2.112,
+  "createdAt": "2026-12-31T11:01:29.483Z",
   "changes": [
     {
       "recordId": "record_ao_choang_an_nau",
