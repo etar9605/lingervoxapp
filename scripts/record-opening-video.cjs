@@ -52,10 +52,12 @@ const OUT = path.join(__dirname, '..', 'public', 'assets', 'ritual');
     window.__step(0);
   });
 
-  const frames = Math.round((DURATION_MS / 1000) * FPS);
+  // dừng trước mốc mở sách: lố một khung là bìa trong video đã nghiêng, vào app lại lật từ đầu
+  const frames = Math.ceil((DURATION_MS / 1000) * FPS) - 2;
   for (let i = 0; i <= frames; i++) {
     const vt = (i * 1000) / FPS;
-    if (i > 0) await page.clock.runFor(1000 / FPS);
+    // runFor làm tròn lên từng mili giây, cộng dồn 270 khung là trôi gần 0,1 giây
+    if (i > 0) await page.clock.runFor(Math.round(vt) - Math.round(((i - 1) * 1000) / FPS));
     await page.evaluate((t) => window.__step(t), vt);
     await page.screenshot({ path: path.join(tmp, `f${String(i).padStart(4, '0')}.png`) });
     if (i % 60 === 0) console.log(`frame ${i}/${frames}`);

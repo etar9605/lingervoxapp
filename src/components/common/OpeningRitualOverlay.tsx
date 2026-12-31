@@ -15,6 +15,8 @@ const GREETING_SEEN_KEY = 'lingervox.nfcGreeting.seen';
 const GREETING_FLIP_MS = 1350;
 /** Nhịp nghỉ giữa các dòng, như người nói ngừng lại trước và sau khi xướng tên; đường kẻ hiện ra trong lúc nghỉ. */
 const GREETING_PAUSE_MS = 850;
+/** Ảnh bìa hiện dần đè lên những khung cuối của video. */
+const COVER_FADE_MS = 160;
 const GREETING_RULE_LEAD_MS = GREETING_PAUSE_MS - 100;
 
 function localDayKey(d = new Date()): string {
@@ -149,6 +151,7 @@ const OpeningParchmentLeaf: React.FC<{
       transformOrigin: 'left center',
       backfaceVisibility: 'hidden',
       contain: 'layout style',
+      willChange: 'transform', // dựng sẵn lớp trước khi lật
       animationDelay,
     }}
   >
@@ -457,9 +460,9 @@ const FlowingWindCometsSvg: React.FC<{ isExiting: boolean; runKey: number }> = (
         const currentS = Math.max(0, V_ORB * (t - T_ENTRY));
         const revCircumference = 2 * Math.PI * ORBIT_R;
         const baseExitArc = DEFAULT_EXIT_ARC; // 196 deg arc = 301.03px
-        let k = Math.ceil((currentS - baseExitArc) / revCircumference);
-        if (k < 0) k = 0;
-        sExitLocked = baseExitArc + k * revCircumference;
+        // Trễ vài khung hình thì bay ra ngay từ chỗ đang đứng; làm tròn lên sẽ bắt chạy thêm cả vòng, bìa mở mà sao vẫn quay
+        const k = Math.max(0, Math.ceil((currentS - baseExitArc) / revCircumference - 0.1));
+        sExitLocked = Math.max(currentS, baseExitArc + k * revCircumference);
       }
 
       const sHead = evalHeadArcLength(t);
@@ -755,6 +758,20 @@ export const OpeningRitualOverlay: React.FC = () => {
   const useVideo = !isTransparentDesktop && !isCaptureMode && !videoFailed;
   const videoEndRef = useRef<(() => void) | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const stillCoverRef = useRef<HTMLImageElement>(null);
+  /** Hiện ảnh bìa đè lên video rồi mới mở sách, để lúc bắt đầu lật không phải bỏ video và giải mã ảnh cùng một khung hình. */
+  const settleOnCover = (leftMs: number) => {
+    const open = videoEndRef.current;
+    const still = stillCoverRef.current;
+    if (!open) return;
+    videoEndRef.current = null;
+    const wait = Math.max(COVER_FADE_MS, leftMs);
+    if (still) {
+      still.style.transition = `opacity ${COVER_FADE_MS}ms linear ${wait - COVER_FADE_MS}ms`;
+      still.style.opacity = '1';
+    }
+    setTimeout(open, wait + 40);
+  };
   const [greeting, setGreeting] = useState<NfcGreetingData | null>(() => peekNfcGreeting());
   const timeline = useMemo(
     () => (greeting ? greetingTimeline({ ...greeting, title: strings.deityTitle(greeting.title) }, strings.t) : null),
@@ -894,9 +911,10 @@ export const OpeningRitualOverlay: React.FC = () => {
     const isPortraitNow =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(orientation: portrait)')?.matches;
+    // Khớp đúng địa chỉ trong .opening-leaf-paper-texture, lệch ?v= là tải thừa mà lúc lật vẫn chưa có giấy
     const activePaperUrl = `/assets/backgrounds/paper-${isDarkNow ? 'dark' : 'light'}${
       isPortraitNow ? '-portrait' : ''
-    }.webp?v=2`;
+    }.webp?v=${isDarkNow ? 11 : 2}`;
 
     Promise.all([
       minRitualTimer,
@@ -971,7 +989,7 @@ export const OpeningRitualOverlay: React.FC = () => {
 
   const handleSkipToBookOpen = useCallback(() => {
     if (phase !== 'ritual') return;
-    if (useVideo) videoEndRef.current?.();
+    if (useVideo) settleOnCover(0);
     else setPhase('converging');
   }, [phase, useVideo]);
 
@@ -1595,21 +1613,14 @@ export const OpeningRitualOverlay: React.FC = () => {
           style={{
             transformOrigin: 'left center',
             backfaceVisibility: 'hidden',
+            willChange: 'transform',
             // Che các trang sách bên dưới khi video chưa kịp hiện (cùng màu màn chờ của Android)
             backgroundColor: useVideo ? '#0b0f1e' : undefined,
           }}
         >
           {useVideo ? (
-            phase === 'opening' ? (
-              <img
-                src={video.last}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover"
-                draggable={false}
-              />
-            ) : (
+            <React.Fragment key={runKey}>
               <video
-                key={runKey}
                 ref={videoRef}
                 src={video.url}
                 poster={video.first}
@@ -1619,13 +1630,28 @@ export const OpeningRitualOverlay: React.FC = () => {
                 playsInline
                 preload="auto"
                 disablePictureInPicture
-                onEnded={() => videoEndRef.current?.()}
+                onTimeUpdate={(e) => {
+                  const left = (e.currentTarget.duration - e.currentTarget.currentTime) * 1000;
+                  // 150ms cuối chỉ còn bìa đứng yên, lật luôn cho liền mạch
+                  if (left < 550) settleOnCover(left - 150);
+                }}
+                onEnded={() => settleOnCover(0)}
                 onError={() => setVideoFailed(true)}
                 onLoadedData={(e) => {
                   e.currentTarget.play().catch(() => setVideoFailed(true));
                 }}
               />
-            )
+              {/* 0.01 chứ không phải 0: để trình duyệt giải mã và dựng sẵn ảnh trong lúc video chạy */}
+              <img
+                ref={stillCoverRef}
+                src={video.last}
+                alt=""
+                decoding="sync"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ opacity: 0.01, willChange: 'opacity' }}
+                draggable={false}
+              />
+            </React.Fragment>
           ) : (
           <>
           {/* A. Cosmic Night Base */}
