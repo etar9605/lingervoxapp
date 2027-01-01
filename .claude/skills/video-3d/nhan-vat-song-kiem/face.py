@@ -4,7 +4,7 @@ from geo import *
 from body import CHIN
 from scipy.spatial import Delaunay
 HEAD = np.array([[11, 2, 77, 66, 74, 2], [13.5, 13, 81.5, 48, 66, 2.05], [19, 25, 83.5, 24, 52, 2.15], [30, 38.5, 83.5, -8, 32, 2.25], [44, 51, 83, -40, 15, 2.4], [62, 60.5, 82, -68, 5, 2.5], [85, 67.5, 81.5, -86, 0, 2.55], [110, 72, 85, -96, -4, 2.45], [140, 75, 87, -100, -8, 2.3], [170, 72, 77, -94, -8, 2.1], [200, 56, 53, -73, -8, 2], [218, 30, 20, -42, -8, 2], [225, 2, -6, -11, -8, 2]], float)
-EX, EY = 34.5, 84.; MY = 37.5
+EX, EY = 36.5, 90.; MY = 39.
 def skull(y, a, off=0.):
     """A point of the head at height y, turned a from the front, off mm above the skin. Metres out."""
     y, a = np.broadcast_arrays(np.asarray(y, float), np.asarray(a, float)); w, f, b, m, sq = np.moveaxis(table(HEAD, y), -1, 0); s, c = np.sin(a), np.cos(a); e = 2 / sq; p = lambda q: np.sign(q) * np.abs(q) ** e; k = np.where(c > 0, f - m, m - b)
@@ -26,7 +26,7 @@ def lids(x, y, up, lo, smile=0.):
     """Moves the skin round the eyes: up, lo from 0 (open) to 1 (shut). Returns the change in y."""
     px, py = np.abs(x) - EX, y - EY; side = ss(px, -21, -15) * (1 - ss(px, 17, 25)); U, L, C = upper(px), lower(px), shut(px, smile)
     a = np.where(py >= (U + L) / 2, (C - U) * up * np.exp(-np.clip(py - U, 0, 99) ** 2 / 95.), 0); b = np.where(py < (U + L) / 2, (C - L) * lo * np.exp(-np.clip(L - py, 0, 99) ** 2 / 70.), 0); return (a + b) * side
-MOUTH = 12.5
+MOUTH = 10.8
 def lipline(x): return MY + 2.6 * (np.abs(x) / MOUTH) ** 2 * .9 - .7 * np.exp(-(x / 2.6) ** 2)
 # name: wider, opening down, opening up, corners up, lips forward
 SHAPES = {"aa": (-.5, 13, 1.5, 0, 0), "ih": (2.0, 5, 1.2, .6, 0), "ou": (-5.5, 6, 1.5, -.3, 3.0), "ee": (2.5, 6.5, 2.0, .8, 0), "oh": (-4.0, 11, 2, 0, 2.0), "happy": (2.5, 7.0, .5, 2.6, 0), "sad": (-1.5, 0, 0, -3.4, 0), "angry": (-1.0, 0, 0, -2.6, 0), "surprised": (-4.5, 8, 2, 0, .5), "relaxed": (1.0, 0, 0, 1.6, 0)}
@@ -110,11 +110,11 @@ def lashes(paint, pcrease, pbrow):
         for c, ln, lean in ((11, 2.3, 1.6), (14.5, 2.6, 2.4)):
             b = lower(np.array([c]))[0] - .4; t = np.linspace(0, 1, 4); mid = np.stack([c + lean * t, b - ln * t], 1); ww = .6 * (1 - t); p = strip(f"lashl{c}" + sd, "lash", t, q(mid - A(1, 0) * ww[:, None]), q(mid + A(1, 0) * ww[:, None]), .5 + t, 2, paint); put(p, np.stack([np.full(len(p.V), c), np.full(len(p.V), lower(np.array([float(c)]))[0])], 1))
         # the brow: thin, its inner end raised as in the drawing
-        s = np.linspace(0, 1, 22); bx = -13 + 29 * s; by = 29.5 + 2.2 * np.sin(np.pi * s * .8) - 6.6 * s ** 1.5; w = 1.5 * (1 - s ** 2.2) ** .8 * (.55 + .45 * ss(s, 0, .18)) + .12; p = strip("brow" + sd, "lash", s, q(np.stack([bx, by - w], 1)), q(np.stack([bx, by + w], 1)), .8, 3, pbrow); x, y, o = p.xyo; b = on_face(x, y, o); t = (np.abs(x) - EX + 13) / 29
+        s = np.linspace(0, 1, 22); bx = -13 + 29 * s; by = 27.5 + 2.2 * np.sin(np.pi * s * .8) - 6.6 * s ** 1.5; w = 1.7 * (1 - s ** 2.2) ** .8 * (.55 + .45 * ss(s, 0, .18)) + .12; p = strip("brow" + sd, "lash", s, q(np.stack([bx, by - w], 1)), q(np.stack([bx, by + w], 1)), .8, 3, pbrow); x, y, o = p.xyo; b = on_face(x, y, o); t = (np.abs(x) - EX + 13) / 29
         for k in KEYS: l, i = brow_move(k); p.keys[k] = on_face(x, y + l + i * (1 - t) * 1.2 - i * .2, o) - b
         out.append(p)
     return out
-IR = 12.9   # half width of the iris
+IR = 13.4   # half width of the iris
 def eyes(piris, pwhite, pshine):
     out = []
     for g, sd in ((1, ".L"), (-1, ".R")):
@@ -124,7 +124,7 @@ def eyes(piris, pwhite, pshine):
         uv = np.stack([.5 + dx * g / IR * .48, .5 - dy / IR / 1.14 * .48], -1).reshape(-1, 2); p = Part("iris" + sd, "eye", V, F, uv, (.040, .040), piris, {"eye" + sd: np.ones(len(V))}); p.N = np.tile(unit(A(.2 * g, 0, 1)), (len(V), 1))
         if Part("", "", V, F, uv).normals()[:, 2].mean() < 0: p.F = p.F[:, ::-1]
         out.append(p)
-        for j, (hx, hy, a, b) in enumerate(((-4.2, 6.0, 2.9, 3.5), (4.6, -5.6, 1.6, 1.9), (1.2, -8.4, .8, .9))):   # lights sit on the same side in both eyes
+        for j, (hx, hy, a, b) in enumerate(((-4.4, 6.4, 2.3, 2.7), (4.8, -5.8, 1.2, 1.4), (1.2, -8.6, .6, .7))):   # lights sit on the same side in both eyes
             t = np.linspace(0, TAU, 21); a, b = a * .74, b * .70; x = (cx + EX) * g + hx + np.r_[0, np.cos(t) * a]; y = EY + cy + hy + np.r_[0, np.sin(t) * b]; V = np.stack([x, y, surf(np.full_like(x, (cx + EX) * g + hx), np.full_like(y, EY)) - 1.9], 1) * .001 + A(0, CHIN, 0); F = np.c_[np.zeros(20, int), np.arange(1, 21), np.arange(2, 22), np.full(20, -1)]; p = Part(f"shine{j}" + sd, "eye", V, F, np.stack([.5 + np.r_[0, np.cos(t)] * .4, .5 + np.r_[0, np.sin(t)] * .4], 1), (.006, .006), pshine, {"eye" + sd: np.ones(len(V))}); p.N = np.tile(A(0, 0, 1.), (len(V), 1)); out.append(p)
     return out
 def inside(pmouth, pteeth, ptongue):

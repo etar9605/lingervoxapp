@@ -9,7 +9,7 @@ def line(d, w, soft=.5): return 1 - ss(np.abs(d), w, w + soft)
 _r = np.random.default_rng(5); _T = _r.random((64, 4096))
 def n1(x, s=0): """Smooth noise along a line.""" ; i = np.floor(x).astype(int); f = x - i; f = f * f * (3 - 2 * f); s = np.asarray(s).astype(int) % 64; return mix(_T[s, i % 4096], _T[s, (i + 1) % 4096], f)
 def n3(P, k): q = P * k; return (np.sin(q[:, 0] * 1.7 + 2 * np.sin(q[:, 1] * 1.1)) + np.sin(q[:, 1] * 1.9 + 2 * np.sin(q[:, 2] * 1.3)) + np.sin(q[:, 2] * 1.6 + 2 * np.sin(q[:, 0] * .9))) / 6 + .5
-SKIN, SKINS = C(1., .925, .890), C(.955, .760, .760)
+SKIN, SKINS = C(1., .908, .880), C(.955, .735, .745)
 def warm(c, s, k, t=(1., .66, .62)): k = np.clip(k, 0, 1); return lay(c, c * C(*t), k), lay(s, s * C(1, .86, .86), k)
 def skin(d, p):
     P = half(d["P"]); n = len(P); c, s = np.tile(SKIN, (n, 1)), np.tile(SKINS, (n, 1)); g = lambda q, r, k: k * np.exp(-((P - q) ** 2).sum(1) / r ** 2)
@@ -21,20 +21,20 @@ def skin(d, p):
     c = lay(c, c * C(1, .80, .78), (1 - d["ao"]) * .55); s = lay(s, s * C(.93, .80, .82), (1 - d["ao"]) * .5); return c, s, None
 def face(d, p):
     x, y = d["P"][:, 0] * 1000, (d["P"][:, 1] - CHIN) * 1000; fr = ss(d["P"][:, 2], .015, .035); n = len(x); c, s = np.tile(SKIN, (n, 1)), np.tile(SKINS, (n, 1)); ax = np.abs(x); px, py = ax - Fc.EX, y - Fc.EY
-    c, s = warm(c, s, fr * (.42 * np.exp(-((ax - 42) / 15) ** 2 - ((y - 62) / 9) ** 2) + .16 * np.exp(-(x / 5) ** 2 - ((y - 55) / 5) ** 2) + .10 * np.exp(-(x / 12) ** 2 - ((y - 2) / 9) ** 2)))
+    c, s = warm(c, s, fr * (.42 * np.exp(-((ax - 42) / 15) ** 2 - ((y - 66) / 9) ** 2) + .16 * np.exp(-(x / 5) ** 2 - ((y - 58) / 5) ** 2) + .10 * np.exp(-(x / 12) ** 2 - ((y - 2) / 9) ** 2)))
     U, L = Fc.upper(px), Fc.lower(px); near = (px > -21) & (px < 27)
     c = lay(c, C(.97, .62, .58), fr * near * .55 * np.exp(-((py - np.where(py > 0, U, L)) / 3.4) ** 2) * ss(px, -8, 14) * (1 - ss(px, 19, 27)))          # red shadow at the outer corner
     c = lay(c, C(.70, .36, .34), fr * line(py - U - 5.0 - .05 * px, .24, .5) * ss(px, -13, -4) * (1 - ss(px, 13, 20)) * .75)                        # fold of the lid
     c = lay(c, C(1., .97, .95), fr * .5 * np.exp(-((px + 2) / 11) ** 2 - ((py - L + 4.4) / 1.6) ** 2)); c = lay(c, C(.93, .66, .62), fr * line(py - L + 6.6, .2, .9) * np.exp(-((px - 0) / 8) ** 2) * .35)
-    c = lay(c, C(.90, .58, .54), fr * np.exp(-((ax - 1.9) / 1.3) ** 2 - ((y - 53.4) / .9) ** 2) * .75); c = lay(c, C(1, .99, .98), fr * np.exp(-((x + .3) / 1.0) ** 2 - ((y - 58.6) / 2.1) ** 2) * .75)
+    c = lay(c, C(.90, .58, .54), fr * np.exp(-((ax - 1.9) / 1.3) ** 2 - ((y - 56.0) / .9) ** 2) * .75); c = lay(c, C(1, .99, .98), fr * np.exp(-((x + .3) / 1.0) ** 2 - ((y - 61.5) / 2.1) ** 2) * .75)
     l = Fc.lipline(x); m = np.clip(1 - (x / Fc.MOUTH) ** 2, 0, 1); c = lay(c, C(.97, .66, .65), fr * .62 * np.exp(-((y - l + 2.6 * np.sqrt(m)) / 2.3) ** 2) * ss(m, .12, .7)); c = lay(c, C(.97, .74, .72), fr * .45 * np.exp(-((y - l - 1.5) / 1.3) ** 2) * ss(m, .1, .8))
     c = lay(c, C(1, .93, .92), fr * .6 * np.exp(-((x + 1.2) / 2.6) ** 2 - ((y - l + 3.2) / .7) ** 2)); c = lay(c, C(.52, .20, .20), fr * line(y - l, mix(.16, .42, m), .5) * (ax < Fc.MOUTH + .8) * .9); c = lay(c, C(.60, .28, .27), fr * np.exp(-((ax - Fc.MOUTH - .4) / .9) ** 2 - ((y - l - .1) / .8) ** 2) * .6); c = lay(c, C(.86, .58, .55), fr * line(y - l + 7.2, .15, .9) * np.exp(-(x / 3.2) ** 2) * .5)
     s = s * (c / SKIN) ** .8; c = lay(c, c * C(1, .84, .82), (1 - d["ao"]) * .35 * (1 - fr * .6)); return c, s, None
 def iris(d, p):
     X, Y = (d["u"] - .5) / .48, -(d["v"] - .5) / .48; r = np.hypot(X, Y); a = np.arctan2(X, Y); h = (Y + 1) / 2
     c = lay(np.tile(C(.74, .86, .98), (len(X), 1)), C(.36, .52, .80), ss(h, .08, .36)); c = lay(c, C(.17, .25, .50), ss(h, .34, .62)); c = lay(c, C(.07, .09, .23), ss(h, .58, .92))
-    ray = .5 + .5 * np.sin(a * 23 + 2 * np.sin(a * 7)); c = lay(c, c * 1.22 + .03, ray * ss(r, .36, .6) * (1 - ss(r, .78, .92)) * .55); c = lay(c, C(.60, .78, .98), line(r - .62 - .02 * np.sin(a * 11), .012, .05) * (1 - ss(h, .3, .62)) * .8)
-    c = lay(c, C(.035, .04, .12), 1 - ss(np.hypot(X, (Y - .03) * .92), .30, .36)); c = lay(c, C(.34, .46, .80), line(np.hypot(X, (Y - .03) * .92) - .40, .008, .03) * .6); c = lay(c, C(.05, .06, .17), ss(r, .84, .93)); c = lay(c, C(.95, .98, 1.), .65 * np.exp(-((X) / .42) ** 2 - ((Y + .68) / .12) ** 2)); c = lay(c, c * C(.50, .50, .66), ss(h, .70, .88) * .7); return c, c * C(.86, .86, .94), None
+    ray = .5 + .5 * np.sin(a * 23 + 2 * np.sin(a * 7)); c = lay(c, c * 1.22 + .03, ray * ss(r, .36, .6) * (1 - ss(r, .78, .92)) * .28); c = lay(c, C(.60, .78, .98), line(r - .62 - .02 * np.sin(a * 11), .012, .05) * (1 - ss(h, .3, .62)) * .8)
+    c = lay(c, C(.035, .04, .12), (1 - ss(np.hypot(X, (Y - .03) * .92), .22, .46)) * .92); c = lay(c, C(.34, .46, .80), line(np.hypot(X, (Y - .03) * .92) - .40, .008, .03) * .6); c = lay(c, C(.05, .06, .17), ss(r, .84, .93)); c = lay(c, C(.95, .98, 1.), .65 * np.exp(-((X) / .42) ** 2 - ((Y + .68) / .12) ** 2)); c = lay(c, c * C(.50, .50, .66), ss(h, .70, .88) * .7); return c, c * C(.86, .86, .94), None
 def white(d, p): k = ss(d["v"], .22, .46); c = lay(np.tile(C(.66, .68, .82), (len(k), 1)), C(.965, .965, .985), k); c = lay(c, C(.93, .74, .74), ss(np.abs(d["u"] - .5), .36, .5) * .6); return c, c * C(.90, .88, .94), None
 def hair(d, p):
     u, v, P = d["u"], d["v"], d["P"]; n = len(u); pid = d["pid"]; L = d["L"]; y = (P[:, 1] - CHIN) * 1000; face = np.sin(u * TAU)
@@ -56,12 +56,11 @@ def cloth(d, p):
     elif k == "shoe": c[:], s[:] = C(.135, .130, .155), C(.070, .065, .095); c = lay(c, C(.40, .40, .48), .55 * np.exp(-((P[:, 2] - .128) / .018) ** 2) * ss(d["N"][:, 1], .55, .9)); h = h * 0
     elif k == "ribbon": c[:], s[:] = C(.17, .16, .20), C(.09, .085, .12); c = lay(c, C(.34, .33, .40), .5 * line(v * 0 + np.abs(np.sin(u * TAU)) - 1, .02, .10)); h = h + .1 * np.sin(u * TAU * 8)
     elif k == "bodice":
-        fr = np.abs(a) < 95; q = 26 + 9 * ss(y, 1.20, 1.33); ql = -36 - 6 * ss(y, 1.20, 1.33); mm = lambda t: (a - t) * DEG * 95
+        fr = np.abs(a) < 95; q = 26 + 9 * ss(y, 1.20, 1.33); ql = -50 - 6 * ss(y, 1.20, 1.33); mm = lambda t: (a - t) * DEG * 95
         for t in (q, ql): seam(mm(t), .5, .35, fr); stitch(mm(t) - 2.4, y * 1000, fr); stitch(mm(t) + 2.4, y * 1000, fr)
-        seam(mm(-4), .45, .3, (y < 1.318)); stitch(mm(-4) - 2.0, y * 1000, y < 1.318)
+        seam(mm(9), .45, .3, (y < 1.318)); stitch(mm(9) - 2.0, y * 1000, y < 1.318)
         for t, yy, l in ((q, 1.252, 15), (ql, 1.256, 11)): m = np.exp(-((y - yy) * 1000 / 2.2) ** 2) * np.clip(1 - np.abs(mm(t)) / l, 0, 1); c = lay(c, c * .40, m * .9); h = h - m * .9            # the little darts
-        for yy in (1.248, 1.186): m = line((y - yy) * 1000, .5, .6) * (np.abs(mm(-4) ) < 46) * (np.abs(mm(-4)) > 38.5) ; c = lay(c, c * .4, m)
-        c = lay(c, C(.325, .290, .325), .45 * np.exp(-((a - 8) / 30) ** 2) * ss(y, 1.13, 1.2)); h = h + .5 * np.exp(-((y - 1.145) / .010) ** 2) * np.sin(a * .55) * .5
+        c = lay(c, C(.325, .290, .325), .45 * np.exp(-((a - 8) / 30) ** 2) * ss(y, 1.165, 1.23)); h = h + .5 * np.exp(-((y - 1.180) / .010) ** 2) * np.sin(a * .55) * .5
     elif k in ("yoke", "collar"):
         seam(edge - 2.6, .3, .25); stitch(edge - 4.6, U + V_)
         if k == "yoke": c = lay(c, C(.30, .275, .315), .4 * ss(y, 1.37, 1.41))
