@@ -1,0 +1,5 @@
+import * as T from "three"; import { makeGirl } from "./girl.js"; import { light } from "./kit.js";
+const q = new URLSearchParams(location.search), r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), s = new T.Scene(); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); s.background = new T.Color(0x6f74a0);
+const g = makeGirl(); s.add(g.root);
+const VIEWS = { face: [0, 1.49, 0.30, 0], quarter: [0, 1.48, 0.36, 0.6], side: [0, 1.48, 0.36, 1.57], bust: [0.02, 1.28, 0.72, 0.15], full: [0, 0.84, 1.8, 0], back: [0, 0.84, 1.8, 3.0], hand: [0.05, 1.19, 0.30, 0.1], shut: [0, 1.49, 0.30, 0] };
+window.film = { seek() {}, shoot(name) { const [x, y, h, a] = VIEWS[name], c = new T.PerspectiveCamera(10, innerWidth / innerHeight, 0.1, 50), d = h / 2 / Math.tan(5 * Math.PI / 180); c.position.set(x + Math.sin(a) * d, y, Math.cos(a) * d); c.lookAt(x, y, 0); light.uPixel.value = h / d / innerHeight; g.pose(1.2, { shut: name === "shut" ? 1 : 0 }); r.render(s, c); } };
